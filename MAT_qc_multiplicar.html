@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadre cartesià · Multiplicacions</title>
+<style>
+  /* ... exactament el mateix CSS que sumes.html ... */
+  :root {
+    --grid-line: #cfd8e3;
+    --row-line: #7f95ad;
+    --axis: #2c3e50;
+    --correct: #1e8e3e;
+    --correct-bg: #e6f4ea;
+    --wrong: #d93025;
+    --wrong-bg: #fce8e6;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 24px; background: #f4f7fb; color: #1f2d3d; }
+  .sheet { max-width: 1100px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.08); padding: 28px 32px 40px; }
+  h1 { text-align: center; font-size: 1.6rem; margin: 0 0 4px; color: var(--axis); }
+  .subtitle { text-align: center; color: #6b7c93; margin: 0 0 24px; font-size: .95rem; }
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; }
+  .tab { font-family: inherit; font-size: .95rem; font-weight: 600; padding: 10px 22px; border-radius: 8px 8px 0 0; border: 1px solid #e3e9f0; border-bottom: none; background: #f8fafc; color: #6b7c93; cursor: pointer; }
+  .tab.active { background: #fff; color: var(--axis); border-color: #4a90d9; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .header-fields, .axis-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px 22px; margin-bottom: 20px; padding: 18px 20px; background: #f8fafc; border: 1px solid #e3e9f0; border-radius: 10px; }
+  .axis-config h2 { grid-column: 1 / -1; margin: 0 0 4px; font-size: .95rem; color: var(--axis); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #6b7c93; }
+  .field input, .field select { font-size: 1rem; padding: 8px 10px; border: 1px solid #c7d2de; border-radius: 6px; background: #fff; color: #1f2d3d; font-family: inherit; }
+  .field input:focus, .field select:focus { outline: 2px solid #4a90d9; outline-offset: 1px; border-color: #4a90d9; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; padding: 14px 18px; background: #f8fafc; border: 1px solid #e3e9f0; border-radius: 10px; }
+  .counters { display: flex; flex-wrap: wrap; gap: 10px; }
+  .counter { display: flex; flex-direction: column; align-items: center; min-width: 84px; padding: 8px 12px; background: #fff; border: 1px solid #e3e9f0; border-radius: 8px; }
+  .counter .num { font-size: 1.35rem; font-weight: 700; line-height: 1.1; color: var(--axis); }
+  .counter .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #6b7c93; margin-top: 2px; }
+  .counter.correct .num { color: var(--correct); }
+  .counter.wrong .num { color: var(--wrong); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { font-family: inherit; font-size: .95rem; font-weight: 600; padding: 10px 18px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+  .btn-print { background: #4a90d9; color: #fff; }
+  .btn-print:hover { background: #3a7bc0; }
+  .btn-reset { background: #fff; color: #d93025; border-color: #f1b5b0; }
+  .btn-reset:hover { background: #fce8e6; border-color: #d93025; }
+  .btn-default { background: #fff; color: #6b7c93; border-color: #c7d2de; }
+  .btn-default:hover { background: #f8fafc; border-color: #9fb3c8; }
+  .board-wrap { display: flex; justify-content: center; overflow-x: auto; }
+  table.cartesian { border-collapse: collapse; table-layout: fixed; background: #fff; }
+  table.cartesian th, table.cartesian td { width: 52px; height: 52px; padding: 0; text-align: center; vertical-align: middle; position: relative; }
+  table.cartesian td { border-left: 1px solid var(--grid-line); border-right: 1px solid var(--grid-line); border-top: 2px solid var(--row-line); border-bottom: 2px solid var(--row-line); }
+  table.cartesian th { font-size: 19px; font-weight: 800; color: #1f2d3d; font-family: "Segoe UI", Arial, sans-serif; border: none; background: transparent; }
+  table.cartesian th.corner { border: none; background: transparent; }
+  table.cartesian td input { width: 100%; height: 100%; border: none; background: transparent; text-align: center; font-size: 17px; font-weight: 600; color: #1f2d3d; font-family: "Segoe UI", Arial, sans-serif; padding: 0; outline: none; }
+  table.cartesian td input:focus { background: #eef6ff; box-shadow: inset 0 0 0 2px #4a90d9; }
+  table.cartesian td input.correct { color: var(--correct); background: var(--correct-bg); box-shadow: inset 0 0 0 2px var(--correct); }
+  table.cartesian td input.wrong { color: var(--wrong); background: var(--wrong-bg); box-shadow: inset 0 0 0 2px var(--wrong); }
+  table.cartesian td.axis-x, table.cartesian td.axis-y { border-color: #5f7a99; }
+  .legend { display: flex; justify-content: center; gap: 28px; margin-top: 18px; font-size: .88rem; color: #6b7c93; flex-wrap: wrap; }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid transparent; }
+  .swatch.correct { background: var(--correct-bg); border-color: var(--correct); }
+  .swatch.wrong { background: var(--wrong-bg); border-color: var(--wrong); }
+  .quiz { margin-top: 28px; padding: 20px 24px; background: #f8fafc; border: 1px solid #e3e9f0; border-radius: 10px; }
+  .quiz h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--axis); }
+  .quiz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .quiz-prompt { font-size: 1.5rem; font-weight: 700; color: var(--axis); min-width: 260px; }
+  .quiz input { font-size: 1.2rem; padding: 10px 14px; width: 120px; border: 1px solid #c7d2de; border-radius: 8px; text-align: center; font-family: inherit; }
+  .quiz input:focus { outline: 2px solid #4a90d9; border-color: #4a90d9; }
+  .quiz-feedback { font-size: 1.1rem; font-weight: 700; margin-top: 12px; min-height: 1.4em; }
+  .quiz-feedback.ok { color: var(--correct); }
+  .quiz-feedback.ko { color: var(--wrong); }
+  .instructions { margin-top: 30px; padding: 16px 20px; background: #f8fafc; border-left: 4px solid #4a90d9; border-radius: 6px; font-size: .92rem; line-height: 1.55; color: #34495e; }
+  .instructions strong { color: var(--axis); }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
+    .tabs, .toolbar .actions, .instructions, .axis-config, .quiz { display: none; }
+    .legend { margin-top: 8px; }
+    table.cartesian th, table.cartesian td { width: 42px; height: 42px; }
+    table.cartesian th { font-size: 16px; }
+    table.cartesian td input { font-size: 14px; }
+    table.cartesian td { border-top-width: 1.5px; border-bottom-width: 1.5px; }
+    .counter { border-color: #cfd8e3; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1 id="t-title"></h1>
+  <p class="subtitle" id="t-subtitle"></p>
+  <div class="tabs" style="margin-bottom:14px;">
+    <select id="langSelect" class="field" style="padding:8px 12px;border-radius:8px;border:1px solid #c7d2de;font-family:inherit;font-size:.95rem;">
+      <option value="ca">Català</option>
+      <option value="es">Castellano</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-page="config" id="tab-config"></button>
+    <button class="tab" data-page="exercises" id="tab-exercises"></button>
+  </div>
+
+  <section class="page active" id="page-config">
+    <section class="header-fields">
+      <div class="field"><label for="alumne" id="lbl-alumne"></label><input type="text" id="alumne"></div>
+      <div class="field"><label for="data" id="lbl-data"></label><input type="date" id="data"></div>
+      <div class="field"><label for="inici" id="lbl-inici"></label><input type="time" id="inici"></div>
+      <div class="field"><label for="final" id="lbl-final"></label><input type="time" id="final"></div>
+    </section>
+    <section class="axis-config">
+      <h2 id="lbl-axis-config"></h2>
+      <div class="field"><label for="xStart" id="lbl-xStart"></label><input type="number" id="xStart" value="0" min="0" max="100" step="1"></div>
+      <div class="field"><label for="xStep" id="lbl-xStep"></label>
+        <select id="xStep">
+          <option value="1" id="opt-step-1"></option><option value="2" id="opt-step-2"></option>
+          <option value="3" id="opt-step-3"></option><option value="4" id="opt-step-4"></option>
+          <option value="5" id="opt-step-5"></option><option value="10" id="opt-step-10"></option>
+        </select>
+      </div>
+      <div class="field"><label for="xCount" id="lbl-xCount"></label><input type="number" id="xCount" value="11" min="2" max="21" step="1"></div>
+      <div class="field"><label for="yStart" id="lbl-yStart"></label><input type="number" id="yStart" value="0" min="0" max="100" step="1"></div>
+      <div class="field"><label for="yStep" id="lbl-yStep"></label>
+        <select id="yStep">
+          <option value="1" id="opt-ystep-1"></option><option value="2" id="opt-ystep-2"></option>
+          <option value="3" id="opt-ystep-3"></option><option value="4" id="opt-ystep-4"></option>
+          <option value="5" id="opt-ystep-5"></option><option value="10" id="opt-ystep-10"></option>
+        </select>
+      </div>
+      <div class="field"><label for="yCount" id="lbl-yCount"></label><input type="number" id="yCount" value="11" min="2" max="21" step="1"></div>
+    </section>
+    <div class="actions" style="justify-content:center;margin-bottom:10px;">
+      <button type="button" class="btn btn-print" id="btnGoExercises"></button>
+      <button type="button" class="btn btn-default" id="btnResetAll"></button>
+    </div>
+  </section>
+
+  <section class="page" id="page-exercises">
+    <section class="toolbar">
+      <div class="counters" aria-live="polite">
+        <div class="counter"><span class="num" id="countTotal">0</span><span class="lbl" id="lbl-total"></span></div>
+        <div class="counter correct"><span class="num" id="countCorrect">0</span><span class="lbl" id="lbl-correct"></span></div>
+        <div class="counter wrong"><span class="num" id="countWrong">0</span><span class="lbl" id="lbl-wrong"></span></div>
+        <div class="counter"><span class="num" id="countEmpty">0</span><span class="lbl" id="lbl-empty"></span></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-print" id="btnPrint"></button>
+        <button type="button" class="btn btn-reset" id="btnReset"></button>
+      </div>
+    </section>
+    <div class="board-wrap"><table class="cartesian" id="cartesianTable"></table></div>
+    <div class="legend">
+      <span><i class="swatch correct"></i> <span id="lbl-leg-correct"></span></span>
+      <span><i class="swatch wrong"></i> <span id="lbl-leg-wrong"></span></span>
+      <span id="lbl-leg-axis"></span>
+    </div>
+    <div class="quiz" style="margin-top:24px;">
+      <h2 id="lbl-format-title"></h2>
+      <div class="quiz-row">
+        <label for="formatSelect" id="lbl-format-select"></label>
+        <select id="formatSelect" style="padding:8px 12px;border-radius:8px;border:1px solid #c7d2de;font-family:inherit;font-size:.95rem;">
+          <option value="normal" id="opt-format-normal"></option>
+          <option value="sheet" id="opt-format-sheet"></option>
+          <option value="words" id="opt-format-words"></option>
+        </select>
+      </div>
+      <p id="formatExample" style="font-size:1.15rem;font-weight:600;margin:14px 0 0;color:var(--axis);"></p>
+    </div>
+    <div class="quiz">
+      <h2 id="lbl-quiz-title"></h2>
+      <div class="quiz-row">
+        <span class="quiz-prompt" id="quizPrompt">—</span>
+        <input type="text" id="quizAnswer" inputmode="numeric" autocomplete="off">
+        <button type="button" class="btn btn-print" id="btnQuizCheck"></button>
+        <button type="button" class="btn btn-default" id="btnQuizNew"></button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+    <div class="instructions">
+      <strong id="lbl-instr-title"></strong>
+      <ol id="instr-list"></ol>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const table = document.getElementById("cartesianTable");
+  const countTotalEl = document.getElementById("countTotal");
+  const countCorrectEl = document.getElementById("countCorrect");
+  const countWrongEl = document.getElementById("countWrong");
+  const countEmptyEl = document.getElementById("countEmpty");
+  const xStartEl = document.getElementById("xStart");
+  const xStepEl = document.getElementById("xStep");
+  const xCountEl = document.getElementById("xCount");
+  const yStartEl = document.getElementById("yStart");
+  const yStepEl = document.getElementById("yStep");
+  const yCountEl = document.getElementById("yCount");
+  const DEFAULTS = { xStart: 0, xStep: 1, xCount: 11, yStart: 0, yStep: 1, yCount: 11 };
+
+  // ===== DIFERÈNCIA PRINCIPAL: OPERACIÓ =====
+  const OPERATION = (a, b) => a * b;
+  const OP_SYMBOL = "×";
+
+  let allInputs = [];
+  let currentLang = "ca";
+
+  const I18N = {
+    ca: {
+      title: "Quadre cartesià · Multiplicacions",
+      subtitle: "Personalitza els eixos i escriu a cada casella el resultat de columna × fila",
+      tabConfig: "Configuració", tabExercises: "Exercicis",
+      alumne: "Nom de l'alumne", data: "Data", inici: "Inici", final: "Finalització",
+      axisConfig: "Configuració dels eixos",
+      xStart: "Eix X · valor inicial", xStep: "Eix X · salt", xCount: "Eix X · nombre de caselles",
+      yStart: "Eix Y · valor inicial", yStep: "Eix Y · salt", yCount: "Eix Y · nombre de caselles",
+      step1: "d'1 en 1", step2: "de 2 en 2", step3: "de 3 en 3", step4: "de 4 en 4", step5: "de 5 en 5", step10: "de 10 en 10",
+      goExercises: "▶ Anar als exercicis", resetAll: "⟲ Restablir configuració",
+      total: "Total", correct: "Correctes", wrong: "Incorrectes", empty: "Buides",
+      print: "🖨️ Imprimir", reset: "↺ Reiniciar taula",
+      legCorrect: "Resultat correcte", legWrong: "Resultat incorrecte (es pot tornar a escriure)",
+      legAxis: "Columna = primer factor | Fila = segon factor",
+      formatTitle: "Format d'escriptura de l'operació",
+      formatSelect: "Format:",
+      formatNormal: "Normal (3 × 4 = 12)",
+      formatSheet: "Full de càlcul (=PRODUCT(3;4))",
+      formatWords: "En lletres (tres per quatre fan dotze)",
+      quizTitle: "Exercici aleatori",
+      quizCheck: "Comprovar", quizNew: "Nova operació",
+      quizFeedbackOk: "✔ Correcte!", quizFeedbackKo: "✘ Incorrecte. Torna-ho a provar.",
+      quizAria: "Resultat de",
+      instrTitle: "Com fer servir el quadre:",
+      instr: [
+        "Tria el valor inicial, el salt i el nombre de caselles de cada eix a la pàgina de configuració.",
+        "La taula es reconstrueix automàticament amb els valors triats.",
+        "Escriu a cada casella el resultat de multiplicar el valor de la columna pel de la fila.",
+        "Si el resultat és correcte, la casella es posa verda; si és incorrecte, vermella (i pots tornar a escriure-hi).",
+        "Els comptadors mostren el total, les correctes, les incorrectes i les buides.",
+        "Reiniciar taula buida els resultats però manté la configuració.",
+        "Restablir configuració torna als valors per defecte (0–10 d'1 en 1) i buida la taula.",
+        "A l'exercici aleatori, prem Nova operació i escriu el resultat; després prem Comprovar."
+      ],
+      confirmReset: "Vols esborrar tots els resultats de la taula?",
+      confirmResetAll: "Vols restablir la configuració per defecte (0–10 d'1 en 1) i esborrar tots els resultats?",
+      numWords: ["zero","un","dos","tres","quatre","cinc","sis","set","vuit","nou","deu","onze","dotze","tretze","catorze","quinze","setze","disset","divuit","dinou","vint"],
+      andWord: "per", resultWord: "fan", resultWordSing: "fa",
+      opWord: "per", sheetFunc: "PRODUCT"
+    },
+    es: {
+      title: "Cuadro cartesiano · Multiplicaciones",
+      subtitle: "Personaliza los ejes y escribe en cada casilla el resultado de columna × fila",
+      tabConfig: "Configuración", tabExercises: "Ejercicios",
+      alumne: "Nombre del alumno", data: "Fecha", inici: "Inicio", final: "Finalización",
+      axisConfig: "Configuración de los ejes",
+      xStart: "Eje X · valor inicial", xStep: "Eje X · salto", xCount: "Eje X · número de casillas",
+      yStart: "Eje Y · valor inicial", yStep: "Eje Y · salto", yCount: "Eje Y · número de casillas",
+      step1: "de 1 en 1", step2: "de 2 en 2", step3: "de 3 en 3", step4: "de 4 en 4", step5: "de 5 en 5", step10: "de 10 en 10",
+      goExercises: "▶ Ir a los ejercicios", resetAll: "⟲ Restablecer configuración",
+      total: "Total", correct: "Correctas", wrong: "Incorrectas", empty: "Vacías",
+      print: "🖨️ Imprimir", reset: "↺ Reiniciar tabla",
+      legCorrect: "Resultado correcto", legWrong: "Resultado incorrecto (se puede volver a escribir)",
+      legAxis: "Columna = primer factor | Fila = segundo factor",
+      formatTitle: "Formato de escritura de la operación",
+      formatSelect: "Formato:",
+      formatNormal: "Normal (3 × 4 = 12)",
+      formatSheet: "Hoja de cálculo (=PRODUCT(3;4))",
+      formatWords: "En letras (tres por cuatro son doce)",
+      quizTitle: "Ejercicio aleatorio",
+      quizCheck: "Comprobar", quizNew: "Nueva operación",
+      quizFeedbackOk: "✔ ¡Correcto!", quizFeedbackKo: "✘ Incorrecto. Inténtalo de nuevo.",
+      quizAria: "Resultado de",
+      instrTitle: "Cómo usar el cuadro:",
+      instr: [
+        "Elige el valor inicial, el salto y el número de casillas de cada eje en la página de configuración.",
+        "La tabla se reconstruye automáticamente con los valores elegidos.",
+        "Escribe en cada casilla el resultado de multiplicar el valor de la columna por el de la fila.",
+        "Si el resultado es correcto, la casilla se pone verde; si es incorrecto, roja (y puedes volver a escribir).",
+        "Los contadores muestran el total, las correctas, las incorrectas y las vacías.",
+        "Reiniciar tabla vacía los resultados pero mantiene la configuración.",
+        "Restablecer configuración vuelve a los valores por defecto (0–10 de 1 en 1) y vacía la tabla.",
+        "En el ejercicio aleatorio, pulsa Nueva operación y escribe el resultado; después pulsa Comprobar."
+      ],
+      confirmReset: "¿Quieres borrar todos los resultados de la tabla?",
+      confirmResetAll: "¿Quieres restablecer la configuración por defecto (0–10 de 1 en 1) y borrar todos los resultados?",
+      numWords: ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte"],
+      andWord: "por", resultWord: "son", resultWordSing: "es",
+      opWord: "por", sheetFunc: "PRODUCT"
+    },
+    en: {
+      title: "Cartesian grid · Multiplication",
+      subtitle: "Customise the axes and write in each cell the result of column × row",
+      tabConfig: "Settings", tabExercises: "Exercises",
+      alumne: "Student's name", data: "Date", inici: "Start", final: "End",
+      axisConfig: "Axis settings",
+      xStart: "X axis · start value", xStep: "X axis · step", xCount: "X axis · number of cells",
+      yStart: "Y axis · start value", yStep: "Y axis · step", yCount: "Y axis · number of cells",
+      step1: "by 1", step2: "by 2", step3: "by 3", step4: "by 4", step5: "by 5", step10: "by 10",
+      goExercises: "▶ Go to exercises", resetAll: "⟲ Reset settings",
+      total: "Total", correct: "Correct", wrong: "Wrong", empty: "Empty",
+      print: "🖨️ Print", reset: "↺ Reset table",
+      legCorrect: "Correct result", legWrong: "Wrong result (you can write again)",
+      legAxis: "Column = first factor | Row = second factor",
+      formatTitle: "Operation writing format",
+      formatSelect: "Format:",
+      formatNormal: "Normal (3 × 4 = 12)",
+      formatSheet: "Spreadsheet (=PRODUCT(3,4))",
+      formatWords: "In words (three times four is twelve)",
+      quizTitle: "Random exercise",
+      quizCheck: "Check", quizNew: "New operation",
+      quizFeedbackOk: "✔ Correct!", quizFeedbackKo: "✘ Wrong. Try again.",
+      quizAria: "Result of",
+      instrTitle: "How to use the grid:",
+      instr: [
+        "Choose the start value, the step and the number of cells for each axis on the settings page.",
+        "The table is rebuilt automatically with the chosen values.",
+        "Write in each cell the result of multiplying the column value by the row value.",
+        "If the result is correct, the cell turns green; if wrong, red (and you can write again).",
+        "The counters show total, correct, wrong and empty cells.",
+        "Reset table clears the results but keeps the settings.",
+        "Reset settings returns to the default values (0–10 by 1) and clears the table.",
+        "In the random exercise, press New operation and write the result; then press Check."
+      ],
+      confirmReset: "Do you want to clear all the results?",
+      confirmResetAll: "Do you want to reset the settings to default (0–10 by 1) and clear all results?",
+      numWords: ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"],
+      andWord: "times", resultWord: "is", resultWordSing: "is",
+      opWord: "times", sheetFunc: "PRODUCT"
+    }
+  };
+
+  function t(key) { return I18N[currentLang][key]; }
+
+  function applyLanguage() {
+    document.documentElement.lang = currentLang;
+    document.getElementById("t-title").textContent = t("title");
+    document.getElementById("t-subtitle").textContent = t("subtitle");
+    document.getElementById("tab-config").textContent = t("tabConfig");
+    document.getElementById("tab-exercises").textContent = t("tabExercises");
+    document.getElementById("lbl-alumne").textContent = t("alumne");
+    document.getElementById("lbl-data").textContent = t("data");
+    document.getElementById("lbl-inici").textContent = t("inici");
+    document.getElementById("lbl-final").textContent = t("final");
+    document.getElementById("lbl-axis-config").textContent = t("axisConfig");
+    document.getElementById("lbl-xStart").textContent = t("xStart");
+    document.getElementById("lbl-xStep").textContent = t("xStep");
+    document.getElementById("lbl-xCount").textContent = t("xCount");
+    document.getElementById("lbl-yStart").textContent = t("yStart");
+    document.getElementById("lbl-yStep").textContent = t("yStep");
+    document.getElementById("lbl-yCount").textContent = t("yCount");
+    for (const s of [1,2,3,4,5,10]) {
+      document.getElementById("opt-step-"+s).textContent = t("step"+s);
+      document.getElementById("opt-ystep-"+s).textContent = t("step"+s);
+    }
+    document.getElementById("btnGoExercises").textContent = t("goExercises");
+    document.getElementById("btnResetAll").textContent = t("resetAll");
+    document.getElementById("lbl-total").textContent = t("total");
+    document.getElementById("lbl-correct").textContent = t("correct");
+    document.getElementById("lbl-wrong").textContent = t("wrong");
+    document.getElementById("lbl-empty").textContent = t("empty");
+    document.getElementById("btnPrint").textContent = t("print");
+    document.getElementById("btnReset").textContent = t("reset");
+    document.getElementById("lbl-leg-correct").textContent = t("legCorrect");
+    document.getElementById("lbl-leg-wrong").textContent = t("legWrong");
+    document.getElementById("lbl-leg-axis").textContent = t("legAxis");
+    document.getElementById("lbl-format-title").textContent = t("formatTitle");
+    document.getElementById("lbl-format-select").textContent = t("formatSelect");
+    document.getElementById("opt-format-normal").textContent = t("formatNormal");
+    document.getElementById("opt-format-sheet").textContent = t("formatSheet");
+    document.getElementById("opt-format-words").textContent = t("formatWords");
+    document.getElementById("lbl-quiz-title").textContent = t("quizTitle");
+    document.getElementById("btnQuizCheck").textContent = t("quizCheck");
+    document.getElementById("btnQuizNew").textContent = t("quizNew");
+    document.getElementById("lbl-instr-title").textContent = t("instrTitle");
+    const ol = document.getElementById("instr-list");
+    ol.innerHTML = "";
+    for (const line of t("instr")) { const li = document.createElement("li"); li.textContent = line; ol.appendChild(li); }
+    updateFormatExample();
+  }
+
+  function numberToWords(n) {
+    const words = t("numWords");
+    if (n < words.length) return words[n];
+    const tens = Math.floor(n / 10) * 10;
+    const units = n % 10;
+    const tensMap = { ca: {20:"vint",30:"trenta",40:"quaranta",50:"cinquanta",60:"seixanta",70:"setanta",80:"vuitanta",90:"noranta"},
+                      es: {20:"veinte",30:"treinta",40:"cuarenta",50:"cincuenta",60:"sesenta",70:"setenta",80:"ochenta",90:"noventa"},
+                      en: {20:"twenty",30:"thirty",40:"forty",50:"fifty",60:"sixty",70:"seventy",80:"eighty",90:"ninety"} };
+    if (units === 0) return tensMap[currentLang][tens] || String(n);
+    if (currentLang === "ca") return (tensMap.ca[tens] || "") + "-" + words[units];
+    if (currentLang === "es") return (tensMap.es[tens] || "") + " y " + words[units];
+    return (tensMap.en[tens] || "") + "-" + words[units];
+  }
+
+  function formatOperation(a, b, format) {
+    const result = OPERATION(a, b);
+    if (format === "normal") return `${a} ${OP_SYMBOL} ${b} = ${result}`;
+    if (format === "sheet") {
+      const sep = currentLang === "en" ? "," : ";";
+      return `=${t("sheetFunc")}(${a}${sep}${b})`;
+    }
+    const wa = numberToWords(a), wb = numberToWords(b), wr = numberToWords(result);
+    const resWord = (result === 1) ? t("resultWordSing") : t("resultWord");
+    return `${wa} ${t("andWord")} ${wb} ${resWord} ${wr}`;
+  }
+
+  function updateFormatExample() {
+    const format = document.getElementById("formatSelect").value;
+    document.getElementById("formatExample").textContent = formatOperation(3, 4, format);
+  }
+
+  function readConfig() {
+    const xStart = Math.max(0, parseInt(xStartEl.value, 10) || 0);
+    const xStep  = parseInt(xStepEl.value, 10) || 1;
+    const xCount = Math.min(21, Math.max(2, parseInt(xCountEl.value, 10) || 11));
+    const yStart = Math.max(0, parseInt(yStartEl.value, 10) || 0);
+    const yStep  = parseInt(yStepEl.value, 10) || 1;
+    const yCount = Math.min(21, Math.max(2, parseInt(yCountEl.value, 10) || 11));
+    return { xStart, xStep, xCount, yStart, yStep, yCount };
+  }
+
+  function axisValues(start, step, count) {
+    const values = []; for (let i = 0; i < count; i++) values.push(start + i * step); return values;
+  }
+
+  function buildTable() {
+    const cfg = readConfig();
+    const xValues = axisValues(cfg.xStart, cfg.xStep, cfg.xCount);
+    const yValues = axisValues(cfg.yStart, cfg.yStep, cfg.yCount);
+    table.innerHTML = ""; allInputs = [];
+    const headRow = document.createElement("tr");
+    const corner = document.createElement("th"); corner.className = "corner"; headRow.appendChild(corner);
+    for (const xv of xValues) { const th = document.createElement("th"); th.textContent = xv; headRow.appendChild(th); }
+    table.appendChild(headRow);
+    for (let yi = yValues.length - 1; yi >= 0; yi--) {
+      const yv = yValues[yi];
+      const row = document.createElement("tr");
+      const thY = document.createElement("th"); thY.textContent = yv; row.appendChild(thY);
+      for (const xv of xValues) {
+        const td = document.createElement("td");
+        if (yv === yValues[0]) td.classList.add("axis-x");
+        if (xv === xValues[0]) td.classList.add("axis-y");
+        const input = document.createElement("input");
+        input.type = "text"; input.inputMode = "numeric"; input.dataset.a = xv; input.dataset.b = yv;
+        input.setAttribute("aria-label", `${t("quizAria")} ${xv} ${t("opWord")} ${yv}`);
+        input.addEventListener("input", function () {
+          const raw = input.value.trim();
+          input.classList.remove("correct", "wrong");
+          if (raw !== "") {
+            const expected = OPERATION(xv, yv);
+            if (/^\d+$/.test(raw) && Number(raw) === expected) input.classList.add("correct");
+            else input.classList.add("wrong");
+          }
+          updateCounters();
+        });
+        input.addEventListener("blur", function () {
+          if (input.value.trim() === "") { input.classList.remove("correct", "wrong"); updateCounters(); }
+        });
+        allInputs.push(input); td.appendChild(input); row.appendChild(td);
+      }
+      table.appendChild(row);
+    }
+    updateCounters();
+  }
+
+  function updateCounters() {
+    let correct = 0, wrong = 0, empty = 0;
+    for (const input of allInputs) {
+      if (input.classList.contains("correct")) correct++;
+      else if (input.classList.contains("wrong")) wrong++;
+      else empty++;
+    }
+    countTotalEl.textContent = allInputs.length;
+    countCorrectEl.textContent = correct;
+    countWrongEl.textContent = wrong;
+    countEmptyEl.textContent = empty;
+  }
+
+  function resetTable() {
+    if (!confirm(t("confirmReset"))) return;
+    for (const input of allInputs) { input.value = ""; input.classList.remove("correct", "wrong"); }
+    updateCounters();
+  }
+
+  function resetAll() {
+    if (!confirm(t("confirmResetAll"))) return;
+    xStartEl.value = DEFAULTS.xStart; xStepEl.value = DEFAULTS.xStep; xCountEl.value = DEFAULTS.xCount;
+    yStartEl.value = DEFAULTS.yStart; yStepEl.value = DEFAULTS.yStep; yCountEl.value = DEFAULTS.yCount;
+    buildTable();
+  }
+
+  let currentQuiz = null;
+
+  function newQuiz() {
+    const cfg = readConfig();
+    const xValues = axisValues(cfg.xStart, cfg.xStep, cfg.xCount);
+    const yValues = axisValues(cfg.yStart, cfg.yStep, cfg.yCount);
+    const a = xValues[Math.floor(Math.random() * xValues.length)];
+    const b = yValues[Math.floor(Math.random() * yValues.length)];
+    const format = document.getElementById("formatSelect").value;
+    currentQuiz = { a, b, format, expected: OPERATION(a, b) };
+    document.getElementById("quizPrompt").textContent = formatOperation(a, b, format);
+    document.getElementById("quizAnswer").value = "";
+    document.getElementById("quizFeedback").textContent = "";
+    document.getElementById("quizFeedback").className = "quiz-feedback";
+    document.getElementById("quizAnswer").focus();
+  }
+
+  function checkQuiz() {
+    if (!currentQuiz) { newQuiz(); return; }
+    const raw = document.getElementById("quizAnswer").value.trim();
+    const fb = document.getElementById("quizFeedback");
+    if (raw !== "" && /^\d+$/.test(raw) && Number(raw) === currentQuiz.expected) {
+      fb.textContent = t("quizFeedbackOk"); fb.className = "quiz-feedback ok";
+    } else {
+      fb.textContent = t("quizFeedbackKo"); fb.className = "quiz-feedback ko";
+    }
+  }
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById("page-" + tab.dataset.page).classList.add("active");
+      if (tab.dataset.page === "exercises") buildTable();
+    });
+  });
+
+  document.getElementById("btnGoExercises").addEventListener("click", function () {
+    document.querySelector('.tab[data-page="exercises"]').click();
+  });
+  document.getElementById("btnReset").addEventListener("click", resetTable);
+  document.getElementById("btnResetAll").addEventListener("click", resetAll);
+  document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
+  document.getElementById("btnQuizCheck").addEventListener("click", checkQuiz);
+  document.getElementById("btnQuizNew").addEventListener("click", newQuiz);
+  document.getElementById("formatSelect").addEventListener("change", function () { updateFormatExample(); if (currentQuiz) newQuiz(); });
+  document.getElementById("langSelect").addEventListener("change", function (e) { currentLang = e.target.value; applyLanguage(); buildTable(); if (currentQuiz) newQuiz(); });
+  [xStartEl, xStepEl, xCountEl, yStartEl, yStepEl, yCountEl].forEach(el => el.addEventListener("change", buildTable));
+
+  applyLanguage();
+  buildTable();
+})();
+</script>
+</body>
+</html>
