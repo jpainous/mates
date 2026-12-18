@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadre cartesià · Divisió</title>
+<style>
+  :root {
+    --grid-line: #cfd8e3;
+    --row-line: #7f95ad;
+    --axis: #2c3e50;
+    --correct: #1e8e3e;
+    --correct-bg: #e6f4ea;
+    --wrong: #d93025;
+    --wrong-bg: #fce8e6;
+    --invalid: #9aa7b5;
+    --invalid-bg: #eef1f5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0; padding: 24px;
+    background: #f4f7fb; color: #1f2d3d;
+  }
+  .sheet {
+    max-width: 1100px; margin: 0 auto; background: #fff;
+    border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.08);
+    padding: 28px 32px 40px;
+  }
+  h1 { text-align: center; font-size: 1.6rem; margin: 0 0 4px; color: var(--axis); }
+  .subtitle { text-align: center; color: #6b7c93; margin: 0 0 24px; font-size: .95rem; }
+
+  .topbar {
+    display: flex; justify-content: center; align-items: center;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .topbar label { font-size: .85rem; font-weight: 600; color: #6b7c93; }
+  .topbar select {
+    padding: 8px 12px; border-radius: 8px; border: 1px solid #c7d2de;
+    font-family: inherit; font-size: .95rem; background: #fff;
+  }
+
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; }
+  .tab {
+    font-family: inherit; font-size: .95rem; font-weight: 600;
+    padding: 10px 22px; border-radius: 8px 8px 0 0;
+    border: 1px solid #e3e9f0; border-bottom: none;
+    background: #f8fafc; color: #6b7c93; cursor: pointer;
+  }
+  .tab.active { background: #fff; color: var(--axis); border-color: #4a90d9; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .header-fields, .axis-config {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px 22px; margin-bottom: 20px;
+    padding: 18px 20px; background: #f8fafc;
+    border: 1px solid #e3e9f0; border-radius: 10px;
+  }
+  .axis-config h2 {
+    grid-column: 1 / -1; margin: 0 0 4px;
+    font-size: .95rem; color: var(--axis);
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: .78rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .04em; color: #6b7c93;
+  }
+  .field input, .field select {
+    font-size: 1rem; padding: 8px 10px; border: 1px solid #c7d2de;
+    border-radius: 6px; background: #fff; color: #1f2d3d; font-family: inherit;
+  }
+  .field input:focus, .field select:focus {
+    outline: 2px solid #4a90d9; outline-offset: 1px; border-color: #4a90d9;
+  }
+  .field.checkbox {
+    flex-direction: row; align-items: center; gap: 10px;
+  }
+  .field.checkbox input { width: 18px; height: 18px; }
+  .field.checkbox label {
+    text-transform: none; letter-spacing: 0; font-size: .92rem;
+    color: #1f2d3d; font-weight: 500;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 16px; margin-bottom: 22px;
+    padding: 14px 18px; background: #f8fafc;
+    border: 1px solid #e3e9f0; border-radius: 10px;
+  }
+  .counters { display: flex; flex-wrap: wrap; gap: 10px; }
+  .counter {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 84px; padding: 8px 12px; background: #fff;
+    border: 1px solid #e3e9f0; border-radius: 8px;
+  }
+  .counter .num { font-size: 1.35rem; font-weight: 700; line-height: 1.1; color: var(--axis); }
+  .counter .lbl {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .04em;
+    color: #6b7c93; margin-top: 2px;
+  }
+  .counter.correct .num { color: var(--correct); }
+  .counter.wrong .num { color: var(--wrong); }
+  .counter.invalid .num { color: var(--invalid); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    font-family: inherit; font-size: .95rem; font-weight: 600;
+    padding: 10px 18px; border-radius: 8px; border: 1px solid transparent;
+    cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+  }
+  .btn-print { background: #4a90d9; color: #fff; }
+  .btn-print:hover { background: #3a7bc0; }
+  .btn-reset { background: #fff; color: #d93025; border-color: #f1b5b0; }
+  .btn-reset:hover { background: #fce8e6; border-color: #d93025; }
+  .btn-default { background: #fff; color: #6b7c93; border-color: #c7d2de; }
+  .btn-default:hover { background: #f8fafc; border-color: #9fb3c8; }
+
+  .board-wrap { display: flex; justify-content: center; overflow-x: auto; }
+  table.cartesian { border-collapse: collapse; table-layout: fixed; background: #fff; }
+  table.cartesian th, table.cartesian td {
+    width: 52px; height: 52px; padding: 0; text-align: center;
+    vertical-align: middle; position: relative;
+  }
+  table.cartesian td {
+    border-left: 1px solid var(--grid-line);
+    border-right: 1px solid var(--grid-line);
+    border-top: 2px solid var(--row-line);
+    border-bottom: 2px solid var(--row-line);
+  }
+  table.cartesian th {
+    font-size: 19px; font-weight: 800; color: #1f2d3d;
+    font-family: "Segoe UI", Arial, sans-serif; border: none; background: transparent;
+  }
+  table.cartesian th.corner { border: none; background: transparent; }
+  table.cartesian td input {
+    width: 100%; height: 100%; border: none; background: transparent;
+    text-align: center; font-size: 17px; font-weight: 600; color: #1f2d3d;
+    font-family: "Segoe UI", Arial, sans-serif; padding: 0; outline: none;
+  }
+  table.cartesian td input:focus { background: #eef6ff; box-shadow: inset 0 0 0 2px #4a90d9; }
+  table.cartesian td input.correct {
+    color: var(--correct); background: var(--correct-bg);
+    box-shadow: inset 0 0 0 2px var(--correct);
+  }
+  table.cartesian td input.wrong {
+    color: var(--wrong); background: var(--wrong-bg);
+    box-shadow: inset 0 0 0 2px var(--wrong);
+  }
+  table.cartesian td.axis-x, table.cartesian td.axis-y { border-color: #5f7a99; }
+
+  /* Cel·les no vàlides (divisor 0 o divisió no exacta) */
+  table.cartesian td.invalid {
+    background: var(--invalid-bg);
+  }
+  table.cartesian td.invalid input {
+    color: var(--invalid);
+    cursor: not-allowed;
+  }
+  table.cartesian td.invalid .invalid-mark {
+    color: var(--invalid);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  /* Residu: dos inputs petits dins la mateixa cel·la */
+  .cell-residue {
+    display: flex; flex-direction: column; gap: 2px;
+    width: 100%; height: 100%; padding: 2px;
+  }
+  .cell-residue input {
+    height: calc(50% - 1px);
+    font-size: 13px;
+    line-height: 1;
+  }
+  .cell-residue input.residue {
+    border-top: 1px dashed #cfd8e3;
+  }
+
+  .legend {
+    display: flex; justify-content: center; gap: 28px; margin-top: 18px;
+    font-size: .88rem; color: #6b7c93; flex-wrap: wrap;
+  }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .swatch {
+    width: 14px; height: 14px; border-radius: 4px; display: inline-block;
+    border: 1px solid transparent;
+  }
+  .swatch.correct { background: var(--correct-bg); border-color: var(--correct); }
+  .swatch.wrong { background: var(--wrong-bg); border-color: var(--wrong); }
+  .swatch.invalid { background: var(--invalid-bg); border-color: var(--invalid); }
+
+  .quiz {
+    margin-top: 28px; padding: 20px 24px; background: #f8fafc;
+    border: 1px solid #e3e9f0; border-radius: 10px;
+  }
+  .quiz h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--axis); }
+  .quiz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .quiz-prompt {
+    font-size: 1.5rem; font-weight: 700; color: var(--axis);
+    min-width: 260px;
+  }
+  .quiz input {
+    font-size: 1.2rem; padding: 10px 14px; width: 110px;
+    border: 1px solid #c7d2de; border-radius: 8px; text-align: center;
+    font-family: inherit;
+  }
+  .quiz input:focus { outline: 2px solid #4a90d9; border-color: #4a90d9; }
+  .quiz .quiz-residue-wrap {
+    display: none; align-items: center; gap: 6px;
+    font-size: .95rem; color: #6b7c93;
+  }
+  .quiz .quiz-residue-wrap.visible { display: flex; }
+  .quiz-feedback {
+    font-size: 1.1rem; font-weight: 700; margin-top: 12px; min-height: 1.4em;
+  }
+  .quiz-feedback.ok { color: var(--correct); }
+  .quiz-feedback.ko { color: var(--wrong); }
+  .quiz-feedback.warn { color: #b26a00; }
+
+  .instructions {
+    margin-top: 30px; padding: 16px 20px; background: #f8fafc;
+    border-left: 4px solid #4a90d9; border-radius: 6px;
+    font-size: .92rem; line-height: 1.55; color: #34495e;
+  }
+  .instructions strong { color: var(--axis); }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
+    .topbar, .tabs, .toolbar .actions, .instructions, .axis-config, .quiz { display: none; }
+    .legend { margin-top: 8px; }
+    table.cartesian th, table.cartesian td { width: 42px; height: 42px; }
+    table.cartesian th { font-size: 16px; }
+    table.cartesian td input { font-size: 14px; }
+    table.cartesian td { border-top-width: 1.5px; border-bottom-width: 1.5px; }
+    .counter { border-color: #cfd8e3; }
+    .cell-residue input { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <h1 id="t-title"></h1>
+  <p class="subtitle" id="t-subtitle"></p>
+
+  <!-- Barra superior: idioma -->
+  <div class="topbar">
+    <label for="langSelect" id="lbl-lang"></label>
+    <select id="langSelect">
+      <option value="ca">Català</option>
+      <option value="es">Castellano</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+
+  <!-- Pestanyes de pàgina -->
+  <div class="tabs">
+    <button class="tab active" data-page="config" id="tab-config"></button>
+    <button class="tab" data-page="exercises" id="tab-exercises"></button>
+  </div>
+
+  <!-- ================= PÀGINA 1: CONFIGURACIÓ ================= -->
+  <section class="page active" id="page-config">
+
+    <section class="header-fields">
+      <div class="field">
+        <label for="alumne" id="lbl-alumne"></label>
+        <input type="text" id="alumne">
+      </div>
+      <div class="field">
+        <label for="data" id="lbl-data"></label>
+        <input type="date" id="data">
+      </div>
+      <div class="field">
+        <label for="inici" id="lbl-inici"></label>
+        <input type="time" id="inici">
+      </div>
+      <div class="field">
+        <label for="final" id="lbl-final"></label>
+        <input type="time" id="final">
+      </div>
+    </section>
+
+    <section class="axis-config">
+      <h2 id="lbl-axis-config"></h2>
+      <div class="field">
+        <label for="xStart" id="lbl-xStart"></label>
+        <input type="number" id="xStart" value="0" min="0" max="100" step="1">
+      </div>
+      <div class="field">
+        <label for="xStep" id="lbl-xStep"></label>
+        <select id="xStep">
+          <option value="1" id="opt-step-1"></option>
+          <option value="2" id="opt-step-2"></option>
+          <option value="3" id="opt-step-3"></option>
+          <option value="4" id="opt-step-4"></option>
+          <option value="5" id="opt-step-5"></option>
+          <option value="10" id="opt-step-10"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="xCount" id="lbl-xCount"></label>
+        <input type="number" id="xCount" value="11" min="2" max="21" step="1">
+      </div>
+      <div class="field">
+        <label for="yStart" id="lbl-yStart"></label>
+        <input type="number" id="yStart" value="0" min="0" max="100" step="1">
+      </div>
+      <div class="field">
+        <label for="yStep" id="lbl-yStep"></label>
+        <select id="yStep">
+          <option value="1" id="opt-ystep-1"></option>
+          <option value="2" id="opt-ystep-2"></option>
+          <option value="3" id="opt-ystep-3"></option>
+          <option value="4" id="opt-ystep-4"></option>
+          <option value="5" id="opt-ystep-5"></option>
+          <option value="10" id="opt-ystep-10"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="yCount" id="lbl-yCount"></label>
+        <input type="number" id="yCount" value="11" min="2" max="21" step="1">
+      </div>
+
+      <div class="field checkbox" style="grid-column: 1 / -1;">
+        <input type="checkbox" id="exactOnly" checked>
+        <label for="exactOnly" id="lbl-exactOnly"></label>
+      </div>
+    </section>
+
+    <div class="actions" style="justify-content:center;margin-bottom:10px;">
+      <button type="button" class="btn btn-print" id="btnGoExercises"></button>
+      <button type="button" class="btn btn-default" id="btnResetAll"></button>
+    </div>
+  </section>
+
+  <!-- ================= PÀGINA 2: EXERCICIS ================= -->
+  <section class="page" id="page-exercises">
+
+    <section class="toolbar">
+      <div class="counters" aria-live="polite">
+        <div class="counter">
+          <span class="num" id="countTotal">0</span>
+          <span class="lbl" id="lbl-total"></span>
+        </div>
+        <div class="counter correct">
+          <span class="num" id="countCorrect">0</span>
+          <span class="lbl" id="lbl-correct"></span>
+        </div>
+        <div class="counter wrong">
+          <span class="num" id="countWrong">0</span>
+          <span class="lbl" id="lbl-wrong"></span>
+        </div>
+        <div class="counter">
+          <span class="num" id="countEmpty">0</span>
+          <span class="lbl" id="lbl-empty"></span>
+        </div>
+        <div class="counter invalid">
+          <span class="num" id="countInvalid">0</span>
+          <span class="lbl" id="lbl-invalid"></span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-print" id="btnPrint"></button>
+        <button type="button" class="btn btn-reset" id="btnReset"></button>
+      </div>
+    </section>
+
+    <div class="board-wrap">
+      <table class="cartesian" id="cartesianTable"></table>
+    </div>
+
+    <div class="legend">
+      <span><i class="swatch correct"></i> <span id="lbl-leg-correct"></span></span>
+      <span><i class="swatch wrong"></i> <span id="lbl-leg-wrong"></span></span>
+      <span><i class="swatch invalid"></i> <span id="lbl-leg-invalid"></span></span>
+      <span id="lbl-leg-axis"></span>
+    </div>
+
+    <!-- Format d'escriptura -->
+    <div class="quiz" style="margin-top:24px;">
+      <h2 id="lbl-format-title"></h2>
+      <div class="quiz-row">
+        <label for="formatSelect" id="lbl-format-select"></label>
+        <select id="formatSelect" style="padding:8px 12px;border-radius:8px;border:1px solid #c7d2de;font-family:inherit;font-size:.95rem;">
+          <option value="normal" id="opt-format-normal"></option>
+          <option value="sheet" id="opt-format-sheet"></option>
+          <option value="words" id="opt-format-words"></option>
+        </select>
+      </div>
+      <p id="formatExample" style="font-size:1.15rem;font-weight:600;margin:14px 0 0;color:var(--axis);"></p>
+    </div>
+
+    <!-- Exercici aleatori -->
+    <div class="quiz">
+      <h2 id="lbl-quiz-title"></h2>
+      <div class="quiz-row">
+        <span class="quiz-prompt" id="quizPrompt">—</span>
+        <input type="text" id="quizAnswer" inputmode="numeric" autocomplete="off" aria-label="Quocient">
+        <span class="quiz-residue-wrap" id="quizResidueWrap">
+          <span id="lbl-quiz-residue"></span>
+          <input type="text" id="quizResidue" inputmode="numeric" autocomplete="off" aria-label="Residu">
+        </span>
+        <button type="button" class="btn btn-print" id="btnQuizCheck"></button>
+        <button type="button" class="btn btn-default" id="btnQuizNew"></button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+
+    <div class="instructions">
+      <strong id="lbl-instr-title"></strong>
+      <ol id="instr-list"></ol>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  const table = document.getElementById("cartesianTable");
+  const countTotalEl = document.getElementById("countTotal");
+  const countCorrectEl = document.getElementById("countCorrect");
+  const countWrongEl = document.getElementById("countWrong");
+  const countEmptyEl = document.getElementById("countEmpty");
+  const countInvalidEl = document.getElementById("countInvalid");
+
+  const xStartEl = document.getElementById("xStart");
+  const xStepEl = document.getElementById("xStep");
+  const xCountEl = document.getElementById("xCount");
+  const yStartEl = document.getElementById("yStart");
+  const yStepEl = document.getElementById("yStep");
+  const yCountEl = document.getElementById("yCount");
+  const exactOnlyEl = document.getElementById("exactOnly");
+
+  const DEFAULTS = { xStart: 0, xStep: 1, xCount: 11, yStart: 0, yStep: 1, yCount: 11, exactOnly: true };
+
+  let currentLang = "ca";
+  let allInputs = [];      // tots els inputs de la taula (per comptar)
+  let cellRecords = [];    // { td, inputs, dividend, divisor, valid, quotient, remainder }
+  let currentQuiz = null;
+
+  // ===================== TRADUCCIONS =====================
+  const I18N = {
+    ca: {
+      title: "Quadre cartesià · Divisió",
+      subtitle: "Personalitza els eixos i escriu el resultat de columna ÷ fila",
+      lang: "Idioma:",
+      tabConfig: "Configuració", tabExercises: "Exercicis",
+      alumne: "Nom de l'alumne", data: "Data", inici: "Inici", final: "Finalització",
+      axisConfig: "Configuració dels eixos",
+      xStart: "Eix X · valor inicial (dividend)", xStep: "Eix X · salt", xCount: "Eix X · nombre de caselles",
+      yStart: "Eix Y · valor inicial (divisor)", yStep: "Eix Y · salt", yCount: "Eix Y · nombre de caselles",
+      exactOnly: "Només divisions exactes (sense residu)",
+      step1: "d'1 en 1", step2: "de 2 en 2", step3: "de 3 en 3", step4: "de 4 en 4", step5: "de 5 en 5", step10: "de 10 en 10",
+      goExercises: "▶ Anar als exercicis",
+      resetAll: "⟲ Restablir configuració",
+      total: "Total", correct: "Correctes", wrong: "Incorrectes", empty: "Buides", invalid: "No vàlides",
+      print: "🖨️ Imprimir", reset: "↺ Reiniciar taula",
+      legCorrect: "Resultat correcte", legWrong: "Resultat incorrecte (es pot tornar a escriure)",
+      legInvalid: "No vàlida (divisor 0 o divisió no exacta)",
+      legAxis: "Columna = dividend | Fila = divisor",
+      formatTitle: "Format d'escriptura de l'operació",
+      formatSelect: "Format:",
+      formatNormal: "Normal (12 ÷ 3 = 4)",
+      formatSheet: "Full de càlcul (=DIVIDIR(12;3))",
+      formatWords: "En lletres (dotze entre tres fan quatre)",
+      quizTitle: "Exercici aleatori",
+      quizCheck: "Comprovar", quizNew: "Nova operació",
+      quizFeedbackOk: "✔ Correcte!", quizFeedbackKo: "✘ Incorrecte. Torna-ho a provar.",
+      quizFeedbackInvalid: "Aquesta operació no és vàlida (divisor 0 o no exacta).",
+      quizResidue: "Residu:",
+      quizAria: "Resultat de",
+      instrTitle: "Com fer servir el quadre:",
+      instr: [
+        "Tria el valor inicial, el salt i el nombre de caselles de cada eix a la pàgina de configuració.",
+        "L'eix X és el dividend (el nombre que es divideix) i l'eix Y és el divisor.",
+        "La taula es reconstrueix automàticament amb els valors triats.",
+        "Les caselles amb divisor 0 no són vàlides i es mostren grises amb un guió.",
+        "Amb 'Només divisions exactes' activat, les divisions amb residu també es mostren grises.",
+        "Si desactives 'Només divisions exactes', cada casella té dos camps: quocient i residu.",
+        "Si el resultat és correcte, la casella es posa verda; si és incorrecte, vermella.",
+        "Els comptadors mostren el total, les correctes, les incorrectes, les buides i les no vàlides.",
+        "Reiniciar taula buida els resultats però manté la configuració.",
+        "Restablir configuració torna als valors per defecte (0–10 d'1 en 1) i buida la taula.",
+        "A l'exercici aleatori, prem Nova operació i escriu el resultat; després prem Comprovar."
+      ],
+      confirmReset: "Vols esborrar tots els resultats de la taula?",
+      confirmResetAll: "Vols restablir la configuració per defecte i esborrar tots els resultats?",
+      numWords: ["zero","un","dos","tres","quatre","cinc","sis","set","vuit","nou","deu","onze","dotze","tretze","catorze","quinze","setze","disset","divuit","dinou","vint"],
+      andWord: "entre", resultWord: "fan", resultWordSing: "fa",
+      residueWord: "i sobren", residueWordSing: "i sobra",
+      opWord: "entre",
+      sheetDiv: "DIVIDIR", sheetQuot: "QUOCIENT", sheetMod: "RESIDU"
+    },
+    es: {
+      title: "Cuadro cartesiano · División",
+      subtitle: "Personaliza los ejes y escribe el resultado de columna ÷ fila",
+      lang: "Idioma:",
+      tabConfig: "Configuración", tabExercises: "Ejercicios",
+      alumne: "Nombre del alumno", data: "Fecha", inici: "Inicio", final: "Finalización",
+      axisConfig: "Configuración de los ejes",
+      xStart: "Eje X · valor inicial (dividendo)", xStep: "Eje X · salto", xCount: "Eje X · número de casillas",
+      yStart: "Eje Y · valor inicial (divisor)", yStep: "Eje Y · salto", yCount: "Eje Y · número de casillas",
+      exactOnly: "Solo divisiones exactas (sin resto)",
+      step1: "de 1 en 1", step2: "de 2 en 2", step3: "de 3 en 3", step4: "de 4 en 4", step5: "de 5 en 5", step10: "de 10 en 10",
+      goExercises: "▶ Ir a los ejercicios",
+      resetAll: "⟲ Restablecer configuración",
+      total: "Total", correct: "Correctas", wrong: "Incorrectas", empty: "Vacías", invalid: "No válidas",
+      print: "🖨️ Imprimir", reset: "↺ Reiniciar tabla",
+      legCorrect: "Resultado correcto", legWrong: "Resultado incorrecto (se puede volver a escribir)",
+      legInvalid: "No válida (divisor 0 o división no exacta)",
+      legAxis: "Columna = dividendo | Fila = divisor",
+      formatTitle: "Formato de escritura de la operación",
+      formatSelect: "Formato:",
+      formatNormal: "Normal (12 ÷ 3 = 4)",
+      formatSheet: "Hoja de cálculo (=DIVIDIR(12;3))",
+      formatWords: "En letras (doce entre tres son cuatro)",
+      quizTitle: "Ejercicio aleatorio",
+      quizCheck: "Comprobar", quizNew: "Nueva operación",
+      quizFeedbackOk: "✔ ¡Correcto!", quizFeedbackKo: "✘ Incorrecto. Inténtalo de nuevo.",
+      quizFeedbackInvalid: "Esta operación no es válida (divisor 0 o no exacta).",
+      quizResidue: "Resto:",
+      quizAria: "Resultado de",
+      instrTitle: "Cómo usar el cuadro:",
+      instr: [
+        "Elige el valor inicial, el salto y el número de casillas de cada eje en la página de configuración.",
+        "El eje X es el dividendo (el número que se divide) y el eje Y es el divisor.",
+        "La tabla se reconstruye automáticamente con los valores elegidos.",
+        "Las casillas con divisor 0 no son válidas y se muestran grises con un guion.",
+        "Con 'Solo divisiones exactas' activado, las divisiones con resto también se muestran grises.",
+        "Si desactivas 'Solo divisiones exactas', cada casilla tiene dos campos: cociente y resto.",
+        "Si el resultado es correcto, la casilla se pone verde; si es incorrecto, roja.",
+        "Los contadores muestran el total, las correctas, las incorrectas, las vacías y las no válidas.",
+        "Reiniciar tabla vacía los resultados pero mantiene la configuración.",
+        "Restablecer configuración vuelve a los valores por defecto (0–10 de 1 en 1) y vacía la tabla.",
+        "En el ejercicio aleatorio, pulsa Nueva operación y escribe el resultado; después pulsa Comprobar."
+      ],
+      confirmReset: "¿Quieres borrar todos los resultados de la tabla?",
+      confirmResetAll: "¿Quieres restablecer la configuración por defecto y borrar todos los resultados?",
+      numWords: ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte"],
+      andWord: "entre", resultWord: "son", resultWordSing: "es",
+      residueWord: "y sobran", residueWordSing: "y sobra",
+      opWord: "entre",
+      sheetDiv: "DIVIDIR", sheetQuot: "COCIENTE", sheetMod: "RESTO"
+    },
+    en: {
+      title: "Cartesian grid · Division",
+      subtitle: "Customise the axes and write the result of column ÷ row",
+      lang: "Language:",
+      tabConfig: "Settings", tabExercises: "Exercises",
+      alumne: "Student's name", data: "Date", inici: "Start", final: "End",
+      axisConfig: "Axis settings",
+      xStart: "X axis · start value (dividend)", xStep: "X axis · step", xCount: "X axis · number of cells",
+      yStart: "Y axis · start value (divisor)", yStep: "Y axis · step", yCount: "Y axis · number of cells",
+      exactOnly: "Exact divisions only (no remainder)",
+      step1: "by 1", step2: "by 2", step3: "by 3", step4: "by 4", step5: "by 5", step10: "by 10",
+      goExercises: "▶ Go to exercises",
+      resetAll: "⟲ Reset settings",
+      total: "Total", correct: "Correct", wrong: "Wrong", empty: "Empty", invalid: "Invalid",
+      print: "🖨️ Print", reset: "↺ Reset table",
+      legCorrect: "Correct result", legWrong: "Wrong result (you can write again)",
+      legInvalid: "Invalid (divisor 0 or non-exact division)",
+      legAxis: "Column = dividend | Row = divisor",
+      formatTitle: "Operation writing format",
+      formatSelect: "Format:",
+      formatNormal: "Normal (12 ÷ 3 = 4)",
+      formatSheet: "Spreadsheet (=DIVIDE(12,3))",
+      formatWords: "In words (twelve divided by three is four)",
+      quizTitle: "Random exercise",
+      quizCheck: "Check", quizNew: "New operation",
+      quizFeedbackOk: "✔ Correct!", quizFeedbackKo: "✘ Wrong. Try again.",
+      quizFeedbackInvalid: "This operation is not valid (divisor 0 or not exact).",
+      quizResidue: "Remainder:",
+      quizAria: "Result of",
+      instrTitle: "How to use the grid:",
+      instr: [
+        "Choose the start value, the step and the number of cells for each axis on the settings page.",
+        "The X axis is the dividend (the number being divided) and the Y axis is the divisor.",
+        "The table is rebuilt automatically with the chosen values.",
+        "Cells with divisor 0 are not valid and are shown greyed out with a dash.",
+        "With 'Exact divisions only' enabled, divisions with a remainder are also shown greyed out.",
+        "If you disable 'Exact divisions only', each cell has two fields: quotient and remainder.",
+        "If the result is correct, the cell turns green; if wrong, red.",
+        "The counters show total, correct, wrong, empty and invalid cells.",
+        "Reset table clears the results but keeps the settings.",
+        "Reset settings returns to the default values (0–10 by 1) and clears the table.",
+        "In the random exercise, press New operation and write the result; then press Check."
+      ],
+      confirmReset: "Do you want to clear all the results?",
+      confirmResetAll: "Do you want to reset the settings to default and clear all results?",
+      numWords: ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"],
+      andWord: "divided by", resultWord: "is", resultWordSing: "is",
+      residueWord: "remainder", residueWordSing: "remainder",
+      opWord: "divided by",
+      sheetDiv: "DIVIDE", sheetQuot: "QUOTIENT", sheetMod: "MOD"
+    }
+  };
+
+  function t(key) { return I18N[currentLang][key]; }
+
+  // ===================== NÚMEROS EN LLETRES =====================
+  function numberToWords(n) {
+    if (n < 0) return "menys " + numberToWords(-n);
+    const words = t("numWords");
+    if (n < words.length) return words[n];
+    const tens = Math.floor(n / 10) * 10;
+    const units = n % 10;
+    const tensMap = {
+      ca: {20:"vint",30:"trenta",40:"quaranta",50:"cinquanta",60:"seixanta",70:"setanta",80:"vuitanta",90:"noranta"},
+      es: {20:"veinte",30:"treinta",40:"cuarenta",50:"cincuenta",60:"sesenta",70:"setenta",80:"ochenta",90:"noventa"},
+      en: {20:"twenty",30:"thirty",40:"forty",50:"fifty",60:"sixty",70:"seventy",80:"eighty",90:"ninety"}
+    };
+    if (units === 0) return tensMap[currentLang][tens] || String(n);
+    if (currentLang === "ca") return (tensMap.ca[tens] || "") + "-" + words[units];
+    if (currentLang === "es") return (tensMap.es[tens] || "") + " y " + words[units];
+    return (tensMap.en[tens] || "") + "-" + words[units];
+  }
+
+  // ===================== DIVISIÓ =====================
+  // Retorna { valid, quotient, remainder }
+  function divisionInfo(dividend, divisor, exactOnly) {
+    if (divisor === 0) return { valid: false, quotient: null, remainder: null };
+    const q = Math.floor(dividend / divisor);
+    const r = dividend % divisor;
+    if (exactOnly && r !== 0) return { valid: false, quotient: q, remainder: r };
+    return { valid: true, quotient: q, remainder: r };
+  }
+
+  // ===================== FORMAT D'OPERACIÓ =====================
+  function formatOperation(a, b, format) {
+    const info = divisionInfo(a, b, exactOnlyEl.checked);
+    if (!info.valid) {
+      // Mostra igualment l'operació perquè l'alumnat vegi per què no és vàlida
+      if (format === "normal") return `${a} ÷ ${b} = ?`;
+      if (format === "sheet") {
+        const sep = currentLang === "en" ? "," : ";";
+        return `=${t("sheetDiv")}(${a}${sep}${b})`;
+      }
+      const wa = numberToWords(a), wb = numberToWords(b);
+      return `${wa} ${t("andWord")} ${wb} = ?`;
+    }
+    const q = info.quotient, r = info.remainder;
+    if (format === "normal") {
+      return r === 0 ? `${a} ÷ ${b} = ${q}` : `${a} ÷ ${b} = ${q} r ${r}`;
+    }
+    if (format === "sheet") {
+      const sep = currentLang === "en" ? "," : ";";
+      if (r === 0) return `=${t("sheetDiv")}(${a}${sep}${b})`;
+      return `=${t("sheetQuot")}(${a}${sep}${b}) · =${t("sheetMod")}(${a}${sep}${b})`;
+    }
+    // words
+    const wa = numberToWords(a), wb = numberToWords(b), wq = numberToWords(q);
+    const resWord = (q === 1) ? t("resultWordSing") : t("resultWord");
+    let s = `${wa} ${t("andWord")} ${wb} ${resWord} ${wq}`;
+    if (r !== 0) {
+      const wr = numberToWords(r);
+      const rWord = (r === 1) ? t("residueWordSing") : t("residueWord");
+      s += ` ${rWord} ${wr}`;
+    }
+    return s;
+  }
+
+  function updateFormatExample() {
+    const format = document.getElementById("formatSelect").value;
+    // Exemple: 12 ÷ 3 (exacte) o 12 ÷ 5 (amb residu) segons l'opció
+    const ex = exactOnlyEl.checked ? formatOperation(12, 3, format) : formatOperation(12, 5, format);
+    document.getElementById("formatExample").textContent = ex;
+  }
+
+  // ===================== APLICAR IDIOMA =====================
+  function applyLanguage() {
+    document.documentElement.lang = currentLang;
+    document.getElementById("t-title").textContent = t("title");
+    document.getElementById("t-subtitle").textContent = t("subtitle");
+    document.getElementById("lbl-lang").textContent = t("lang");
+    document.getElementById("tab-config").textContent = t("tabConfig");
+    document.getElementById("tab-exercises").textContent = t("tabExercises");
+    document.getElementById("lbl-alumne").textContent = t("alumne");
+    document.getElementById("lbl-data").textContent = t("data");
+    document.getElementById("lbl-inici").textContent = t("inici");
+    document.getElementById("lbl-final").textContent = t("final");
+    document.getElementById("lbl-axis-config").textContent = t("axisConfig");
+    document.getElementById("lbl-xStart").textContent = t("xStart");
+    document.getElementById("lbl-xStep").textContent = t("xStep");
+    document.getElementById("lbl-xCount").textContent = t("xCount");
+    document.getElementById("lbl-yStart").textContent = t("yStart");
+    document.getElementById("lbl-yStep").textContent = t("yStep");
+    document.getElementById("lbl-yCount").textContent = t("yCount");
+    document.getElementById("lbl-exactOnly").textContent = t("exactOnly");
+    for (const s of [1,2,3,4,5,10]) {
+      document.getElementById("opt-step-"+s).textContent = t("step"+s);
+      document.getElementById("opt-ystep-"+s).textContent = t("step"+s);
+    }
+    document.getElementById("btnGoExercises").textContent = t("goExercises");
+    document.getElementById("btnResetAll").textContent = t("resetAll");
+    document.getElementById("lbl-total").textContent = t("total");
+    document.getElementById("lbl-correct").textContent = t("correct");
+    document.getElementById("lbl-wrong").textContent = t("wrong");
+    document.getElementById("lbl-empty").textContent = t("empty");
+    document.getElementById("lbl-invalid").textContent = t("invalid");
+    document.getElementById("btnPrint").textContent = t("print");
+    document.getElementById("btnReset").textContent = t("reset");
+    document.getElementById("lbl-leg-correct").textContent = t("legCorrect");
+    document.getElementById("lbl-leg-wrong").textContent = t("legWrong");
+    document.getElementById("lbl-leg-invalid").textContent = t("legInvalid");
+    document.getElementById("lbl-leg-axis").textContent = t("legAxis");
+    document.getElementById("lbl-format-title").textContent = t("formatTitle");
+    document.getElementById("lbl-format-select").textContent = t("formatSelect");
+    document.getElementById("opt-format-normal").textContent = t("formatNormal");
+    document.getElementById("opt-format-sheet").textContent = t("formatSheet");
+    document.getElementById("opt-format-words").textContent = t("formatWords");
+    document.getElementById("lbl-quiz-title").textContent = t("quizTitle");
+    document.getElementById("btnQuizCheck").textContent = t("quizCheck");
+    document.getElementById("btnQuizNew").textContent = t("quizNew");
+    document.getElementById("lbl-quiz-residue").textContent = t("quizResidue");
+    document.getElementById("lbl-instr-title").textContent = t("instrTitle");
+    const ol = document.getElementById("instr-list");
+    ol.innerHTML = "";
+    for (const line of t("instr")) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      ol.appendChild(li);
+    }
+    updateFormatExample();
+  }
+
+  // ===================== CONFIGURACIÓ =====================
+  function readConfig() {
+    const xStart = Math.max(0, parseInt(xStartEl.value, 10) || 0);
+    const xStep  = parseInt(xStepEl.value, 10) || 1;
+    const xCount = Math.min(21, Math.max(2, parseInt(xCountEl.value, 10) || 11));
+    const yStart = Math.max(0, parseInt(yStartEl.value, 10) || 0);
+    const yStep  = parseInt(yStepEl.value, 10) || 1;
+    const yCount = Math.min(21, Math.max(2, parseInt(yCountEl.value, 10) || 11));
+    return { xStart, xStep, xCount, yStart, yStep, yCount };
+  }
+
+  function axisValues(start, step, count) {
+    const values = [];
+    for (let i = 0; i < count; i++) values.push(start + i * step);
+    return values;
+  }
+
+  // ===================== TAULA =====================
+  function buildTable() {
+    const cfg = readConfig();
+    const exactOnly = exactOnlyEl.checked;
+    const xValues = axisValues(cfg.xStart, cfg.xStep, cfg.xCount); // dividends
+    const yValues = axisValues(cfg.yStart, cfg.yStep, cfg.yCount); // divisors
+
+    table.innerHTML = "";
+    allInputs = [];
+    cellRecords = [];
+
+    const headRow = document.createElement("tr");
+    const corner = document.createElement("th");
+    corner.className = "corner";
+    headRow.appendChild(corner);
+    for (const xv of xValues) {
+      const th = document.createElement("th");
+      th.textContent = xv;
+      headRow.appendChild(th);
+    }
+    table.appendChild(headRow);
+
+    for (let yi = yValues.length - 1; yi >= 0; yi--) {
+      const yv = yValues[yi]; // divisor
+      const row = document.createElement("tr");
+      const thY = document.createElement("th");
+      thY.textContent = yv;
+      row.appendChild(thY);
+
+      for (const xv of xValues) { // dividend
+        const td = document.createElement("td");
+        if (yv === yValues[0]) td.classList.add("axis-x");
+        if (xv === xValues[0]) td.classList.add("axis-y");
+
+        const info = divisionInfo(xv, yv, exactOnly);
+
+        if (!info.valid) {
+          td.classList.add("invalid");
+          const mark = document.createElement("span");
+          mark.className = "invalid-mark";
+          mark.textContent = "—";
+          mark.title = t("legInvalid");
+          td.appendChild(mark);
+          row.appendChild(td);
+          cellRecords.push({ td, inputs: [], dividend: xv, divisor: yv, valid: false });
+          continue;
+        }
+
+        // Casella vàlida: un input (quocient) o dos (quocient + residu)
+        const needsResidue = (info.remainder !== 0);
+        const cellInputs = [];
+
+        if (!needsResidue) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "numeric";
+          input.dataset.a = xv;
+          input.dataset.b = yv;
+          input.setAttribute("aria-label", `${t("quizAria")} ${xv} ${t("opWord")} ${yv}`);
+          input.addEventListener("input", function () {
+            validateCell(input, null, xv, yv, info);
+          });
+          input.addEventListener("blur", function () {
+            if (input.value.trim() === "") {
+              input.classList.remove("correct", "wrong");
+              updateCounters();
+            }
+          });
+          td.appendChild(input);
+          cellInputs.push(input);
+          allInputs.push(input);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.className = "cell-residue";
+          const inputQ = document.createElement("input");
+          inputQ.type = "text";
+          inputQ.inputMode = "numeric";
+          inputQ.dataset.a = xv;
+          inputQ.dataset.b = yv;
+          inputQ.setAttribute("aria-label", `${t("quizAria")} ${xv} ${t("opWord")} ${yv} (quocient)`);
+          const inputR = document.createElement("input");
+          inputR.type = "text";
+          inputR.inputMode = "numeric";
+          inputR.className = "residue";
+          inputR.setAttribute("aria-label", `${t("quizResidue")} ${xv} ${t("opWord")} ${yv}`);
+          const handler = function () { validateCell(inputQ, inputR, xv, yv, info); };
+          inputQ.addEventListener("input", handler);
+          inputR.addEventListener("input", handler);
+          inputQ.addEventListener("blur", function () {
+            if (inputQ.value.trim() === "" && inputR.value.trim() === "") {
+              inputQ.classList.remove("correct", "wrong");
+              inputR.classList.remove("correct", "wrong");
+              updateCounters();
+            }
+          });
+          inputR.addEventListener("blur", function () {
+            if (inputQ.value.trim() === "" && inputR.value.trim() === "") {
+              inputQ.classList.remove("correct", "wrong");
+              inputR.classList.remove("wrong");
+              updateCounters();
+            }
+          });
+          wrap.appendChild(inputQ);
+          wrap.appendChild(inputR);
+          td.appendChild(wrap);
+          cellInputs.push(inputQ, inputR);
+          allInputs.push(inputQ, inputR);
+        }
+
+        row.appendChild(td);
+        cellRecords.push({ td, inputs: cellInputs, dividend: xv, divisor: yv, valid: true, info });
+      }
+      table.appendChild(row);
+    }
+
+    updateCounters();
+    document.getElementById("lbl-leg-axis").textContent = t("legAxis");
+  }
+
+  // Valida una cel·la (amb un o dos inputs)
+  function validateCell(inputQ, inputR, dividend, divisor, info) {
+    inputQ.classList.remove("correct", "wrong");
+    if (inputR) inputR.classList.remove("correct", "wrong");
+
+    const rawQ = inputQ.value.trim();
+    const rawR = inputR ? inputR.value.trim() : "";
+
+    if (rawQ === "" && rawR === "") {
+      updateCounters();
+      return;
+    }
+
+    const qOk = /^\d+$/.test(rawQ) && Number(rawQ) === info.quotient;
+    let rOk = true;
+    if (inputR) {
+      rOk = /^\d+$/.test(rawR) && Number(rawR) === info.remainder;
+    }
+
+    if (qOk && rOk) {
+      inputQ.classList.add("correct");
+      if (inputR) inputR.classList.add("correct");
+    } else {
+      inputQ.classList.add("wrong");
+      if (inputR) inputR.classList.add("wrong");
+    }
+    updateCounters();
+  }
+
+  function updateCounters() {
+    let correct = 0, wrong = 0, empty = 0, invalid = 0;
+
+    for (const rec of cellRecords) {
+      if (!rec.valid) { invalid++; continue; }
+      // Una cel·la vàlida compta com a correcta/incorrecta/buida segons els seus inputs
+      const primary = rec.inputs[0];
+      if (primary.classList.contains("correct")) correct++;
+      else if (primary.classList.contains("wrong")) wrong++;
+      else empty++;
+    }
+
+    countTotalEl.textContent = cellRecords.length;
+    countCorrectEl.textContent = correct;
+    countWrongEl.textContent = wrong;
+    countEmptyEl.textContent = empty;
+    countInvalidEl.textContent = invalid;
+  }
+
+  function resetTable() {
+    if (!confirm(t("confirmReset"))) return;
+    for (const rec of cellRecords) {
+      for (const inp of rec.inputs) {
+        inp.value = "";
+        inp.classList.remove("correct", "wrong");
+      }
+    }
+    updateCounters();
+  }
+
+  function resetAll() {
+    if (!confirm(t("confirmResetAll"))) return;
+    xStartEl.value = DEFAULTS.xStart; xStepEl.value = DEFAULTS.xStep; xCountEl.value = DEFAULTS.xCount;
+    yStartEl.value = DEFAULTS.yStart; yStepEl.value = DEFAULTS.yStep; yCountEl.value = DEFAULTS.yCount;
+    exactOnlyEl.checked = DEFAULTS.exactOnly;
+    buildTable();
+  }
+
+  // ===================== EXERCICI ALEATORI =====================
+  function newQuiz() {
+    const cfg = readConfig();
+    const exactOnly = exactOnlyEl.checked;
+    const xValues = axisValues(cfg.xStart, cfg.xStep, cfg.xCount);
+    const yValues = axisValues(cfg.yStart, cfg.yStep, cfg.yCount);
+
+    // Intents per trobar una operació vàlida
+    let a, b, info, tries = 0;
+    do {
+      a = xValues[Math.floor(Math.random() * xValues.length)];
+      b = yValues[Math.floor(Math.random() * yValues.length)];
+      info = divisionInfo(a, b, exactOnly);
+      tries++;
+    } while (!info.valid && tries < 200);
+
+    const format = document.getElementById("formatSelect").value;
+    currentQuiz = { a, b, format, info, valid: info.valid };
+
+    document.getElementById("quizPrompt").textContent = formatOperation(a, b, format);
+    document.getElementById("quizAnswer").value = "";
+    document.getElementById("quizResidue").value = "";
+    const fb = document.getElementById("quizFeedback");
+    fb.textContent = "";
+    fb.className = "quiz-feedback";
+
+    // Mostra el camp de residu només si cal
+    const residueWrap = document.getElementById("quizResidueWrap");
+    if (info.valid && info.remainder !== 0) residueWrap.classList.add("visible");
+    else residueWrap.classList.remove("visible");
+
+    document.getElementById("quizAnswer").focus();
+  }
+
+  function checkQuiz() {
+    if (!currentQuiz) { newQuiz(); return; }
+    const fb = document.getElementById("quizFeedback");
+
+    if (!currentQuiz.valid) {
+      fb.textContent = t("quizFeedbackInvalid");
+      fb.className = "quiz-feedback warn";
+      return;
+    }
+
+    const rawQ = document.getElementById("quizAnswer").value.trim();
+    const rawR = document.getElementById("quizResidue").value.trim();
+    const needsResidue = currentQuiz.info.remainder !== 0;
+
+    const qOk = /^\d+$/.test(rawQ) && Number(rawQ) === currentQuiz.info.quotient;
+    const rOk = !needsResidue || (/^\d+$/.test(rawR) && Number(rawR) === currentQuiz.info.remainder);
+
+    if (qOk && rOk) {
+      fb.textContent = t("quizFeedbackOk");
+      fb.className = "quiz-feedback ok";
+    } else {
+      fb.textContent = t("quizFeedbackKo");
+      fb.className = "quiz-feedback ko";
+    }
+  }
+
+  // ===================== PESTANYES =====================
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById("page-" + tab.dataset.page).classList.add("active");
+      if (tab.dataset.page === "exercises") buildTable();
+    });
+  });
+
+  // ===================== ESDEVENIMENTS =====================
+  document.getElementById("btnGoExercises").addEventListener("click", function () {
+    document.querySelector('.tab[data-page="exercises"]').click();
+  });
+  document.getElementById("btnReset").addEventListener("click", resetTable);
+  document.getElementById("btnResetAll").addEventListener("click", resetAll);
+  document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
+  document.getElementById("btnQuizCheck").addEventListener("click", checkQuiz);
+  document.getElementById("btnQuizNew").addEventListener("click", newQuiz);
+  document.getElementById("formatSelect").addEventListener("change", function () {
+    updateFormatExample();
+    if (currentQuiz) newQuiz();
+  });
+  document.getElementById("langSelect").addEventListener("change", function (e) {
+    currentLang = e.target.value;
+    applyLanguage();
+    buildTable();
+    if (currentQuiz) newQuiz();
+  });
+  exactOnlyEl.addEventListener("change", function () {
+    updateFormatExample();
+    buildTable();
+    if (currentQuiz) newQuiz();
+  });
+  [xStartEl, xStepEl, xCountEl, yStartEl, yStepEl, yCountEl].forEach(function (el) {
+    el.addEventListener("change", buildTable);
+  });
+
+  // ===================== INICI =====================
+  applyLanguage();
+  buildTable();
+})();
+</script>
+</body>
+</html>

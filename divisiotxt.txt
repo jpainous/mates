@@ -1,0 +1,48 @@
+PROMPT — QUADRE CARTESIÀ PER TREBALLAR LA DIVISIÓ (PRIMÀRIA)
+================================================================
+
+Crea un fitxer HTML complet (un sol fitxer, sense dependències externes) que simuli un quadre cartesià per treballar la divisió, pensat per a alumnat de primària.
+
+REQUISITS GENERALS
+------------------
+- Idioma per defecte: català. Selector d'idioma amb català, castellà i anglès que tradueixi tota la interfície, els números en lletres i el nom de la funció de full de càlcul.
+- Dues pàgines amb pestanyes: "Configuració" i "Exercicis".
+- A la pàgina de configuració: nom de l'alumne, data, hora d'inici i hora de finalització; configuració independent de l'eix X i de l'eix Y (valor inicial, salt: d'1 en 1, de 2 en 2, de 3 en 3, de 4 en 4, de 5 en 5 o de 10 en 10; nombre de caselles entre 2 i 21, per defecte 11).
+- La taula es reconstrueix automàticament en canviar la configuració.
+
+DIVISIÓ
+-------
+- L'operació és columna ÷ fila (dividend ÷ divisor).
+- Per defecte, el divisor 0 no és vàlid: les caselles amb divisor 0 es mostren deshabilitades o amb un símbol especial (per exemple, "—") i no es poden omplir.
+- Opció "Només divisions exactes" (activada per defecte): si el dividend no és divisible pel divisor, la casella es marca com a no vàlida (per exemple, fons grisós i input deshabilitat) perquè l'alumnat no hagi de treballar amb residus.
+- Si es desactiva "Només divisions exactes", la casella accepta el quocient enter i, opcionalment, el residu en un segon camp petit (format "quocient r residu" o dos inputs separats). El resultat esperat és el quocient enter i el residu correcte.
+- Cada casella de la taula és un input de text buit i editable (o dos inputs si es treballa amb residu). En escriure, es valida contra columna ÷ fila: verd si és correcte, vermell si és incorrecte (i es pot tornar a escriure).
+
+ESTIL I ACCESSIBILITAT
+----------------------
+- Números dels eixos grans (19px, pes 800) i centrats a la línia de quadres.
+- Línies horitzontals més fosques (2px, #7f95ad) que les verticals (1px, #cfd8e3) per ajudar a seguir la fila.
+- Caselles de 52px i text dels inputs de 17px.
+- Comptadors en temps real: Total, Correctes, Incorrectes, Buides (i, si escau, No vàlides).
+- Botons: Imprimir (window.print(), amb @media print que amagui controls i configuri), Reiniciar taula (buida resultats, manté configuració, amb confirmació) i Restablir configuració (torna a 0–10 d'1 en 1, "Només divisions exactes" activat i buida la taula, amb confirmació).
+
+FORMATS D'ESCRIPTURA DE L'OPERACIÓ
+----------------------------------
+Tres formats seleccionables, adaptats a la divisió:
+- Normal: 12 ÷ 3 = 4  (o 12 ÷ 5 = 2 r 2 si es treballa amb residu).
+- Full de càlcul: =DIVIDIR(12;3) en CAT/ES, =DIVIDE(12,3) en EN; amb residu, =QUOCIENT(12;5) i =RESIDU(12;5) en CAT/ES, =QUOTIENT(12,5) i =MOD(12,5) en EN.
+- En lletres segons l'idioma: "dotze entre tres fan quatre" (CAT), "doce entre tres son cuatro" (ES), "twelve divided by three is four" (EN); amb residu: "dotze entre cinc fan dos i sobren dos" (CAT), "doce entre cinco son dos y sobran dos" (ES), "twelve divided by five is two remainder two" (EN).
+
+EXERCICI ALEATORI
+-----------------
+- Botó "Nova operació" que genera una operació a l'atzar amb els valors dels eixos, respectant les opcions de divisor 0 i divisions exactes.
+- L'alumnat escriu el resultat (quocient i, si escau, residu) i prem "Comprovar", amb feedback verd/vermell.
+
+ALTRES
+------
+- Instruccions breus a la pàgina d'exercicis.
+- Disseny net, responsive, amb estil de fitxa imprimible.
+
+LLIURABLE
+---------
+Un únic fitxer .html amb HTML, CSS i JavaScript incrustats.

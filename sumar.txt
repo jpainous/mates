@@ -1,0 +1,17 @@
+Crea un fitxer HTML complet (un sol fitxer, sense dependències externes) que simuli un quadre cartesià per treballar les sumes, pensat per a alumnat de primària.
+
+REQUISITS GENERALS
+- Idioma per defecte: català. Selector d'idioma amb català, castellà i anglès que tradueixi tota la interfície, els números en lletres i el nom de la funció de full de càlcul.
+- Dues pàgines amb pestanyes: "Configuració" i "Exercicis".
+- A la pàgina de configuració: nom de l'alumne, data, hora d'inici i hora de finalització; configuració independent de l'eix X i de l'eix Y (valor inicial, salt: d'1 en 1, de 2 en 2, de 3 en 3, de 4 en 4, de 5 en 5 o de 10 en 10; nombre de caselles entre 2 i 21, per defecte 11).
+- La taula es reconstrueix automàticament en canviar la configuració.
+- Cada casella de la taula és un input de text buit i editable. En escriure, es valida contra columna + fila: verd si és correcte, vermell si és incorrecte (i es pot tornar a escriure).
+- Números dels eixos grans (19px, pes 800) i centrats a la línia de quadres. Línies horitzontals més fosques (2px, #7f95ad) que les verticals (1px, #cfd8e3) per ajudar a seguir la fila. Caselles de 52px i text dels inputs de 17px.
+- Comptadors en temps real: Total, Correctes, Incorrectes, Buides.
+- Botons: Imprimir (window.print(), amb @media print que amagui controls i configuri), Reiniciar taula (buida resultats, manté configuració, amb confirmació) i Restablir configuració (torna a 0–10 d'1 en 1 i buida la taula, amb confirmació).
+- Tres formats d'escriptura de l'operació, seleccionables: normal (3 + 4 = 7), full de càlcul (=SUMA(3;4) en CAT/ES, =SUM(3,4) en EN) i en lletres segons l'idioma (tres més quatre fan set / tres más cuatro son siete / three plus four is seven).
+- Exercici aleatori: botó "Nova operació" que genera una operació a l'atzar amb els valors dels eixos i el format triat; l'alumnat escriu el resultat i prem "Comprovar", amb feedback verd/vermell.
+- Instruccions breus a la pàgina d'exercicis.
+- Disseny net, responsive, amb estil de fitxa imprimible.
+
+LLIURABLE: un únic fitxer .html amb HTML, CSS i JavaScript incrustats.
