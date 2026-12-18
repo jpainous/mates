@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activitat · Construïm una eina amb IA (Versió D)</title>
+<style>
+  :root {
+    --axis: #1f2d3d;
+    --accent: #4a90d9;
+    --accent-dark: #3a7bc0;
+    --accent-2: #7c5cff;
+    --correct: #1e8e3e;
+    --correct-bg: #e6f4ea;
+    --wrong: #d93025;
+    --wrong-bg: #fce8e6;
+    --warn: #e6a817;
+    --warn-bg: #fff8e1;
+    --muted: #5a6b7b;
+    --bg: #f0f4fa;
+    --card: #ffffff;
+    --border: #dbe3ee;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0; padding: 24px;
+    background: var(--bg); color: var(--axis);
+    line-height: 1.6;
+  }
+  .sheet {
+    max-width: 1100px; margin: 0 auto; background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 30px rgba(30,45,70,.10);
+    padding: 36px 40px 52px;
+  }
+  h1 {
+    text-align: center; font-size: 2rem; margin: 0 0 6px;
+    color: var(--axis); letter-spacing: -.01em;
+  }
+  .subtitle {
+    text-align: center; color: var(--muted);
+    margin: 0 0 28px; font-size: 1.05rem;
+  }
+  h2 {
+    font-size: 1.4rem; color: var(--axis);
+    margin: 36px 0 14px; padding-bottom: 8px;
+    border-bottom: 3px solid var(--border);
+  }
+  h3 { font-size: 1.15rem; color: var(--axis); margin: 22px 0 10px; }
+  p { margin: 0 0 14px; font-size: 1.05rem; }
+  ul, ol { margin: 0 0 16px; padding-left: 26px; font-size: 1.05rem; }
+  li { margin-bottom: 8px; }
+  code {
+    background: #eef3f9; padding: 2px 6px; border-radius: 5px;
+    font-family: "Consolas", monospace; font-size: .95em;
+  }
+
+  /* ============================================================
+     ANIMACIÓ DE PROGRÉS
+     ============================================================ */
+  .progress-panel {
+    position: sticky; top: 12px; z-index: 20;
+    display: flex; align-items: center; gap: 18px;
+    background: linear-gradient(135deg, #ffffff 0%, #f3f8ff 100%);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 22px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 18px rgba(74,144,217,.12);
+  }
+  .progress-ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+  .progress-ring svg { transform: rotate(-90deg); display: block; }
+  .progress-ring .ring-bg { stroke: #e3ebf5; }
+  .progress-ring .ring-fill {
+    stroke: url(#ringGradient);
+    stroke-linecap: round;
+    transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-ring .ring-text {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.05rem; color: var(--axis);
+  }
+  .progress-info { flex: 1; min-width: 0; }
+  .progress-info .title {
+    font-weight: 800; font-size: 1.1rem; margin-bottom: 4px;
+  }
+  .progress-info .subtitle {
+    font-size: .95rem; color: var(--muted); margin: 0 0 8px;
+  }
+  .progress-bar {
+    height: 14px; background: #e3ebf5;
+    border-radius: 10px; overflow: hidden; position: relative;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4a90d9, #7c5cff 60%, #b36bff);
+    background-size: 200% 100%;
+    border-radius: 10px;
+    width: 0%;
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+    animation: shimmer 2.4s linear infinite;
+  }
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .progress-info .percent {
+    font-size: 1rem; font-weight: 700; color: var(--accent);
+    margin-top: 6px;
+  }
+  .progress-panel.complete {
+    border-color: var(--correct);
+    box-shadow: 0 4px 22px rgba(30,142,62,.25);
+    animation: pop 0.5s ease;
+  }
+  @keyframes pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+  .progress-panel.complete .ring-fill { stroke: var(--correct); }
+  .progress-panel.complete .percent { color: var(--correct); }
+
+  /* ============================================================
+     FORMULARI GENERADOR D'EINES
+     ============================================================ */
+  .generator-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px 20px;
+    margin: 16px 0 20px;
+  }
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-field label {
+    font-size: .92rem; font-weight: 700;
+    color: var(--axis); text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  .form-field select,
+  .form-field input[type="number"],
+  .form-field input[type="text"] {
+    font-family: inherit; font-size: 1rem;
+    padding: 10px 12px; border-radius: 10px;
+    border: 2px solid #c7d2de; background: #fff;
+    color: var(--axis);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .form-field select:focus,
+  .form-field input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(74,144,217,.15);
+  }
+  .form-field.checkbox {
+    flex-direction: row; align-items: center; gap: 10px;
+    grid-column: 1 / -1;
+  }
+  .form-field.checkbox input { width: 20px; height: 20px; }
+  .form-field.checkbox label {
+    text-transform: none; letter-spacing: 0;
+    font-size: 1rem; font-weight: 500;
+  }
+
+  .generator-actions {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin: 10px 0 16px;
+  }
+  .btn-generate {
+    background: var(--accent-2); color: #fff;
+    font-family: inherit; font-size: 1.05rem; font-weight: 700;
+    padding: 14px 26px; border-radius: 12px;
+    border: 2px solid transparent; cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .btn-generate:hover { background: #6a4ae6; }
+  .btn-generate:active { transform: scale(.97); }
+
+  /* ============================================================
+     ZONA DE L'EINA GENERADA
+     ============================================================ */
+  .tool-preview {
+    background: #fff;
+    border: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin: 20px 0;
+    box-shadow: 0 6px 24px rgba(74,144,217,.18);
+    min-height: 120px;
+  }
+  .tool-preview.empty {
+    border-style: dashed;
+    border-color: #c7d2de;
+    background: #f8fafc;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-style: italic;
+    font-size: 1.05rem;
+    text-align: center;
+  }
+  .tool-preview h3 {
+    margin: 0 0 12px; font-size: 1.2rem; color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tool-preview .tool-meta {
+    font-size: .9rem; color: var(--muted); margin-bottom: 12px;
+  }
+
+  /* ---- Taula cartesiana de l'eina generada ---- */
+  .tool-table-wrap { overflow-x: auto; margin: 12px 0; }
+  table.cartesian {
+    border-collapse: collapse; table-layout: fixed;
+    background: #fff; margin: 0 auto;
+  }
+  table.cartesian th, table.cartesian td {
+    width: 52px; height: 52px; padding: 0;
+    text-align: center; vertical-align: middle;
+    position: relative;
+  }
+  table.cartesian td {
+    border-left: 1px solid #cfd8e3;
+    border-right: 1px solid #cfd8e3;
+    border-top: 2px solid #7f95ad;
+    border-bottom: 2px solid #7f95ad;
+  }
+  table.cartesian th {
+    font-size: 19px; font-weight: 800; color: #1f2d3d;
+    font-family: "Segoe UI", Arial, sans-serif;
+    border: none; background: transparent;
+  }
+  table.cartesian th.corner { border: none; background: transparent; }
+  table.cartesian td input {
+    width: 100%; height: 100%; border: none; background: transparent;
+    text-align: center; font-size: 17px; font-weight: 600; color: #1f2d3d;
+    font-family: "Segoe UI", Arial, sans-serif; padding: 0; outline: none;
+  }
+  table.cartesian td input:focus { background: #eef6ff; box-shadow: inset 0 0 0 2px #4a90d9; }
+  table.cartesian td input.correct {
+    color: var(--correct); background: var(--correct-bg);
+    box-shadow: inset 0 0 0 2px var(--correct);
+  }
+  table.cartesian td input.wrong {
+    color: var(--wrong); background: var(--wrong-bg);
+    box-shadow: inset 0 0 0 2px var(--wrong);
+  }
+  table.cartesian td.axis-x, table.cartesian td.axis-y { border-color: #5f7a99; }
+  table.cartesian td.invalid { background: #eef1f5; }
+  table.cartesian td.invalid .invalid-mark {
+    color: #9aa7b5; font-size: 17px; font-weight: 700;
+  }
+  .cell-residue {
+    display: flex; flex-direction: column; gap: 2px;
+    width: 100%; height: 100%; padding: 2px;
+  }
+  .cell-residue input { height: calc(50% - 1px); font-size: 13px; line-height: 1; }
+  .cell-residue input.residue { border-top: 1px dashed #cfd8e3; }
+
+  /* ---- Llista d'exercicis de l'eina d'arrodoniment ---- */
+  .tool-exercise-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .tool-exercise-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; background: #f8fafc;
+    border: 1px solid var(--border); border-radius: 10px;
+    flex-wrap: wrap;
+  }
+  .tool-exercise-row .num-badge {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--axis); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .85rem; flex-shrink: 0;
+  }
+  .tool-exercise-row .prompt {
+    font-size: 1.1rem; font-weight: 700; color: var(--axis);
+    min-width: 200px;
+  }
+  .tool-exercise-row input.answer {
+    font-size: 1rem; padding: 8px 12px; width: 140px;
+    border: 2px solid #c7d2de; border-radius: 8px;
+    text-align: center; font-family: inherit; background: #fff;
+  }
+  .tool-exercise-row input.answer:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .tool-exercise-row input.answer.correct {
+    background: var(--correct-bg); border-color: var(--correct);
+    color: var(--correct); font-weight: 700;
+  }
+  .tool-exercise-row input.answer.wrong {
+    background: var(--wrong-bg); border-color: var(--wrong);
+    color: var(--wrong); font-weight: 700;
+  }
+  .tool-exercise-row .check-btn {
+    font-family: inherit; font-size: .85rem; font-weight: 600;
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent);
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  .tool-exercise-row .check-btn:hover { background: var(--accent-dark); }
+  .tool-exercise-row .feedback {
+    font-size: .9rem; font-weight: 700; min-width: 90px;
+  }
+  .tool-exercise-row .feedback.ok { color: var(--correct); }
+  .tool-exercise-row .feedback.ko { color: var(--wrong); }
+
+  .tool-quiz {
+    margin-top: 16px; padding: 16px 18px; background: #f8fafc;
+    border: 1px solid var(--border); border-radius: 10px;
+  }
+  .tool-quiz h4 { margin: 0 0 10px; font-size: 1rem; color: var(--axis); }
+  .tool-quiz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .tool-quiz-prompt {
+    font-size: 1.3rem; font-weight: 700; color: var(--axis);
+    min-width: 220px;
+  }
+  .tool-quiz input {
+    font-size: 1.05rem; padding: 8px 12px; width: 100px;
+    border: 2px solid #c7d2de; border-radius: 8px; text-align: center;
+    font-family: inherit;
+  }
+  .tool-quiz input:focus { outline: none; border-color: var(--accent); }
+  .tool-quiz .quiz-feedback {
+    font-size: 1rem; font-weight: 700; margin-top: 8px; min-height: 1.3em;
+  }
+  .tool-quiz .quiz-feedback.ok { color: var(--correct); }
+  .tool-quiz .quiz-feedback.ko { color: var(--wrong); }
+  .tool-quiz .quiz-feedback.warn { color: #b26a00; }
+
+  .tool-counters {
+    display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0;
+  }
+  .tool-counter {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 80px; padding: 8px 12px; background: #fff;
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .tool-counter .num { font-size: 1.2rem; font-weight: 700; color: var(--axis); }
+  .tool-counter .lbl {
+    font-size: .7rem; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--muted); margin-top: 2px;
+  }
+  .tool-counter.correct .num { color: var(--correct); }
+  .tool-counter.wrong .num { color: var(--wrong); }
+  .tool-counter.invalid .num { color: #9aa7b5; }
+
+  .tool-actions {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;
+  }
+  .tool-actions .btn {
+    font-size: .92rem; padding: 8px 16px;
+  }
+
+  .tool-operation-box {
+    margin-top: 16px; padding: 14px 18px;
+    background: #eef6ff; border: 2px solid var(--accent);
+    border-radius: 10px;
+  }
+  .tool-operation-box h4 { margin: 0 0 8px; font-size: .95rem; color: var(--axis); }
+  .tool-operation-box .op-text {
+    font-size: 1.02rem; line-height: 1.55; color: #1f2d3d; font-weight: 600;
+  }
+  .tool-operation-box .op-text .highlight { color: var(--accent); }
+
+  /* ============================================================
+     CAIXA DE PROMPT GENERAT
+     ============================================================ */
+  .prompt-box {
+    background: #1e2a38;
+    color: #e6edf3;
+    border-radius: 12px;
+    padding: 18px 20px;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: .92rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    margin: 12px 0;
+    position: relative;
+    border: 2px solid #2a3a4c;
+    min-height: 80px;
+  }
+  .prompt-box .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: .88rem; font-weight: 700;
+    padding: 8px 16px; border-radius: 8px;
+    border: 1px solid #3a4a5c; background: #2a3a4c;
+    color: #e6edf3; cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .prompt-box .copy-btn:hover { background: #3a4a5c; }
+  .prompt-box .copy-btn:active { transform: scale(.96); }
+  .prompt-box .copy-btn.copied {
+    background: var(--correct); border-color: var(--correct); color: #fff;
+  }
+  .prompt-box.empty {
+    display: flex; align-items: center; justify-content: center;
+    color: #6b7c93; font-style: italic;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+
+  /* ============================================================
+     TARGETES DE PAS
+     ============================================================ */
+  .step {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-left: 6px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .step:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(74,144,217,.12);
+  }
+  .step.done {
+    border-left-color: var(--correct);
+    background: #f4fbf6;
+  }
+  .step-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 12px;
+  }
+  .step-num {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.15rem; flex-shrink: 0;
+    transition: background .3s;
+  }
+  .step.done .step-num { background: var(--correct); }
+  .step-title {
+    font-weight: 800; font-size: 1.25rem; color: var(--axis);
+  }
+  .step-time {
+    margin-left: auto;
+    font-size: .85rem; color: var(--muted);
+    background: #fff; padding: 4px 12px; border-radius: 14px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  /* ============================================================
+     GRAELLA DE COMPROVACIÓ
+     ============================================================ */
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin: 16px 0 20px;
+  }
+  .check-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    transition: border-color .2s, box-shadow .2s, transform .15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .check-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(30,45,70,.10);
+  }
+  .check-card.yes {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .check-card.no {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+  }
+  .check-card::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 6px; background: #cfd8e3;
+    transition: background .25s;
+  }
+  .check-card.yes::before { background: var(--correct); }
+  .check-card.no::before  { background: var(--wrong); }
+  .check-card .card-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .check-card .card-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--axis); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .95rem; flex-shrink: 0;
+  }
+  .check-card .card-title {
+    font-weight: 700; font-size: 1.02rem; color: var(--axis);
+    line-height: 1.3;
+  }
+  .check-card .card-controls {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 10px; flex-wrap: wrap;
+  }
+  .check-card .card-controls select {
+    font-family: inherit; font-size: 1rem; font-weight: 700;
+    padding: 8px 12px; border-radius: 10px;
+    border: 2px solid #c7d2de; background: #fff;
+    color: var(--axis); cursor: pointer;
+  }
+  .check-card.yes .card-controls select {
+    border-color: var(--correct); color: var(--correct);
+  }
+  .check-card.no .card-controls select {
+    border-color: var(--wrong); color: var(--wrong);
+  }
+  .check-card .card-controls input[type="text"] {
+    flex: 1; min-width: 140px;
+    font-family: inherit; font-size: 1rem;
+    padding: 8px 12px; border-radius: 10px;
+    border: 2px solid #c7d2de; background: #fff;
+    color: var(--axis);
+  }
+  @keyframes checkPop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .check-card.yes .card-num {
+    background: var(--correct);
+    animation: checkPop .4s ease;
+  }
+  .check-card.no .card-num { background: var(--wrong); }
+
+  /* ============================================================
+     FORMULARI DE MEMÒRIA
+     ============================================================ */
+  .memory-field { margin-bottom: 18px; }
+  .memory-field label {
+    display: block; font-weight: 700;
+    font-size: 1.05rem; color: var(--axis);
+    margin-bottom: 8px;
+  }
+  .memory-field textarea {
+    width: 100%; min-height: 110px;
+    padding: 12px 14px;
+    border: 2px solid #c7d2de; border-radius: 12px;
+    font-family: inherit; font-size: 1.02rem;
+    line-height: 1.55; resize: vertical;
+  }
+  .memory-field textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(74,144,217,.15);
+  }
+
+  /* ============================================================
+     BOTONS GENERALS
+     ============================================================ */
+  .actions {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    justify-content: center; margin: 28px 0 8px;
+  }
+  .btn {
+    font-family: inherit; font-size: 1.02rem; font-weight: 700;
+    padding: 12px 24px; border-radius: 12px;
+    border: 2px solid transparent; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s, transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-default { background: #fff; color: var(--muted); border-color: #c7d2de; }
+  .btn-default:hover { background: #f8fafc; border-color: #9fb3c8; }
+  .btn-danger { background: #fff; color: var(--wrong); border-color: #f1b5b0; }
+  .btn-danger:hover { background: var(--wrong-bg); border-color: var(--wrong); }
+
+  .saved-note {
+    text-align: center; font-size: .92rem; color: var(--muted);
+    margin-top: 8px;
+  }
+  .teacher-note {
+    background: var(--warn-bg);
+    border: 2px solid #f0d47a;
+    border-left: 6px solid var(--warn);
+    border-radius: var(--radius);
+    padding: 16px 22px;
+    font-size: 1rem;
+    color: #5a4a10;
+    margin: 0 0 22px;
+  }
+  .teacher-note strong { color: #3d3208; }
+
+  @media print {
+    html { font-size: 12px; }
+    body { background: #fff; padding: 0; }
+    .sheet { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
+    .actions, .copy-btn, .saved-note, .generator-actions, .tool-actions { display: none; }
+    .progress-panel { position: static; box-shadow: none; }
+    .progress-bar .fill { animation: none; background: var(--accent); }
+    .prompt-box { background: #f8fafc; color: var(--axis); border: 1px solid var(--border); }
+    .step, .check-card { break-inside: avoid; }
+    .check-grid { grid-template-columns: repeat(2, 1fr); }
+    .memory-field textarea { border: 1px solid var(--border); }
+  }
+  @media (max-width: 640px) {
+    html { font-size: 16px; }
+    body { padding: 12px; }
+    .sheet { padding: 22px 18px 36px; }
+    h1 { font-size: 1.5rem; }
+    .progress-panel { flex-direction: column; align-items: stretch; gap: 12px; }
+    .progress-ring { margin: 0 auto; }
+    .check-grid { grid-template-columns: 1fr; }
+    .step-time { display: none; }
+    .generator-form { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <h1>Activitat · Construïm una eina amb IA</h1>
+  <p class="subtitle">Versió D · Generador d'eines reals</p>
+
+  <div class="teacher-note">
+    <strong>Per al docent:</strong> aquesta pàgina genera eines funcionals a partir d'un
+    formulari. L'alumnat tria les opcions, prem <strong>Generar eina</strong> i pot provar
+    l'eina a l'instant. També es genera el <strong>prompt</strong> corresponent perquè
+    l'alumnat vegi la relació entre prompt i resultat. Les respostes es desen al navegador.
+  </div>
+
+  <!-- ============================================================
+       PANELL DE PROGRÉS ANIMAT
+       ============================================================ -->
+  <div class="progress-panel" id="progressPanel">
+    <div class="progress-ring" aria-hidden="true">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <defs>
+          <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4a90d9"/>
+            <stop offset="100%" stop-color="#7c5cff"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="32" cy="32" r="26" fill="none" stroke-width="8"/>
+        <circle class="ring-fill" cx="32" cy="32" r="26" fill="none" stroke-width="8"
+                stroke-dasharray="163.36" stroke-dashoffset="163.36" id="ringFill"/>
+      </svg>
+      <div class="ring-text" id="ringText">0%</div>
+    </div>
+    <div class="progress-info">
+      <div class="title" id="progressTitle">Comença l'activitat!</div>
+      <p class="subtitle" id="progressSubtitle">Configura i genera la teva eina.</p>
+      <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+      <div class="percent" id="progressPercent">0% completat</div>
+    </div>
+  </div>
+
+  <h2>Què farem?</h2>
+  <p>
+    Construirem una <strong>eina digital</strong> per practicar les operacions matemàtiques
+    amb l'ajuda d'un <strong>assistent d'IA</strong>. En aquesta versió, la pàgina
+    <strong>genera eines reals</strong> a partir d'un formulari: podràs provar l'eina
+    a l'instant i veure el prompt que la descriu.
+  </p>
+
+  <!-- ============================================================
+       PAS 1: CONFIGURAR I GENERAR L'EINA
+       ============================================================ -->
+  <div class="step" id="step1">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div class="step-title">Configura la teva eina</div>
+      <div class="step-time">10 min</div>
+    </div>
+    <p>Omple el formulari i prem <strong>Generar eina</strong> per crear-la.</p>
+
+    <div class="generator-form" id="generatorForm">
+      <div class="form-field">
+        <label for="genOp">Tipus d'operació</label>
+        <select id="genOp">
+          <option value="multiplicar">Taules de multiplicar (quadre cartesià)</option>
+          <option value="sumar">Sumes (quadre cartesià)</option>
+          <option value="restar">Restes (quadre cartesià)</option>
+          <option value="dividir">Divisió (quadre cartesià)</option>
+          <option value="arrodonir">Arrodoniment de nombres</option>
+          <option value="totes">Totes les operacions (sumar, restar, multiplicar)</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="genNumEx">Nombre d'exercicis</label>
+        <input type="number" id="genNumEx" value="10" min="1" max="50" step="1">
+      </div>
+
+      <div class="form-field">
+        <label for="genMin">Valor mínim</label>
+        <input type="number" id="genMin" value="1" min="0" step="1">
+      </div>
+
+      <div class="form-field">
+        <label for="genMaxDigits">Màxim de xifres</label>
+        <select id="genMaxDigits">
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9" selected>9</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="genVariant">Variant de resposta</label>
+        <select id="genVariant">
+          <option value="number">Xifra (escriure el resultat en xifres)</option>
+          <option value="words">Lletra (escriure el resultat en lletres)</option>
+          <option value="mixed">Mixta (aleatòria entre xifra i lletra)</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="genLang">Idioma per defecte</label>
+        <select id="genLang">
+          <option value="ca">Català</option>
+          <option value="es">Castellà</option>
+          <option value="en">Anglès</option>
+        </select>
+      </div>
+
+      <div class="form-field checkbox">
+        <input type="checkbox" id="genShowOp" checked>
+        <label for="genShowOp">Mostrar el quadre de l'operació en lletres</label>
+      </div>
+      <div class="form-field checkbox">
+        <input type="checkbox" id="genNoNeg" checked>
+        <label for="genNoNeg">Evitar resultats negatius (a la resta)</label>
+      </div>
+      <div class="form-field checkbox">
+        <input type="checkbox" id="genSeparator" checked>
+        <label for="genSeparator">Mostrar el separador de milers (punt o coma)</label>
+      </div>
+      <div class="form-field checkbox">
+        <input type="checkbox" id="genOnlyExact" checked>
+        <label for="genOnlyExact">Només nombres que ja estiguin arrodonits (sense canvi)</label>
+      </div>
+      <div class="form-field checkbox">
+        <input type="checkbox" id="genCounters" checked>
+        <label for="genCounters">Afegir comptadors (Total, Correctes, Incorrectes, Buides)</label>
+      </div>
+    </div>
+
+    <div class="generator-actions">
+      <button type="button" class="btn-generate" id="btnGenerate">✨ Generar eina</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PAS 2: PROVA L'EINA GENERADA
+       ============================================================ -->
+  <div class="step" id="step2">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div class="step-title">Prova l'eina generada</div>
+      <div class="step-time">15 min</div>
+    </div>
+    <p>
+      Aquesta és l'eina que has generat. Prova-la: escriu respostes, comprova-les i
+      mira si el resultat és verd o vermell.
+    </p>
+    <div class="tool-preview empty" id="toolPreview">
+      Encara no has generat cap eina. Torna al pas 1 i prem "Generar eina".
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PAS 3: PROMPT GENERAT
+       ============================================================ -->
+  <div class="step" id="step3">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div class="step-title">Copia el prompt generat</div>
+      <div class="step-time">5 min</div>
+    </div>
+    <p>
+      Aquest és el prompt que descriu l'eina que has generat. Prem <strong>Copiar</strong>
+      i enganxa'l a l'assistent d'IA per obtenir el fitxer HTML complet.
+    </p>
+    <div class="prompt-box empty" id="generatedPrompt">
+      Encara no has generat cap prompt. Torna al pas 1 i prem "Generar eina".
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PAS 4: GRAELLA DE COMPROVACIÓ
+       ============================================================ -->
+  <div class="step" id="step4">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div class="step-title">Comprova l'eina</div>
+      <div class="step-time">10 min</div>
+    </div>
+    <p>Fes aquestes proves i marca el resultat a cada targeta.</p>
+    <div class="check-grid" id="checkGrid"></div>
+  </div>
+
+  <!-- ============================================================
+       PAS 5: MEMÒRIA
+       ============================================================ -->
+  <div class="step" id="step5">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div class="step-title">Escriu la memòria</div>
+      <div class="step-time">10 min</div>
+    </div>
+    <p>Respon aquestes preguntes. Les respostes es desen automàticament.</p>
+    <div class="memory-field">
+      <label for="mem1">1. Quina eina has generat?</label>
+      <textarea id="mem1" placeholder="Explica breument què fa l'eina..."></textarea>
+    </div>
+    <div class="memory-field">
+      <label for="mem2">2. Quines decisions has pres en el formulari? Per què?</label>
+      <textarea id="mem2" placeholder="Explica per què has triat aquestes opcions..."></textarea>
+    </div>
+    <div class="memory-field">
+      <label for="mem3">3. Quins errors has detectat? Com els has corregit?</label>
+      <textarea id="mem3" placeholder="Descriu els errors i les correccions..."></textarea>
+    </div>
+    <div class="memory-field">
+      <label for="mem4">4. Què milloraries si tinguessis més temps?</label>
+      <textarea id="mem4" placeholder="Proposa millores..."></textarea>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ACCIONS
+       ============================================================ -->
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="btnPrint">🖨️ Imprimir</button>
+    <button type="button" class="btn btn-default" id="btnSave">💾 Desar</button>
+    <button type="button" class="btn btn-danger" id="btnClear">🗑️ Esborrar tot</button>
+  </div>
+  <p class="saved-note" id="savedNote">Les respostes es desen automàticament al navegador.</p>
+
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "activitat_eina_ia_vD";
+  const savedNote = document.getElementById("savedNote");
+  const progressFill = document.getElementById("progressFill");
+  const progressPercent = document.getElementById("progressPercent");
+  const progressTitle = document.getElementById("progressTitle");
+  const progressSubtitle = document.getElementById("progressSubtitle");
+  const progressPanel = document.getElementById("progressPanel");
+  const ringFill = document.getElementById("ringFill");
+  const ringText = document.getElementById("ringText");
+  const checkGrid = document.getElementById("checkGrid");
+  const generatedPrompt = document.getElementById("generatedPrompt");
+  const toolPreview = document.getElementById("toolPreview");
+
+  // ============================================================
+  // DADES DE LES PROVES
+  // ============================================================
+  const TESTS = [
+    { id: 1, title: "Canviar el nom de l'alumne" },
+    { id: 2, title: "Canviar la data" },
+    { id: 3, title: "Canviar el valor inicial o el salt dels eixos" },
+    { id: 4, title: "Canviar el nombre de caselles o d'exercicis" },
+    { id: 5, title: "Escriure una resposta correcta" },
+    { id: 6, title: "Escriure una resposta incorrecta" },
+    { id: 7, title: "Canviar d'idioma" },
+    { id: 8, title: "Imprimir la pàgina" },
+    { id: 9, title: "Reiniciar la taula o les respostes" },
+    { id: 10, title: "Restablir la configuració" }
+  ];
+
+  // ============================================================
+  // GENERAR GRAELLA DE COMPROVACIÓ
+  // ============================================================
+  function buildCheckGrid() {
+    checkGrid.innerHTML = "";
+    TESTS.forEach(function (test) {
+      const card = document.createElement("div");
+      card.className = "check-card";
+      card.dataset.testId = test.id;
+      const head = document.createElement("div");
+      head.className = "card-head";
+      const num = document.createElement("div");
+      num.className = "card-num";
+      num.textContent = test.id;
+      const title = document.createElement("div");
+      title.className = "card-title";
+      title.textContent = test.title;
+      head.appendChild(num);
+      head.appendChild(title);
+      card.appendChild(head);
+      const controls = document.createElement("div");
+      controls.className = "card-controls";
+      const select = document.createElement("select");
+      select.dataset.test = test.id;
+      select.innerHTML = `<option value="">—</option><option value="yes">Sí</option><option value="no">No</option>`;
+      select.addEventListener("change", function () {
+        applyTestColor(select, card);
+        saveState();
+      });
+      const input = document.createElement("input");
+      input.type = "text";
+      input.dataset.testNote = test.id;
+      input.placeholder = "Què falla?";
+      input.addEventListener("input", saveState);
+      controls.appendChild(select);
+      controls.appendChild(input);
+      card.appendChild(controls);
+      checkGrid.appendChild(card);
+    });
+  }
+
+  function applyTestColor(select, card) {
+    card.classList.remove("yes", "no");
+    if (select.value === "yes") card.classList.add("yes");
+    if (select.value === "no") card.classList.add("no");
+  }
+
+  // ============================================================
+  // GENERADOR D'EINES REALS
+  // ============================================================
+  function getGenConfig() {
+    return {
+      op: document.getElementById("genOp").value,
+      numEx: Math.min(50, Math.max(1, parseInt(document.getElementById("genNumEx").value, 10) || 10)),
+      min: Math.max(0, parseInt(document.getElementById("genMin").value, 10) || 0),
+      maxDigits: parseInt(document.getElementById("genMaxDigits").value, 10) || 9,
+      variant: document.getElementById("genVariant").value,
+      lang: document.getElementById("genLang").value,
+      showOp: document.getElementById("genShowOp").checked,
+      noNeg: document.getElementById("genNoNeg").checked,
+      separator: document.getElementById("genSeparator").checked,
+      onlyExact: document.getElementById("genOnlyExact").checked,
+      counters: document.getElementById("genCounters").checked
+    };
+  }
+
+  function generateTool() {
+    const cfg = getGenConfig();
+    toolPreview.classList.remove("empty");
+    toolPreview.innerHTML = "";
+
+    if (cfg.op === "arrodonir") {
+      buildRoundingTool(cfg);
+    } else {
+      buildCartesianTool(cfg);
+    }
+
+    showGeneratedPrompt(cfg);
+    saveState();
+    document.getElementById("step2").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ============================================================
+  // EINA: QUADRE CARTESIÀ
+  // ============================================================
+  function buildCartesianTool(cfg) {
+    const title = document.createElement("h3");
+    const opNames = {
+      multiplicar: "Taules de multiplicar", sumar: "Sumes",
+      restar: "Restes", dividir: "Divisió", totes: "Totes les operacions"
+    };
+    title.textContent = "🔢 " + opNames[cfg.op];
+    toolPreview.appendChild(title);
+
+    const meta = document.createElement("div");
+    meta.className = "tool-meta";
+    meta.textContent = `Eina generada · ${cfg.op} · idioma: ${cfg.lang}`;
+    toolPreview.appendChild(meta);
+
+    // Comptadors
+    let counters = {};
+    if (cfg.counters) {
+      const countersDiv = document.createElement("div");
+      countersDiv.className = "tool-counters";
+      const labels = ["Total", "Correctes", "Incorrectes", "Buides"];
+      labels.forEach(function (lbl) {
+        const c = document.createElement("div");
+        c.className = "tool-counter" + (lbl === "Correctes" ? " correct" : lbl === "Incorrectes" ? " wrong" : "");
+        const num = document.createElement("span");
+        num.className = "num";
+        num.textContent = "0";
+        const l = document.createElement("span");
+        l.className = "lbl";
+        l.textContent = lbl;
+        c.appendChild(num);
+        c.appendChild(l);
+        countersDiv.appendChild(c);
+        counters[lbl] = num;
+      });
+      toolPreview.appendChild(countersDiv);
+    }
+
+    // Taula
+    const wrap = document.createElement("div");
+    wrap.className = "tool-table-wrap";
+    const table = document.createElement("table");
+    table.className = "cartesian";
+    wrap.appendChild(table);
+    toolPreview.appendChild(wrap);
+
+    const xValues = axisValues(cfg.min, 1, 11);
+    const yValues = axisValues(cfg.min, 1, 11);
+
+    function axisValues(start, step, count) {
+      const v = [];
+      for (let i = 0; i < count; i++) v.push(start + i * step);
+      return v;
+    }
+
+    function compute(a, b) {
+      if (cfg.op === "multiplicar") return a * b;
+      if (cfg.op === "sumar") return a + b;
+      if (cfg.op === "restar") return cfg.noNeg ? Math.abs(a - b) : a - b;
+      if (cfg.op === "dividir") {
+        if (b === 0) return null;
+        const q = Math.floor(a / b);
+        const r = a % b;
+        return { quotient: q, remainder: r };
+      }
+      return a + b;
+    }
+
+    const allInputs = [];
+    const cellRecords = [];
+
+    function updateCounters() {
+      if (!cfg.counters) return;
+      let correct = 0, wrong = 0, empty = 0, invalid = 0;
+      for (const rec of cellRecords) {
+        if (!rec.valid) { invalid++; continue; }
+        const primary = rec.inputs[0];
+        if (primary.classList.contains("correct")) correct++;
+        else if (primary.classList.contains("wrong")) wrong++;
+        else empty++;
+      }
+      counters["Total"].textContent = cellRecords.length;
+      counters["Correctes"].textContent = correct;
+      counters["Incorrectes"].textContent = wrong;
+      counters["Buides"].textContent = empty;
+    }
+
+    // Capçalera
+    const headRow = document.createElement("tr");
+    const corner = document.createElement("th");
+    corner.className = "corner";
+    headRow.appendChild(corner);
+    xValues.forEach(function (xv) {
+      const th = document.createElement("th");
+      th.textContent = xv;
+      headRow.appendChild(th);
+    });
+    table.appendChild(headRow);
+
+    // Files
+    for (let yi = yValues.length - 1; yi >= 0; yi--) {
+      const yv = yValues[yi];
+      const row = document.createElement("tr");
+      const thY = document.createElement("th");
+      thY.textContent = yv;
+      row.appendChild(thY);
+
+      xValues.forEach(function (xv) {
+        const td = document.createElement("td");
+        if (yv === yValues[0]) td.classList.add("axis-x");
+        if (xv === xValues[0]) td.classList.add("axis-y");
+
+        if (cfg.op === "dividir" && yv === 0) {
+          td.classList.add("invalid");
+          const mark = document.createElement("span");
+          mark.className = "invalid-mark";
+          mark.textContent = "—";
+          td.appendChild(mark);
+          row.appendChild(td);
+          cellRecords.push({ valid: false, inputs: [] });
+          return;
+        }
+
+        if (cfg.op === "dividir" && cfg.onlyExact && xv % yv !== 0) {
+          td.classList.add("invalid");
+          const mark = document.createElement("span");
+          mark.className = "invalid-mark";
+          mark.textContent = "—";
+          td.appendChild(mark);
+          row.appendChild(td);
+          cellRecords.push({ valid: false, inputs: [] });
+          return;
+        }
+
+        const info = compute(xv, yv);
+        const cellInputs = [];
+
+        if (cfg.op === "dividir" && info.remainder !== 0) {
+          const wrapDiv = document.createElement("div");
+          wrapDiv.className = "cell-residue";
+          const inputQ = document.createElement("input");
+          inputQ.type = "text"; inputQ.inputMode = "numeric";
+          inputQ.setAttribute("aria-label", `Quocient de ${xv} entre ${yv}`);
+          const inputR = document.createElement("input");
+          inputR.type = "text"; inputR.inputMode = "numeric";
+          inputR.className = "residue";
+          inputR.setAttribute("aria-label", `Residu de ${xv} entre ${yv}`);
+          const handler = function () {
+            inputQ.classList.remove("correct", "wrong");
+            inputR.classList.remove("correct", "wrong");
+            const rawQ = inputQ.value.trim(), rawR = inputR.value.trim();
+            if (rawQ === "" && rawR === "") { updateCounters(); return; }
+            const qOk = /^\d+$/.test(rawQ) && Number(rawQ) === info.quotient;
+            const rOk = /^\d+$/.test(rawR) && Number(rawR) === info.remainder;
+            if (qOk && rOk) { inputQ.classList.add("correct"); inputR.classList.add("correct"); }
+            else { inputQ.classList.add("wrong"); inputR.classList.add("wrong"); }
+            updateCounters();
+          };
+          inputQ.addEventListener("input", handler);
+          inputR.addEventListener("input", handler);
+          wrapDiv.appendChild(inputQ);
+          wrapDiv.appendChild(inputR);
+          td.appendChild(wrapDiv);
+          cellInputs.push(inputQ, inputR);
+          allInputs.push(inputQ, inputR);
+        } else {
+          const input = document.createElement("input");
+          input.type = "text"; input.inputMode = "numeric";
+          input.setAttribute("aria-label", `Resultat de ${xv} i ${yv}`);
+          input.addEventListener("input", function () {
+            input.classList.remove("correct", "wrong");
+            const raw = input.value.trim();
+            if (raw === "") { updateCounters(); return; }
+            const cleaned = raw.replace(/[.\s]/g, "");
+            const expected = cfg.op === "dividir" ? info.quotient : info;
+            if (/^-?\d+$/.test(cleaned) && Number(cleaned) === expected) {
+              input.classList.add("correct");
+            } else {
+              input.classList.add("wrong");
+            }
+            updateCounters();
+          });
+          td.appendChild(input);
+          cellInputs.push(input);
+          allInputs.push(input);
+        }
+
+        row.appendChild(td);
+        cellRecords.push({ valid: true, inputs: cellInputs });
+      });
+
+      table.appendChild(row);
+    }
+
+    // Exercici aleatori
+    if (cfg.showOp) {
+      const quiz = document.createElement("div");
+      quiz.className = "tool-quiz";
+      const qTitle = document.createElement("h4");
+      qTitle.textContent = "🎲 Exercici aleatori";
+      quiz.appendChild(qTitle);
+
+      const row = document.createElement("div");
+      row.className = "tool-quiz-row";
+      const prompt = document.createElement("span");
+      prompt.className = "tool-quiz-prompt";
+      prompt.textContent = "—";
+      const input = document.createElement("input");
+      input.type = "text"; input.inputMode = "numeric";
+      input.setAttribute("aria-label", "Resposta de l'exercici aleatori");
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "btn btn-primary";
+      checkBtn.textContent = "Comprovar";
+      const newBtn = document.createElement("button");
+      newBtn.type = "button";
+      newBtn.className = "btn btn-default";
+      newBtn.textContent = "Nova operació";
+      row.appendChild(prompt);
+      row.appendChild(input);
+      row.appendChild(checkBtn);
+      row.appendChild(newBtn);
+      quiz.appendChild(row);
+      const feedback = document.createElement("div");
+      feedback.className = "quiz-feedback";
+      quiz.appendChild(feedback);
+      toolPreview.appendChild(quiz);
+
+      let currentQuiz = null;
+      function newQuiz() {
+        const a = xValues[Math.floor(Math.random() * xValues.length)];
+        const b = yValues[Math.floor(Math.random() * yValues.length)];
+        if (cfg.op === "dividir" && (b === 0 || (cfg.onlyExact && a % b !== 0))) {
+          // Reintentar
+          let tries = 0;
+          let aa = a, bb = b;
+          while (tries < 50 && (bb === 0 || (cfg.onlyExact && aa % bb !== 0))) {
+            aa = xValues[Math.floor(Math.random() * xValues.length)];
+            bb = yValues[Math.floor(Math.random() * yValues.length)];
+            tries++;
+          }
+          currentQuiz = { a: aa, b: bb };
+        } else {
+          currentQuiz = { a, b };
+        }
+        const symbols = { multiplicar: "×", sumar: "+", restar: "−", dividir: "÷", totes: "+" };
+        prompt.textContent = `${currentQuiz.a} ${symbols[cfg.op] || "+"} ${currentQuiz.b} = ?`;
+        input.value = "";
+        feedback.textContent = "";
+        feedback.className = "quiz-feedback";
+        input.focus();
+      }
+      checkBtn.addEventListener("click", function () {
+        if (!currentQuiz) { newQuiz(); return; }
+        const raw = input.value.trim();
+        const cleaned = raw.replace(/[.\s]/g, "");
+        const expected = compute(currentQuiz.a, currentQuiz.b);
+        let expectedVal = expected;
+        if (cfg.op === "dividir") {
+          if (expected === null) {
+            feedback.textContent = "Aquesta operació no és vàlida.";
+            feedback.className = "quiz-feedback warn";
+            return;
+          }
+          expectedVal = expected.quotient;
+        }
+        if (cleaned !== "" && /^-?\d+$/.test(cleaned) && Number(cleaned) === expectedVal) {
+          feedback.textContent = "✔ Correcte!";
+          feedback.className = "quiz-feedback ok";
+        } else {
+          feedback.textContent = "✘ Incorrecte. Torna-ho a provar.";
+          feedback.className = "quiz-feedback ko";
+        }
+      });
+      newBtn.addEventListener("click", newQuiz);
+      newQuiz();
+    }
+
+    // Botons
+    const actionsDiv = document.createElement("div");
+    actionsDiv.className = "tool-actions";
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "btn btn-reset";
+    resetBtn.textContent = "↺ Reiniciar taula";
+    resetBtn.addEventListener("click", function () {
+      if (!confirm("Vols esborrar tots els resultats?")) return;
+      allInputs.forEach(function (inp) {
+        inp.value = "";
+        inp.classList.remove("correct", "wrong");
+      });
+      updateCounters();
+    });
+    actionsDiv.appendChild(resetBtn);
+    toolPreview.appendChild(actionsDiv);
+
+    updateCounters();
+  }
+
+  // ============================================================
+  // EINA: ARRODONIMENT
+  // ============================================================
+  function buildRoundingTool(cfg) {
+    const title = document.createElement("h3");
+    title.textContent = "🔢 Arrodoniment de nombres";
+    toolPreview.appendChild(title);
+
+    const meta = document.createElement("div");
+    meta.className = "tool-meta";
+    meta.textContent = `Eina generada · arrodoniment · idioma: ${cfg.lang}`;
+    toolPreview.appendChild(meta);
+
+    // Comptadors
+    let counters = {};
+    if (cfg.counters) {
+      const countersDiv = document.createElement("div");
+      countersDiv.className = "tool-counters";
+      const labels = ["Total", "Correctes", "Incorrectes", "Buides"];
+      labels.forEach(function (lbl) {
+        const c = document.createElement("div");
+        c.className = "tool-counter" + (lbl === "Correctes" ? " correct" : lbl === "Incorrectes" ? " wrong" : "");
+        const num = document.createElement("span");
+        num.className = "num"; num.textContent = "0";
+        const l = document.createElement("span");
+        l.className = "lbl"; l.textContent = lbl;
+        c.appendChild(num); c.appendChild(l);
+        countersDiv.appendChild(c);
+        counters[lbl] = num;
+      });
+      toolPreview.appendChild(countersDiv);
+    }
+
+    const LEVELS = [
+      { key: "unitats", power: 1, name: "les unitats" },
+      { key: "desenes", power: 10, name: "les desenes" },
+      { key: "centenes", power: 100, name: "les centenes" },
+      { key: "milers", power: 1000, name: "les unitats de mil" },
+      { key: "desenesMiler", power: 10000, name: "les desenes de miler" },
+      { key: "centenesMiler", power: 100000, name: "les centenes de miler" },
+      { key: "milions", power: 1000000, name: "les unitats de milió" },
+      { key: "desenesMilio", power: 10000000, name: "les desenes de milió" },
+      { key: "centenesMilio", power: 100000000, name: "les centenes de milió" }
+    ];
+
+    const maxNum = Math.pow(10, cfg.maxDigits) - 1;
+    const list = document.createElement("div");
+    list.className = "tool-exercise-list";
+    toolPreview.appendChild(list);
+
+    const exercises = [];
+    for (let i = 0; i < cfg.numEx; i++) {
+      const validLevels = LEVELS.filter(l => l.power <= maxNum);
+      const level = validLevels[Math.floor(Math.random() * validLevels.length)];
+      let number;
+      let tries = 0;
+      do {
+        number = Math.floor(Math.random() * (maxNum - cfg.min + 1)) + cfg.min;
+        tries++;
+      } while (cfg.onlyExact && number % level.power === 0 && tries < 100);
+      if (cfg.onlyExact && number % level.power === 0) {
+        const base = Math.floor(number / level.power) * level.power;
+        number = base + Math.floor(level.power / 2);
+        if (number > maxNum) number = base - Math.floor(level.power / 2);
+      }
+      const rounded = Math.round(number / level.power) * level.power;
+      exercises.push({ number, level, rounded, status: "empty" });
+    }
+
+    function updateCounters() {
+      if (!cfg.counters) return;
+      let correct = 0, wrong = 0, empty = 0;
+      exercises.forEach(function (ex) {
+        if (ex.status === "correct") correct++;
+        else if (ex.status === "wrong") wrong++;
+        else empty++;
+      });
+      counters["Total"].textContent = exercises.length;
+      counters["Correctes"].textContent = correct;
+      counters["Incorrectes"].textContent = wrong;
+      counters["Buides"].textContent = empty;
+    }
+
+    exercises.forEach(function (ex, idx) {
+      const row = document.createElement("div");
+      row.className = "tool-exercise-row";
+      const badge = document.createElement("div");
+      badge.className = "num-badge";
+      badge.textContent = idx + 1;
+      row.appendChild(badge);
+
+      const prompt = document.createElement("div");
+      prompt.className = "prompt";
+      prompt.innerHTML = `<strong>${ex.number}</strong> → arrodonit a <span style="color:var(--accent);">${ex.level.name}</span>`;
+      row.appendChild(prompt);
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "answer";
+      input.placeholder = "Resposta...";
+      input.setAttribute("aria-label", `Exercici ${idx + 1}`);
+      input.addEventListener("input", function () {
+        input.classList.remove("correct", "wrong");
+        ex.status = "empty";
+        updateCounters();
+      });
+      row.appendChild(input);
+
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "check-btn";
+      checkBtn.textContent = "Comprovar";
+      checkBtn.addEventListener("click", function () {
+        const raw = input.value.trim();
+        if (raw === "") return;
+        const cleaned = raw.replace(/[.\s]/g, "");
+        if (/^\d+$/.test(cleaned) && Number(cleaned) === ex.rounded) {
+          input.classList.add("correct");
+          ex.status = "correct";
+        } else {
+          input.classList.add("wrong");
+          ex.status = "wrong";
+        }
+        updateCounters();
+      });
+      row.appendChild(checkBtn);
+
+      const feedback = document.createElement("span");
+      feedback.className = "feedback";
+      row.appendChild(feedback);
+
+      list.appendChild(row);
+    });
+
+    // Botons
+    const actionsDiv = document.createElement("div");
+    actionsDiv.className = "tool-actions";
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "btn btn-reset";
+    resetBtn.textContent = "↺ Reiniciar respostes";
+    resetBtn.addEventListener("click", function () {
+      if (!confirm("Vols esborrar totes les respostes?")) return;
+      list.querySelectorAll("input.answer").forEach(function (inp) {
+        inp.value = "";
+        inp.classList.remove("correct", "wrong");
+      });
+      exercises.forEach(ex => ex.status = "empty");
+      updateCounters();
+    });
+    actionsDiv.appendChild(resetBtn);
+    toolPreview.appendChild(actionsDiv);
+
+    updateCounters();
+  }
+
+  // ============================================================
+  // GENERAR EL PROMPT
+  // ============================================================
+  function buildPrompt(cfg) {
+    const opNames = {
+      multiplicar: "les taules de multiplicar", sumar: "les sumes",
+      restar: "les restes", dividir: "la divisió",
+      arrodonir: "l'arrodoniment de nombres",
+      totes: "les operacions bàsiques (sumar, restar i multiplicar)"
+    };
+    const opName = opNames[cfg.op];
+    const langName = { ca: "català", es: "castellà", en: "anglès" }[cfg.lang];
+    const variantName = {
+      number: "Xifra (l'alumnat escriu el resultat en xifres)",
+      words: "Lletra (l'alumnat escriu el resultat en lletres)",
+      mixed: "Mixta (cada exercici tria a l'atzar entre xifra i lletra)"
+    }[cfg.variant];
+
+    let lines = [];
+    lines.push(`Crea un fitxer HTML complet (un sol fitxer, sense dependències externes) per practicar ${opName}, pensat per a alumnat de primària.`);
+    lines.push("");
+    lines.push("Ha de tenir aquestes característiques:");
+    lines.push(`- Idioma per defecte: ${langName}. Selector d'idioma amb català, castellà i anglès.`);
+    lines.push("- Dues pàgines: \"Configuració\" i \"Exercicis\".");
+    lines.push("- A la configuració: nom de l'alumne, data, hora d'inici i hora de finalització.");
+
+    if (cfg.op === "arrodonir") {
+      lines.push(`- Nombre d'exercicis (1–50, per defecte ${cfg.numEx}), valor mínim (per defecte ${cfg.min}) i nombre màxim de xifres (3–9, per defecte ${cfg.maxDigits}).`);
+      lines.push("- Vuit nivells d'arrodoniment: unitats, desenes, centenes, unitats de mil, desenes de miler, centenes de miler, unitats de milió, desenes de milió i centenes de milió.");
+      lines.push(`- Variant de resposta: ${variantName}.`);
+      lines.push("- Cada exercici surt un a un i es va acumulant en files a la pantalla.");
+      lines.push("- Cada exercici té un camp per escriure la resposta i un botó per comprovar-la.");
+      if (cfg.onlyExact) lines.push("- Opció \"Només nombres que ja estiguin arrodonits (sense canvi)\" activada per defecte.");
+    } else {
+      lines.push(`- Nombre d'exercicis (per defecte ${cfg.numEx}).`);
+      lines.push(`- Configuració independent de l'eix X i de l'eix Y: valor inicial, salt (d'1 en 1, de 2 en 2, de 3 en 3, de 4 en 4, de 5 en 5 o de 10 en 10) i nombre de caselles (entre 2 i 21, per defecte 11).`);
+      if (cfg.op === "totes" || cfg.op === "restar") {
+        lines.push(`- ${cfg.noNeg ? "Opció \"Evitar resultats negatius\" activada per defecte." : "Els resultats negatius estan permesos."}`);
+      }
+      if (cfg.op === "dividir") {
+        lines.push("- El divisor 0 no és vàlid: les caselles amb divisor 0 es mostren deshabilitades o amb un símbol especial.");
+        lines.push("- Opció \"Només divisions exactes\" activada per defecte.");
+      }
+      lines.push("- Cada casella de la taula és un camp de text buit i editable.");
+    }
+
+    lines.push("- En escriure, es valida la resposta: verd si és correcte, vermell si és incorrecte.");
+    lines.push("- Números dels eixos grans (19px, pes 800) i centrats a la línia de quadres.");
+    lines.push("- Línies horitzontals més fosques (2px) que les verticals (1px).");
+    lines.push("- Caselles de 52px i text dels inputs de 17px.");
+    if (cfg.counters) lines.push("- Comptadors en temps real: Total, Correctes, Incorrectes, Buides.");
+    lines.push("- Botons: Reiniciar i Restablir configuració. També un botó d'Imprimir.");
+    if (cfg.showOp && cfg.op !== "arrodonir") {
+      lines.push("- Tres formats d'escriptura de l'operació: normal, full de càlcul i en lletres, adaptats a l'operació activa.");
+    }
+    if (cfg.showOp && cfg.op === "arrodonir") {
+      lines.push("- Un quadre a sota que mostri l'operació escrita en lletres.");
+    }
+    if (cfg.separator) {
+      lines.push("- Els nombres es mostren amb el separador de milers segons l'idioma (punt en català i castellà, coma en anglès).");
+    }
+    lines.push("- Exercici aleatori: botó \"Nova operació\" que genera una operació a l'atzar, l'alumnat escriu el resultat i prem \"Comprovar\".");
+    lines.push("- Disseny net, responsive, amb estil de fitxa imprimible.");
+    lines.push("");
+    lines.push("Lliurable: un únic fitxer .html amb HTML, CSS i JavaScript incrustats.");
+
+    return lines.join("\n");
+  }
+
+  function showGeneratedPrompt(cfg) {
+    const text = buildPrompt(cfg);
+    generatedPrompt.classList.remove("empty");
+    generatedPrompt.textContent = text;
+    if (!generatedPrompt.querySelector(".copy-btn")) addCopyButton(generatedPrompt);
+  }
+
+  function addCopyButton(box) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copiar";
+    btn.addEventListener("click", function () {
+      const text = box.textContent.replace(/\s+$/g, "");
+      copyToClipboard(text).then(function () {
+        btn.textContent = "✔ Copiat!";
+        btn.classList.add("copied");
+        setTimeout(function () {
+          btn.textContent = "Copiar";
+          btn.classList.remove("copied");
+        }, 1800);
+      });
+    });
+    box.appendChild(btn);
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      resolve();
+    });
+  }
+
+  // ============================================================
+  // CARREGAR / DESAR ESTAT
+  // ============================================================
+  const GEN_FIELDS = {
+    genOp: "value", genNumEx: "value", genMin: "value",
+    genMaxDigits: "value", genVariant: "value", genLang: "value",
+    genShowOp: "checked", genNoNeg: "checked", genSeparator: "checked",
+    genOnlyExact: "checked", genCounters: "checked"
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+
+      if (data.gen) {
+        for (const [id, val] of Object.entries(data.gen)) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          if (el.type === "checkbox") el.checked = val;
+          else el.value = val;
+        }
+      }
+
+      if (data.tests) {
+        for (const [key, val] of Object.entries(data.tests)) {
+          const select = document.querySelector(`select[data-test="${key}"]`);
+          if (select) {
+            select.value = val;
+            const card = select.closest(".check-card");
+            if (card) applyTestColor(select, card);
+          }
+        }
+      }
+      if (data.testNotes) {
+        for (const [key, val] of Object.entries(data.testNotes)) {
+          const inp = document.querySelector(`input[data-test-note="${key}"]`);
+          if (inp) inp.value = val;
+        }
+      }
+
+      if (data.mem) {
+        for (const [key, val] of Object.entries(data.mem)) {
+          const ta = document.getElementById(key);
+          if (ta) ta.value = val;
+        }
+      }
+
+      if (data.promptGenerated) {
+        generatedPrompt.classList.remove("empty");
+        generatedPrompt.textContent = data.promptGenerated;
+        if (!generatedPrompt.querySelector(".copy-btn")) addCopyButton(generatedPrompt);
+      }
+
+      updateProgress();
+    } catch (e) {
+      console.warn("No s'ha pogut carregar l'estat:", e);
+    }
+  }
+
+  function saveState() {
+    const data = { gen: {}, tests: {}, testNotes: {}, mem: {}, promptGenerated: null };
+
+    for (const [id, prop] of Object.entries(GEN_FIELDS)) {
+      const el = document.getElementById(id);
+      if (el) data.gen[id] = prop === "checked" ? el.checked : el.value;
+    }
+
+    document.querySelectorAll("select[data-test]").forEach(function (sel) {
+      data.tests[sel.dataset.test] = sel.value;
+    });
+    document.querySelectorAll("input[data-test-note]").forEach(function (inp) {
+      data.testNotes[inp.dataset.testNote] = inp.value;
+    });
+    ["mem1","mem2","mem3","mem4"].forEach(function (id) {
+      const ta = document.getElementById(id);
+      if (ta) data.mem[id] = ta.value;
+    });
+
+    if (!generatedPrompt.classList.contains("empty")) {
+      const clone = generatedPrompt.cloneNode(true);
+      const btn = clone.querySelector(".copy-btn");
+      if (btn) btn.remove();
+      data.promptGenerated = clone.textContent;
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      savedNote.textContent = "✔ Desat a " + new Date().toLocaleTimeString();
+    } catch (e) {
+      savedNote.textContent = "⚠ No s'ha pogut desar.";
+    }
+    updateProgress();
+  }
+
+  // ============================================================
+  // PROGRÉS ANIMAT
+  // ============================================================
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
+
+  function updateProgress() {
+    let done = 0, total = 0;
+
+    total++;
+    if (!generatedPrompt.classList.contains("empty") && generatedPrompt.textContent.trim().length > 50) done++;
+
+    document.querySelectorAll("select[data-test]").forEach(function (sel) {
+      total++;
+      if (sel.value) done++;
+    });
+
+    ["mem1","mem2","mem3","mem4"].forEach(function (id) {
+      total++;
+      const ta = document.getElementById(id);
+      if (ta && ta.value.trim() !== "") done++;
+    });
+
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    progressFill.style.width = pct + "%";
+    progressPercent.textContent = pct + "% completat";
+    const offset = RING_CIRCUMFERENCE - (RING_CIRCUMFERENCE * pct / 100);
+    ringFill.style.strokeDashoffset = offset;
+    ringText.textContent = pct + "%";
+
+    if (pct === 0) {
+      progressTitle.textContent = "Comença l'activitat!";
+      progressSubtitle.textContent = "Configura i genera la teva eina.";
+      progressPanel.classList.remove("complete");
+    } else if (pct < 25) {
+      progressTitle.textContent = "Bon inici!";
+      progressSubtitle.textContent = "Ja has començat. Continua així!";
+      progressPanel.classList.remove("complete");
+    } else if (pct < 50) {
+      progressTitle.textContent = "Vas bé!";
+      progressSubtitle.textContent = "Ja portes una part important de la feina.";
+      progressPanel.classList.remove("complete");
+    } else if (pct < 75) {
+      progressTitle.textContent = "Més de la meitat!";
+      progressSubtitle.textContent = "Ja gairebé hi ets. No t'aturis!";
+      progressPanel.classList.remove("complete");
+    } else if (pct < 100) {
+      progressTitle.textContent = "Molt bé!";
+      progressSubtitle.textContent = "Només et queda l'últim esforç.";
+      progressPanel.classList.remove("complete");
+    } else {
+      progressTitle.textContent = "🎉 Activitat completada!";
+      progressSubtitle.textContent = "Has acabat tots els passos. Enhorabona!";
+      progressPanel.classList.add("complete");
+    }
+
+    markStepDone("step1", !generatedPrompt.classList.contains("empty") && generatedPrompt.textContent.trim().length > 50);
+    markStepDone("step2", !toolPreview.classList.contains("empty"));
+    markStepDone("step3", !generatedPrompt.classList.contains("empty") && generatedPrompt.textContent.trim().length > 50);
+    const allTestsDone = Array.from(document.querySelectorAll("select[data-test]"))
+      .every(sel => sel.value !== "");
+    markStepDone("step4", allTestsDone);
+    const allMemDone = ["mem1","mem2","mem3","mem4"]
+      .every(id => document.getElementById(id).value.trim() !== "");
+    markStepDone("step5", allMemDone);
+  }
+
+  function markStepDone(stepId, isDone) {
+    const el = document.getElementById(stepId);
+    if (!el) return;
+    el.classList.toggle("done", isDone);
+  }
+
+  // ============================================================
+  // ESDEVENIMENTS
+  // ============================================================
+  document.getElementById("btnGenerate").addEventListener("click", function () {
+    generateTool();
+  });
+
+  Object.keys(GEN_FIELDS).forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", function () {
+      // Si ja s'ha generat l'eina, no la regenerem automàticament (cal prémer el botó)
+      saveState();
+    });
+  });
+
+  ["mem1","mem2","mem3","mem4"].forEach(function (id) {
+    const ta = document.getElementById(id);
+    if (ta) ta.addEventListener("input", saveState);
+  });
+
+  document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
+  document.getElementById("btnSave").addEventListener("click", function () {
+    saveState();
+    savedNote.textContent = "✔ Desat manualment a " + new Date().toLocaleTimeString();
+  });
+  document.getElementById("btnClear").addEventListener("click", function () {
+    if (!confirm("Vols esborrar totes les respostes? Aquesta acció no es pot desfer.")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById("genOp").value = "multiplicar";
+    document.getElementById("genNumEx").value = 10;
+    document.getElementById("genMin").value = 1;
+    document.getElementById("genMaxDigits").value = 9;
+    document.getElementById("genVariant").value = "number";
+    document.getElementById("genLang").value = "ca";
+    document.getElementById("genShowOp").checked = true;
+    document.getElementById("genNoNeg").checked = true;
+    document.getElementById("genSeparator").checked = true;
+    document.getElementById("genOnlyExact").checked = true;
+    document.getElementById("genCounters").checked = true;
+    generatedPrompt.classList.add("empty");
+    generatedPrompt.textContent = "Encara no has generat cap prompt. Torna al pas 1 i prem \"Generar eina\".";
+    toolPreview.classList.add("empty");
+    toolPreview.innerHTML = "Encara no has generat cap eina. Torna al pas 1 i prem \"Generar eina\".";
+    document.querySelectorAll("select[data-test]").forEach(function (sel) {
+      sel.value = "";
+      const card = sel.closest(".check-card");
+      if (card) applyTestColor(sel, card);
+    });
+    document.querySelectorAll("input[data-test-note]").forEach(inp => inp.value = "");
+    ["mem1","mem2","mem3","mem4"].forEach(function (id) {
+      const ta = document.getElementById(id);
+      if (ta) ta.value = "";
+    });
+    document.querySelectorAll(".step").forEach(s => s.classList.remove("done"));
+    updateProgress();
+    savedNote.textContent = "🗑️ Respostes esborrades.";
+  });
+
+  // ============================================================
+  // INICI
+  // ============================================================
+  buildCheckGrid();
+  loadState();
+  updateProgress();
+})();
+</script>
+</body>
+</html>
