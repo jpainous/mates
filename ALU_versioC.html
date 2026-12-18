@@ -36,238 +36,100 @@
     box-shadow: 0 8px 30px rgba(30,45,70,.10);
     padding: 36px 40px 52px;
   }
-  h1 {
-    text-align: center; font-size: 2rem; margin: 0 0 6px;
-    color: var(--axis); letter-spacing: -.01em;
-  }
-  .subtitle {
-    text-align: center; color: var(--muted);
-    margin: 0 0 28px; font-size: 1.05rem;
-  }
-  h2 {
-    font-size: 1.4rem; color: var(--axis);
-    margin: 36px 0 14px; padding-bottom: 8px;
-    border-bottom: 3px solid var(--border);
-  }
+  h1 { text-align: center; font-size: 2rem; margin: 0 0 6px; color: var(--axis); letter-spacing: -.01em; }
+  .subtitle { text-align: center; color: var(--muted); margin: 0 0 28px; font-size: 1.05rem; }
+  h2 { font-size: 1.4rem; color: var(--axis); margin: 36px 0 14px; padding-bottom: 8px; border-bottom: 3px solid var(--border); }
   h3 { font-size: 1.15rem; color: var(--axis); margin: 22px 0 10px; }
   p { margin: 0 0 14px; font-size: 1.05rem; }
   ul, ol { margin: 0 0 16px; padding-left: 26px; font-size: 1.05rem; }
   li { margin-bottom: 8px; }
-  code {
-    background: #eef3f9; padding: 2px 6px; border-radius: 5px;
-    font-family: "Consolas", monospace; font-size: .95em;
-  }
+  code { background: #eef3f9; padding: 2px 6px; border-radius: 5px; font-family: "Consolas", monospace; font-size: .95em; }
 
-  /* ============================================================
-     ANIMACIÓ DE PROGRÉS
-     ============================================================ */
   .progress-panel {
     position: sticky; top: 12px; z-index: 20;
     display: flex; align-items: center; gap: 18px;
     background: linear-gradient(135deg, #ffffff 0%, #f3f8ff 100%);
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 22px;
-    margin-bottom: 28px;
+    border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 16px 22px; margin-bottom: 28px;
     box-shadow: 0 4px 18px rgba(74,144,217,.12);
   }
   .progress-ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
   .progress-ring svg { transform: rotate(-90deg); display: block; }
   .progress-ring .ring-bg { stroke: #e3ebf5; }
-  .progress-ring .ring-fill {
-    stroke: url(#ringGradient);
-    stroke-linecap: round;
-    transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1);
-  }
-  .progress-ring .ring-text {
-    position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 1.05rem; color: var(--axis);
-  }
+  .progress-ring .ring-fill { stroke: url(#ringGradient); stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1); }
+  .progress-ring .ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; color: var(--axis); }
   .progress-info { flex: 1; min-width: 0; }
-  .progress-info .title {
-    font-weight: 800; font-size: 1.1rem; margin-bottom: 4px;
-  }
-  .progress-info .subtitle {
-    font-size: .95rem; color: var(--muted); margin: 0 0 8px;
-  }
-  .progress-bar {
-    height: 14px; background: #e3ebf5;
-    border-radius: 10px; overflow: hidden; position: relative;
-  }
-  .progress-bar .fill {
-    height: 100%;
-    background: linear-gradient(90deg, #4a90d9, #7c5cff 60%, #b36bff);
-    background-size: 200% 100%;
-    border-radius: 10px;
-    width: 0%;
-    transition: width .6s cubic-bezier(.4,0,.2,1);
-    animation: shimmer 2.4s linear infinite;
-  }
-  @keyframes shimmer {
-    0%   { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-  .progress-info .percent {
-    font-size: 1rem; font-weight: 700; color: var(--accent);
-    margin-top: 6px;
-  }
-  .progress-panel.complete {
-    border-color: var(--correct);
-    box-shadow: 0 4px 22px rgba(30,142,62,.25);
-    animation: pop 0.5s ease;
-  }
-  @keyframes pop {
-    0%   { transform: scale(1); }
-    40%  { transform: scale(1.02); }
-    100% { transform: scale(1); }
-  }
+  .progress-info .title { font-weight: 800; font-size: 1.1rem; margin-bottom: 4px; }
+  .progress-info .subtitle { font-size: .95rem; color: var(--muted); margin: 0 0 8px; }
+  .progress-bar { height: 14px; background: #e3ebf5; border-radius: 10px; overflow: hidden; position: relative; }
+  .progress-bar .fill { height: 100%; background: linear-gradient(90deg, #4a90d9, #7c5cff 60%, #b36bff); background-size: 200% 100%; border-radius: 10px; width: 0%; transition: width .6s cubic-bezier(.4,0,.2,1); animation: shimmer 2.4s linear infinite; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .progress-info .percent { font-size: 1rem; font-weight: 700; color: var(--accent); margin-top: 6px; }
+  .progress-panel.complete { border-color: var(--correct); box-shadow: 0 4px 22px rgba(30,142,62,.25); animation: pop 0.5s ease; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.02); } 100% { transform: scale(1); } }
   .progress-panel.complete .ring-fill { stroke: var(--correct); }
   .progress-panel.complete .percent { color: var(--correct); }
 
-  /* ============================================================
-     ASSISTENT PAS A PAS
-     ============================================================ */
   .wizard {
     background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
     border: 2px solid var(--border);
     border-radius: var(--radius);
-    padding: 22px 26px;
-    margin-bottom: 24px;
+    padding: 22px 26px; margin-bottom: 24px;
   }
-  .wizard-progress {
-    display: flex; align-items: center; gap: 8px;
-    margin-bottom: 18px;
-  }
-  .wizard-dot {
-    width: 14px; height: 14px; border-radius: 50%;
-    background: #cfd8e3;
-    transition: background .3s, transform .3s;
-    flex-shrink: 0;
-  }
+  .wizard-progress { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+  .wizard-dot { width: 14px; height: 14px; border-radius: 50%; background: #cfd8e3; transition: background .3s, transform .3s; flex-shrink: 0; }
   .wizard-dot.active { background: var(--accent); transform: scale(1.3); }
   .wizard-dot.done { background: var(--correct); }
-  .wizard-progress-label {
-    margin-left: auto; font-size: .88rem; color: var(--muted);
-    font-weight: 600;
-  }
+  .wizard-progress-label { margin-left: auto; font-size: .88rem; color: var(--muted); font-weight: 600; }
 
   .wizard-step { display: none; }
   .wizard-step.active { display: block; animation: fadeIn .3s ease; }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  .wizard-question {
-    font-size: 1.35rem; font-weight: 800;
-    color: var(--axis); margin-bottom: 8px;
-  }
-  .wizard-help {
-    font-size: 1rem; color: var(--muted);
-    margin-bottom: 16px;
-  }
+  .wizard-question { font-size: 1.35rem; font-weight: 800; color: var(--axis); margin-bottom: 8px; }
+  .wizard-help { font-size: 1rem; color: var(--muted); margin-bottom: 16px; }
 
-  .wizard-options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
-  }
+  .wizard-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .wizard-option {
-    background: #fff;
-    border: 2px solid #c7d2de;
-    border-radius: 12px;
-    padding: 14px 16px;
-    cursor: pointer;
+    background: #fff; border: 2px solid #c7d2de;
+    border-radius: 12px; padding: 14px 16px; cursor: pointer;
     transition: border-color .15s, background .15s, transform .1s;
-    text-align: left;
-    font-family: inherit;
-    font-size: 1rem;
-    color: var(--axis);
+    text-align: left; font-family: inherit; font-size: 1rem; color: var(--axis);
   }
-  .wizard-option:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(74,144,217,.15);
-  }
-  .wizard-option.selected {
-    border-color: var(--accent);
-    background: #eef6ff;
-    box-shadow: 0 0 0 3px rgba(74,144,217,.2);
-  }
-  .wizard-option .opt-title {
-    font-weight: 700; font-size: 1.05rem; margin-bottom: 4px;
-  }
-  .wizard-option .opt-desc {
-    font-size: .9rem; color: var(--muted);
-  }
+  .wizard-option:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(74,144,217,.15); }
+  .wizard-option.selected { border-color: var(--accent); background: #eef6ff; box-shadow: 0 0 0 3px rgba(74,144,217,.2); }
+  .wizard-option .opt-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+  .wizard-option .opt-desc { font-size: .9rem; color: var(--muted); }
 
-  .wizard-input-row {
-    display: flex; align-items: center; gap: 12px;
-    margin-bottom: 16px; flex-wrap: wrap;
-  }
-  .wizard-input-row label {
-    font-weight: 700; font-size: 1rem;
-  }
+  .wizard-input-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .wizard-input-row label { font-weight: 700; font-size: 1rem; }
   .wizard-input-row input[type="number"] {
     font-family: inherit; font-size: 1.15rem; font-weight: 700;
     padding: 10px 14px; border-radius: 10px;
     border: 2px solid #c7d2de; background: #fff;
     width: 120px; text-align: center;
   }
-  .wizard-input-row input[type="number"]:focus {
-    outline: none; border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(74,144,217,.15);
-  }
-  .wizard-input-row .hint {
-    font-size: .9rem; color: var(--muted);
-  }
+  .wizard-input-row input[type="number"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(74,144,217,.15); }
+  .wizard-input-row .hint { font-size: .9rem; color: var(--muted); }
 
-  .wizard-nav {
-    display: flex; justify-content: space-between;
-    gap: 12px; margin-top: 18px; flex-wrap: wrap;
-  }
-  .wizard-nav .btn {
-    min-width: 120px;
-  }
-  .btn-wizard-prev {
-    background: #fff; color: var(--muted);
-    border: 2px solid #c7d2de;
-  }
+  .wizard-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+  .wizard-nav .btn { min-width: 120px; }
+  .btn-wizard-prev { background: #fff; color: var(--muted); border: 2px solid #c7d2de; }
   .btn-wizard-prev:hover { background: #f8fafc; border-color: #9fb3c8; }
-  .btn-wizard-next {
-    background: var(--accent); color: #fff;
-    border: 2px solid transparent;
-  }
+  .btn-wizard-next { background: var(--accent); color: #fff; border: 2px solid transparent; }
   .btn-wizard-next:hover { background: var(--accent-dark); }
-  .btn-wizard-finish {
-    background: var(--accent-2); color: #fff;
-    border: 2px solid transparent;
-  }
+  .btn-wizard-finish { background: var(--accent-2); color: #fff; border: 2px solid transparent; }
   .btn-wizard-finish:hover { background: #6a4ae6; }
-  .btn-wizard-prev:disabled,
-  .btn-wizard-next:disabled {
-    opacity: .4; cursor: not-allowed;
-  }
+  .btn-wizard-prev:disabled, .btn-wizard-next:disabled { opacity: .4; cursor: not-allowed; }
 
-  /* ============================================================
-     CAIXA DE PROMPT GENERAT
-     ============================================================ */
   .prompt-box {
-    background: #1e2a38;
-    color: #e6edf3;
-    border-radius: 12px;
-    padding: 18px 20px;
+    background: #1e2a38; color: #e6edf3;
+    border-radius: 12px; padding: 18px 20px;
     font-family: "Consolas", "Monaco", monospace;
-    font-size: .92rem;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    overflow-x: auto;
-    margin: 12px 0;
-    position: relative;
-    border: 2px solid #2a3a4c;
-    min-height: 80px;
+    font-size: .92rem; line-height: 1.55;
+    white-space: pre-wrap; overflow-x: auto;
+    margin: 12px 0; position: relative;
+    border: 2px solid #2a3a4c; min-height: 80px;
   }
   .prompt-box .copy-btn {
     position: absolute; top: 10px; right: 10px;
@@ -280,39 +142,24 @@
   }
   .prompt-box .copy-btn:hover { background: #3a4a5c; }
   .prompt-box .copy-btn:active { transform: scale(.96); }
-  .prompt-box .copy-btn.copied {
-    background: var(--correct); border-color: var(--correct); color: #fff;
-  }
+  .prompt-box .copy-btn.copied { background: var(--correct); border-color: var(--correct); color: #fff; }
   .prompt-box.empty {
     display: flex; align-items: center; justify-content: center;
     color: #6b7c93; font-style: italic;
     font-family: "Segoe UI", Arial, sans-serif;
   }
 
-  /* ============================================================
-     TARGETES DE PAS
-     ============================================================ */
   .step {
     background: #f8fafc;
     border: 2px solid var(--border);
     border-left: 6px solid var(--accent);
     border-radius: var(--radius);
-    padding: 20px 24px;
-    margin-bottom: 20px;
+    padding: 20px 24px; margin-bottom: 20px;
     transition: transform .2s, box-shadow .2s;
   }
-  .step:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(74,144,217,.12);
-  }
-  .step.done {
-    border-left-color: var(--correct);
-    background: #f4fbf6;
-  }
-  .step-header {
-    display: flex; align-items: center; gap: 14px;
-    margin-bottom: 12px;
-  }
+  .step:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(74,144,217,.12); }
+  .step.done { border-left-color: var(--correct); background: #f4fbf6; }
+  .step-header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
   .step-num {
     width: 42px; height: 42px; border-radius: 50%;
     background: var(--accent); color: #fff;
@@ -321,145 +168,45 @@
     transition: background .3s;
   }
   .step.done .step-num { background: var(--correct); }
-  .step-title {
-    font-weight: 800; font-size: 1.25rem; color: var(--axis);
-  }
-  .step-time {
-    margin-left: auto;
-    font-size: .85rem; color: var(--muted);
-    background: #fff; padding: 4px 12px; border-radius: 14px;
-    border: 1px solid var(--border);
-    white-space: nowrap;
-  }
+  .step-title { font-weight: 800; font-size: 1.25rem; color: var(--axis); }
+  .step-time { margin-left: auto; font-size: .85rem; color: var(--muted); background: #fff; padding: 4px 12px; border-radius: 14px; border: 1px solid var(--border); white-space: nowrap; }
 
-  /* ============================================================
-     GRAELLA DE COMPROVACIÓ
-     ============================================================ */
   .check-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 14px;
-    margin: 16px 0 20px;
+    gap: 14px; margin: 16px 0 20px;
   }
   .check-card {
-    background: #fff;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 18px;
+    background: #fff; border: 2px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px;
     transition: border-color .2s, box-shadow .2s, transform .15s;
-    position: relative;
-    overflow: hidden;
+    position: relative; overflow: hidden;
   }
-  .check-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(30,45,70,.10);
-  }
-  .check-card.yes {
-    border-color: var(--correct);
-    background: var(--correct-bg);
-  }
-  .check-card.no {
-    border-color: var(--wrong);
-    background: var(--wrong-bg);
-  }
-  .check-card::before {
-    content: "";
-    position: absolute; left: 0; top: 0; bottom: 0;
-    width: 6px; background: #cfd8e3;
-    transition: background .25s;
-  }
+  .check-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(30,45,70,.10); }
+  .check-card.yes { border-color: var(--correct); background: var(--correct-bg); }
+  .check-card.no { border-color: var(--wrong); background: var(--wrong-bg); }
+  .check-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #cfd8e3; transition: background .25s; }
   .check-card.yes::before { background: var(--correct); }
-  .check-card.no::before  { background: var(--wrong); }
-  .check-card .card-head {
-    display: flex; align-items: center; gap: 10px;
-    margin-bottom: 8px;
-  }
-  .check-card .card-num {
-    width: 30px; height: 30px; border-radius: 50%;
-    background: var(--axis); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: .95rem; flex-shrink: 0;
-  }
-  .check-card .card-title {
-    font-weight: 700; font-size: 1.02rem; color: var(--axis);
-    line-height: 1.3;
-  }
-  .check-card .card-controls {
-    display: flex; align-items: center; gap: 10px;
-    margin-top: 10px; flex-wrap: wrap;
-  }
-  .check-card .card-controls select {
-    font-family: inherit; font-size: 1rem; font-weight: 700;
-    padding: 8px 12px; border-radius: 10px;
-    border: 2px solid #c7d2de; background: #fff;
-    color: var(--axis); cursor: pointer;
-    transition: border-color .15s, background .15s;
-  }
-  .check-card .card-controls select:focus {
-    outline: none; border-color: var(--accent);
-  }
-  .check-card.yes .card-controls select {
-    border-color: var(--correct); color: var(--correct);
-  }
-  .check-card.no .card-controls select {
-    border-color: var(--wrong); color: var(--wrong);
-  }
-  .check-card .card-controls input[type="text"] {
-    flex: 1; min-width: 140px;
-    font-family: inherit; font-size: 1rem;
-    padding: 8px 12px; border-radius: 10px;
-    border: 2px solid #c7d2de; background: #fff;
-    color: var(--axis);
-  }
-  .check-card .card-controls input[type="text"]:focus {
-    outline: none; border-color: var(--accent);
-  }
-  @keyframes checkPop {
-    0%   { transform: scale(1); }
-    50%  { transform: scale(1.08); }
-    100% { transform: scale(1); }
-  }
-  .check-card.yes .card-num {
-    background: var(--correct);
-    animation: checkPop .4s ease;
-  }
+  .check-card.no::before { background: var(--wrong); }
+  .check-card .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .check-card .card-num { width: 30px; height: 30px; border-radius: 50%; background: var(--axis); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .95rem; flex-shrink: 0; }
+  .check-card .card-title { font-weight: 700; font-size: 1.02rem; color: var(--axis); line-height: 1.3; }
+  .check-card .card-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .check-card .card-controls select { font-family: inherit; font-size: 1rem; font-weight: 700; padding: 8px 12px; border-radius: 10px; border: 2px solid #c7d2de; background: #fff; color: var(--axis); cursor: pointer; }
+  .check-card.yes .card-controls select { border-color: var(--correct); color: var(--correct); }
+  .check-card.no .card-controls select { border-color: var(--wrong); color: var(--wrong); }
+  .check-card .card-controls input[type="text"] { flex: 1; min-width: 140px; font-family: inherit; font-size: 1rem; padding: 8px 12px; border-radius: 10px; border: 2px solid #c7d2de; background: #fff; color: var(--axis); }
+  @keyframes checkPop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .check-card.yes .card-num { background: var(--correct); animation: checkPop .4s ease; }
   .check-card.no .card-num { background: var(--wrong); }
 
-  /* ============================================================
-     FORMULARI DE MEMÒRIA
-     ============================================================ */
   .memory-field { margin-bottom: 18px; }
-  .memory-field label {
-    display: block; font-weight: 700;
-    font-size: 1.05rem; color: var(--axis);
-    margin-bottom: 8px;
-  }
-  .memory-field textarea {
-    width: 100%; min-height: 110px;
-    padding: 12px 14px;
-    border: 2px solid #c7d2de; border-radius: 12px;
-    font-family: inherit; font-size: 1.02rem;
-    line-height: 1.55; resize: vertical;
-    transition: border-color .15s, box-shadow .15s;
-  }
-  .memory-field textarea:focus {
-    outline: none; border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(74,144,217,.15);
-  }
+  .memory-field label { display: block; font-weight: 700; font-size: 1.05rem; color: var(--axis); margin-bottom: 8px; }
+  .memory-field textarea { width: 100%; min-height: 110px; padding: 12px 14px; border: 2px solid #c7d2de; border-radius: 12px; font-family: inherit; font-size: 1.02rem; line-height: 1.55; resize: vertical; }
+  .memory-field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(74,144,217,.15); }
 
-  /* ============================================================
-     BOTONS GENERALS
-     ============================================================ */
-  .actions {
-    display: flex; flex-wrap: wrap; gap: 12px;
-    justify-content: center; margin: 28px 0 8px;
-  }
-  .btn {
-    font-family: inherit; font-size: 1.02rem; font-weight: 700;
-    padding: 12px 24px; border-radius: 12px;
-    border: 2px solid transparent; cursor: pointer;
-    transition: background .15s, border-color .15s, color .15s, transform .1s;
-  }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 28px 0 8px; }
+  .btn { font-family: inherit; font-size: 1.02rem; font-weight: 700; padding: 12px 24px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .1s; }
   .btn:active { transform: scale(.97); }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover { background: var(--accent-dark); }
@@ -468,25 +215,10 @@
   .btn-danger { background: #fff; color: var(--wrong); border-color: #f1b5b0; }
   .btn-danger:hover { background: var(--wrong-bg); border-color: var(--wrong); }
 
-  .saved-note {
-    text-align: center; font-size: .92rem; color: var(--muted);
-    margin-top: 8px;
-  }
-  .teacher-note {
-    background: var(--warn-bg);
-    border: 2px solid #f0d47a;
-    border-left: 6px solid var(--warn);
-    border-radius: var(--radius);
-    padding: 16px 22px;
-    font-size: 1rem;
-    color: #5a4a10;
-    margin: 0 0 22px;
-  }
+  .saved-note { text-align: center; font-size: .92rem; color: var(--muted); margin-top: 8px; }
+  .teacher-note { background: var(--warn-bg); border: 2px solid #f0d47a; border-left: 6px solid var(--warn); border-radius: var(--radius); padding: 16px 22px; font-size: 1rem; color: #5a4a10; margin: 0 0 22px; }
   .teacher-note strong { color: #3d3208; }
 
-  /* ============================================================
-     IMPRESSIÓ
-     ============================================================ */
   @media print {
     html { font-size: 12px; }
     body { background: #fff; padding: 0; }
@@ -501,10 +233,6 @@
     .wizard { background: #f8fafc; }
     .wizard-step { display: block; margin-bottom: 12px; }
   }
-
-  /* ============================================================
-     RESPONSIVE
-     ============================================================ */
   @media (max-width: 640px) {
     html { font-size: 16px; }
     body { padding: 12px; }
@@ -533,9 +261,6 @@
     al navegador (localStorage) perquè no es perdin.
   </div>
 
-  <!-- ============================================================
-       PANELL DE PROGRÉS ANIMAT
-       ============================================================ -->
   <div class="progress-panel" id="progressPanel">
     <div class="progress-ring" aria-hidden="true">
       <svg width="64" height="64" viewBox="0 0 64 64">
@@ -559,9 +284,6 @@
     </div>
   </div>
 
-  <!-- ============================================================
-       INTRODUCCIÓ
-       ============================================================ -->
   <h2>Què farem?</h2>
   <p>
     Construirem una <strong>eina digital</strong> per practicar les operacions matemàtiques
@@ -576,14 +298,11 @@
     <li>Aquesta pàgina amb la <strong>graella de comprovació</strong> i la <strong>memòria</strong> omplertes.</li>
   </ol>
 
-  <!-- ============================================================
-       PAS 1: ASSISTENT PAS A PAS
-       ============================================================ -->
   <div class="step" id="step1">
     <div class="step-header">
       <div class="step-num">1</div>
       <div class="step-title">Respon les preguntes de l'assistent</div>
-      <div class="step-time">10 min</div>
+      <div class="step-time">15 min</div>
     </div>
     <p>
       L'assistent et farà preguntes una a una. Cada resposta s'afegirà al prompt
@@ -593,7 +312,6 @@
     <div class="wizard" id="wizard">
       <div class="wizard-progress" id="wizardProgress"></div>
 
-      <!-- Pregunta 1: Operació -->
       <div class="wizard-step active" data-step="1">
         <div class="wizard-question">Quin tipus d'operació vols practicar?</div>
         <div class="wizard-help">Tria l'operació matemàtica principal de l'eina.</div>
@@ -625,67 +343,107 @@
         </div>
       </div>
 
-      <!-- Pregunta 2: Nombre d'exercicis -->
-      <div class="wizard-step" data-step="2">
-        <div class="wizard-question">Quants exercicis vols?</div>
-        <div class="wizard-help">Tria un nombre entre 1 i 50. Per defecte, 10.</div>
+      <div class="wizard-step" data-step="2" id="wizStepAxisX">
+        <div class="wizard-question">Com vols configurar l'eix X?</div>
+        <div class="wizard-help">L'eix X és la columna (dividend, primer factor, primer sumand, etc.).</div>
+        <div class="wizard-input-row">
+          <label for="wizXStart">Valor inicial X:</label>
+          <input type="number" id="wizXStart" value="1" min="0" step="1">
+        </div>
+        <div class="wizard-input-row">
+          <label for="wizXStep">Salt X:</label>
+          <select id="wizXStep" style="font-family:inherit;font-size:1.05rem;padding:10px 14px;border-radius:10px;border:2px solid #c7d2de;background:#fff;">
+            <option value="1">d'1 en 1</option>
+            <option value="2">de 2 en 2</option>
+            <option value="3">de 3 en 3</option>
+            <option value="4">de 4 en 4</option>
+            <option value="5">de 5 en 5</option>
+            <option value="10">de 10 en 10</option>
+          </select>
+        </div>
+        <div class="wizard-input-row">
+          <label for="wizXCount">Nombre de caselles X:</label>
+          <input type="number" id="wizXCount" value="11" min="2" max="21" step="1">
+          <span class="hint">(2–21)</span>
+        </div>
+      </div>
+
+      <div class="wizard-step" data-step="3" id="wizStepAxisY">
+        <div class="wizard-question">Com vols configurar l'eix Y?</div>
+        <div class="wizard-help">L'eix Y és la fila (divisor, segon factor, segon sumand, etc.).</div>
+        <div class="wizard-input-row">
+          <label for="wizYStart">Valor inicial Y:</label>
+          <input type="number" id="wizYStart" value="1" min="0" step="1">
+        </div>
+        <div class="wizard-input-row">
+          <label for="wizYStep">Salt Y:</label>
+          <select id="wizYStep" style="font-family:inherit;font-size:1.05rem;padding:10px 14px;border-radius:10px;border:2px solid #c7d2de;background:#fff;">
+            <option value="1">d'1 en 1</option>
+            <option value="2">de 2 en 2</option>
+            <option value="3">de 3 en 3</option>
+            <option value="4">de 4 en 4</option>
+            <option value="5">de 5 en 5</option>
+            <option value="10">de 10 en 10</option>
+          </select>
+        </div>
+        <div class="wizard-input-row">
+          <label for="wizYCount">Nombre de caselles Y:</label>
+          <input type="number" id="wizYCount" value="11" min="2" max="21" step="1">
+          <span class="hint">(2–21)</span>
+        </div>
+      </div>
+
+      <div class="wizard-step" data-step="4" id="wizStepRounding">
+        <div class="wizard-question">Configura l'arrodoniment</div>
+        <div class="wizard-help">Aquestes opcions només s'apliquen a l'arrodoniment.</div>
         <div class="wizard-input-row">
           <label for="wizNumEx">Nombre d'exercicis:</label>
           <input type="number" id="wizNumEx" value="10" min="1" max="50" step="1">
           <span class="hint">(1–50)</span>
         </div>
-      </div>
-
-      <!-- Pregunta 3: Valor mínim -->
-      <div class="wizard-step" data-step="3">
-        <div class="wizard-question">Quin valor mínim vols?</div>
-        <div class="wizard-help">Els nombres aleatoris començaran en aquest valor. Per defecte, 1.</div>
         <div class="wizard-input-row">
           <label for="wizMin">Valor mínim:</label>
           <input type="number" id="wizMin" value="1" min="0" step="1">
-          <span class="hint">(0 o més)</span>
+        </div>
+        <div class="wizard-input-row">
+          <label for="wizMaxDigits">Màxim de xifres:</label>
+          <select id="wizMaxDigits" style="font-family:inherit;font-size:1.05rem;padding:10px 14px;border-radius:10px;border:2px solid #c7d2de;background:#fff;">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9" selected>9</option>
+          </select>
+        </div>
+        <div class="wizard-input-row">
+          <label for="wizVariant">Variant de resposta:</label>
+          <select id="wizVariant" style="font-family:inherit;font-size:1.05rem;padding:10px 14px;border-radius:10px;border:2px solid #c7d2de;background:#fff;">
+            <option value="number">Xifra</option>
+            <option value="words">Lletra</option>
+            <option value="mixed">Mixta</option>
+          </select>
         </div>
       </div>
 
-      <!-- Pregunta 4: Màxim de xifres -->
-      <div class="wizard-step" data-step="4">
-        <div class="wizard-question">Quantes xifres com a màxim?</div>
-        <div class="wizard-help">Els nombres aleatoris tindran com a màxim aquest nombre de xifres.</div>
-        <div class="wizard-options" data-field="maxDigits">
-          <button type="button" class="wizard-option" data-value="3"><div class="opt-title">3 xifres</div><div class="opt-desc">Fins a 999</div></button>
-          <button type="button" class="wizard-option" data-value="4"><div class="opt-title">4 xifres</div><div class="opt-desc">Fins a 9.999</div></button>
-          <button type="button" class="wizard-option" data-value="5"><div class="opt-title">5 xifres</div><div class="opt-desc">Fins a 99.999</div></button>
-          <button type="button" class="wizard-option" data-value="6"><div class="opt-title">6 xifres</div><div class="opt-desc">Fins a 999.999</div></button>
-          <button type="button" class="wizard-option" data-value="7"><div class="opt-title">7 xifres</div><div class="opt-desc">Fins a 9.999.999</div></button>
-          <button type="button" class="wizard-option" data-value="8"><div class="opt-title">8 xifres</div><div class="opt-desc">Fins a 99.999.999</div></button>
-          <button type="button" class="wizard-option" data-value="9"><div class="opt-title">9 xifres</div><div class="opt-desc">Fins a 999.999.999</div></button>
+      <div class="wizard-step" data-step="5" id="wizStepDivision">
+        <div class="wizard-question">Opcions de la divisió</div>
+        <div class="wizard-help">Aquestes opcions només s'apliquen a la divisió.</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer;font-size:1.02rem;">
+            <input type="checkbox" id="wizOnlyExact" checked style="width:20px;height:20px;">
+            <span>Només divisions exactes (sense residu)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer;font-size:1.02rem;">
+            <input type="checkbox" id="wizAllowRemainder" style="width:20px;height:20px;">
+            <span>Permetre divisions no exactes (amb residu)</span>
+          </label>
         </div>
       </div>
 
-      <!-- Pregunta 5: Variant de resposta -->
-      <div class="wizard-step" data-step="5">
-        <div class="wizard-question">Com vols que l'alumnat escrigui la resposta?</div>
-        <div class="wizard-help">Tria la variant de resposta dels exercicis.</div>
-        <div class="wizard-options" data-field="variant">
-          <button type="button" class="wizard-option" data-value="number">
-            <div class="opt-title">En xifres</div>
-            <div class="opt-desc">L'alumnat escriu el resultat en xifres</div>
-          </button>
-          <button type="button" class="wizard-option" data-value="words">
-            <div class="opt-title">En lletres</div>
-            <div class="opt-desc">L'alumnat escriu el resultat en lletres</div>
-          </button>
-          <button type="button" class="wizard-option" data-value="mixed">
-            <div class="opt-title">Mixta</div>
-            <div class="opt-desc">Aleatòria entre xifra i lletra</div>
-          </button>
-        </div>
-      </div>
-
-      <!-- Pregunta 6: Idioma -->
       <div class="wizard-step" data-step="6">
         <div class="wizard-question">En quin idioma per defecte?</div>
-        <div class="wizard-help">La interfície es podrà canviar entre català, castellà i anglès.</div>
         <div class="wizard-options" data-field="lang">
           <button type="button" class="wizard-option" data-value="ca">
             <div class="opt-title">Català</div>
@@ -702,7 +460,6 @@
         </div>
       </div>
 
-      <!-- Pregunta 7: Opcions booleanes -->
       <div class="wizard-step" data-step="7">
         <div class="wizard-question">Vols afegir aquestes opcions?</div>
         <div class="wizard-help">Marca les que vulguis incloure al prompt.</div>
@@ -720,7 +477,7 @@
             <span>Mostrar el separador de milers (punt o coma)</span>
           </label>
           <label style="display:flex;align-items:center;gap:12px;cursor:pointer;font-size:1.02rem;">
-            <input type="checkbox" id="wizOnlyExact" checked style="width:20px;height:20px;">
+            <input type="checkbox" id="wizOnlyRounded" checked style="width:20px;height:20px;">
             <span>Només nombres que ja estiguin arrodonits (sense canvi)</span>
           </label>
           <label style="display:flex;align-items:center;gap:12px;cursor:pointer;font-size:1.02rem;">
@@ -742,27 +499,18 @@
     </div>
   </div>
 
-  <!-- ============================================================
-       PAS 2: PROMPT GENERAT
-       ============================================================ -->
   <div class="step" id="step2">
     <div class="step-header">
       <div class="step-num">2</div>
       <div class="step-title">Copia el prompt generat</div>
       <div class="step-time">5 min</div>
     </div>
-    <p>
-      Aquest és el prompt que has construït amb l'assistent. Prem <strong>Copiar</strong>
-      i enganxa'l a l'assistent d'IA. Si vols, pots modificar-lo abans d'enganxar-lo.
-    </p>
+    <p>Prem <strong>Copiar</strong> i enganxa'l a l'assistent d'IA.</p>
     <div class="prompt-box empty" id="generatedPrompt">
       Encara no has generat cap prompt. Completa les preguntes de l'assistent.
     </div>
   </div>
 
-  <!-- ============================================================
-       PAS 3: ENGANXAR A L'ASSISTENT
-       ============================================================ -->
   <div class="step" id="step3">
     <div class="step-header">
       <div class="step-num">3</div>
@@ -776,63 +524,38 @@
       <li>Copia el codi i desa'l en un fitxer amb extensió <code>.html</code>.</li>
       <li>Obre'l amb el navegador (doble clic).</li>
     </ol>
-    <p style="font-size:.98rem;color:var(--muted);">
-      <strong>Comprovació:</strong> s'obre el fitxer al navegador? Es veu alguna cosa?
-    </p>
   </div>
 
-  <!-- ============================================================
-       PAS 4: GRAELLA DE COMPROVACIÓ
-       ============================================================ -->
   <div class="step" id="step4">
     <div class="step-header">
       <div class="step-num">4</div>
       <div class="step-title">Prova l'eina</div>
       <div class="step-time">10 min</div>
     </div>
-    <p>
-      Fes aquestes proves i marca el resultat a cada targeta. Les respostes es desen
-      automàticament al navegador.
-    </p>
+    <p>Fes aquestes proves i marca el resultat a cada targeta.</p>
     <div class="check-grid" id="checkGrid"></div>
-    <p style="font-size:.98rem;color:var(--muted);">
-      <strong>Comprovació:</strong> quantes proves han funcionat? Quantes no?
-    </p>
   </div>
 
-  <!-- ============================================================
-       PAS 5: CORREGIR ERRORS
-       ============================================================ -->
   <div class="step" id="step5">
     <div class="step-header">
       <div class="step-num">5</div>
       <div class="step-title">Corregeix els errors</div>
       <div class="step-time">15 min</div>
     </div>
-    <p>
-      Per cada prova que <strong>no</strong> funcioni, escriu un missatge de correcció
-      a l'assistent. Fes servir aquesta plantilla:
-    </p>
+    <p>Per cada prova que no funcioni, escriu un missatge de correcció a l'assistent:</p>
     <div class="prompt-box" id="box-correccio">He provat l'eina i he trobat aquest error: [DESCRIU L'ERROR].
 Per exemple: [EXPLICA QUÈ PASSA].
 M'agradaria que [EXPLICA QUÈ VOLS QUE PASSI].
 Torna'm el fitxer HTML complet amb la correcció.</div>
-    <p style="font-size:.98rem;color:var(--muted);">
-      <strong>Comprovació:</strong> has corregit tots els errors? Torna a provar l'eina
-      després de cada correcció.
-    </p>
   </div>
 
-  <!-- ============================================================
-       PAS 6: MEMÒRIA
-       ============================================================ -->
   <div class="step" id="step6">
     <div class="step-header">
       <div class="step-num">6</div>
       <div class="step-title">Escriu la memòria</div>
       <div class="step-time">10 min</div>
     </div>
-    <p>Respon aquestes preguntes. Les respostes es desen automàticament.</p>
+    <p>Respon aquestes preguntes.</p>
     <div class="memory-field">
       <label for="mem1">1. Quina eina has construït?</label>
       <textarea id="mem1" placeholder="Explica breument què fa l'eina..."></textarea>
@@ -851,9 +574,6 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
     </div>
   </div>
 
-  <!-- ============================================================
-       ACCIONS
-       ============================================================ -->
   <div class="actions">
     <button type="button" class="btn btn-primary" id="btnPrint">🖨️ Imprimir</button>
     <button type="button" class="btn btn-default" id="btnSave">💾 Desar</button>
@@ -876,7 +596,6 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
   const ringText = document.getElementById("ringText");
   const checkGrid = document.getElementById("checkGrid");
   const generatedPrompt = document.getElementById("generatedPrompt");
-
   const wizard = document.getElementById("wizard");
   const wizardProgress = document.getElementById("wizardProgress");
   const btnWizPrev = document.getElementById("btnWizPrev");
@@ -886,25 +605,17 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
   const TOTAL_WIZARD_STEPS = 7;
   let currentWizardStep = 1;
 
-  // Estat de l'assistent
   const wizardState = {
     op: null,
-    numEx: 10,
-    min: 1,
-    maxDigits: 9,
-    variant: "number",
+    xStart: 1, xStep: 1, xCount: 11,
+    yStart: 1, yStep: 1, yCount: 11,
+    numEx: 10, min: 1, maxDigits: 9, variant: "number",
+    onlyExact: true, allowRemainder: false,
     lang: "ca",
-    showOp: true,
-    noNeg: true,
-    separator: true,
-    onlyExact: true,
-    print: true,
-    counters: true
+    showOp: true, noNeg: true, separator: true,
+    onlyRounded: true, print: true, counters: true
   };
 
-  // ============================================================
-  // DADES DE LES PROVES
-  // ============================================================
   const TESTS = [
     { id: 1, title: "Canviar el nom de l'alumne" },
     { id: 2, title: "Canviar la data" },
@@ -918,16 +629,12 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
     { id: 10, title: "Restablir la configuració" }
   ];
 
-  // ============================================================
-  // GENERAR GRAELLA DE COMPROVACIÓ
-  // ============================================================
   function buildCheckGrid() {
     checkGrid.innerHTML = "";
     TESTS.forEach(function (test) {
       const card = document.createElement("div");
       card.className = "check-card";
       card.dataset.testId = test.id;
-
       const head = document.createElement("div");
       head.className = "card-head";
       const num = document.createElement("div");
@@ -939,10 +646,8 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
       head.appendChild(num);
       head.appendChild(title);
       card.appendChild(head);
-
       const controls = document.createElement("div");
       controls.className = "card-controls";
-
       const select = document.createElement("select");
       select.dataset.test = test.id;
       select.innerHTML = `<option value="">—</option><option value="yes">Sí</option><option value="no">No</option>`;
@@ -950,13 +655,11 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
         applyTestColor(select, card);
         saveState();
       });
-
       const input = document.createElement("input");
       input.type = "text";
       input.dataset.testNote = test.id;
       input.placeholder = "Què falla?";
       input.addEventListener("input", saveState);
-
       controls.appendChild(select);
       controls.appendChild(input);
       card.appendChild(controls);
@@ -971,20 +674,44 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
   }
 
   // ============================================================
-  // ASSISTENT PAS A PAS
+  // ASSISTENT PAS A PAS (amb passos dinàmics)
   // ============================================================
+  // Retorna la llista de passos actius segons l'operació triada
+  function getActiveSteps() {
+    const op = wizardState.op;
+    const isRounding = (op === "arrodonir");
+    const isDivision = (op === "dividir");
+
+    const steps = [1]; // sempre: operació
+    if (!isRounding) {
+      steps.push(2); // eix X
+      steps.push(3); // eix Y
+    }
+    if (isRounding) {
+      steps.push(4); // arrodoniment
+    }
+    if (isDivision) {
+      steps.push(5); // opcions de divisió
+    }
+    steps.push(6); // idioma
+    steps.push(7); // opcions generals
+    return steps;
+  }
+
   function renderWizardProgress() {
     wizardProgress.innerHTML = "";
-    for (let i = 1; i <= TOTAL_WIZARD_STEPS; i++) {
+    const activeSteps = getActiveSteps();
+    const idx = activeSteps.indexOf(currentWizardStep);
+    activeSteps.forEach(function (stepNum, i) {
       const dot = document.createElement("div");
       dot.className = "wizard-dot";
-      if (i === currentWizardStep) dot.classList.add("active");
-      else if (i < currentWizardStep) dot.classList.add("done");
+      if (stepNum === currentWizardStep) dot.classList.add("active");
+      else if (i < idx) dot.classList.add("done");
       wizardProgress.appendChild(dot);
-    }
+    });
     const label = document.createElement("div");
     label.className = "wizard-progress-label";
-    label.textContent = `Pas ${currentWizardStep} de ${TOTAL_WIZARD_STEPS}`;
+    label.textContent = `Pas ${idx + 1} de ${activeSteps.length}`;
     wizardProgress.appendChild(label);
   }
 
@@ -995,8 +722,10 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
       el.classList.toggle("active", s === step);
     });
     renderWizardProgress();
-    btnWizPrev.disabled = (step === 1);
-    if (step === TOTAL_WIZARD_STEPS) {
+    const activeSteps = getActiveSteps();
+    const idx = activeSteps.indexOf(step);
+    btnWizPrev.disabled = (idx === 0);
+    if (idx === activeSteps.length - 1) {
       btnWizNext.style.display = "none";
       btnWizFinish.style.display = "inline-block";
     } else {
@@ -1006,44 +735,37 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
   }
 
   function restoreWizardSelections() {
-    // Opció
     document.querySelectorAll('.wizard-options[data-field="op"] .wizard-option').forEach(function (btn) {
       btn.classList.toggle("selected", btn.dataset.value === wizardState.op);
     });
-    // Max digits
-    document.querySelectorAll('.wizard-options[data-field="maxDigits"] .wizard-option').forEach(function (btn) {
-      btn.classList.toggle("selected", btn.dataset.value === String(wizardState.maxDigits));
-    });
-    // Variant
-    document.querySelectorAll('.wizard-options[data-field="variant"] .wizard-option').forEach(function (btn) {
-      btn.classList.toggle("selected", btn.dataset.value === wizardState.variant);
-    });
-    // Lang
     document.querySelectorAll('.wizard-options[data-field="lang"] .wizard-option').forEach(function (btn) {
       btn.classList.toggle("selected", btn.dataset.value === wizardState.lang);
     });
-    // Inputs
+    document.getElementById("wizXStart").value = wizardState.xStart;
+    document.getElementById("wizXStep").value = wizardState.xStep;
+    document.getElementById("wizXCount").value = wizardState.xCount;
+    document.getElementById("wizYStart").value = wizardState.yStart;
+    document.getElementById("wizYStep").value = wizardState.yStep;
+    document.getElementById("wizYCount").value = wizardState.yCount;
     document.getElementById("wizNumEx").value = wizardState.numEx;
     document.getElementById("wizMin").value = wizardState.min;
-    // Checkboxes
+    document.getElementById("wizMaxDigits").value = wizardState.maxDigits;
+    document.getElementById("wizVariant").value = wizardState.variant;
+    document.getElementById("wizOnlyExact").checked = wizardState.onlyExact;
+    document.getElementById("wizAllowRemainder").checked = wizardState.allowRemainder;
     document.getElementById("wizShowOp").checked = wizardState.showOp;
     document.getElementById("wizNoNeg").checked = wizardState.noNeg;
     document.getElementById("wizSeparator").checked = wizardState.separator;
-    document.getElementById("wizOnlyExact").checked = wizardState.onlyExact;
+    document.getElementById("wizOnlyRounded").checked = wizardState.onlyRounded;
     document.getElementById("wizPrint").checked = wizardState.print;
     document.getElementById("wizCounters").checked = wizardState.counters;
   }
 
-  // ============================================================
-  // GENERAR EL PROMPT A PARTIR DE L'ESTAT
-  // ============================================================
   function buildPrompt() {
     const s = wizardState;
     const opNames = {
-      multiplicar: "les taules de multiplicar",
-      sumar: "les sumes",
-      restar: "les restes",
-      dividir: "la divisió",
+      multiplicar: "les taules de multiplicar", sumar: "les sumes",
+      restar: "les restes", dividir: "la divisió",
       arrodonir: "l'arrodoniment de nombres",
       totes: "les operacions bàsiques (sumar, restar i multiplicar)"
     };
@@ -1069,44 +791,40 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
       lines.push(`- Variant de resposta: ${variantName}.`);
       lines.push("- Cada exercici surt un a un i es va acumulant en files a la pantalla.");
       lines.push("- Cada exercici té un camp per escriure la resposta i un botó per comprovar-la.");
-      if (s.onlyExact) {
-        lines.push("- Opció \"Només nombres que ja estiguin arrodonits (sense canvi)\" activada per defecte.");
-      }
+      if (s.onlyRounded) lines.push("- Opció \"Només nombres que ja estiguin arrodonits (sense canvi)\" activada per defecte.");
     } else {
-      lines.push(`- Nombre d'exercicis (per defecte ${s.numEx}).`);
-      lines.push(`- Configuració independent de l'eix X i de l'eix Y: valor inicial, salt (d'1 en 1, de 2 en 2, de 3 en 3, de 4 en 4, de 5 en 5 o de 10 en 10) i nombre de caselles (entre 2 i 21, per defecte 11).`);
+      lines.push(`- Configuració independent de l'eix X i de l'eix Y.`);
+      lines.push(`- Eix X: valor inicial ${s.xStart}, salt ${s.xStep}, ${s.xCount} caselles.`);
+      lines.push(`- Eix Y: valor inicial ${s.yStart}, salt ${s.yStep}, ${s.yCount} caselles.`);
       if (s.op === "totes" || s.op === "restar") {
         lines.push(`- ${s.noNeg ? "Opció \"Evitar resultats negatius\" activada per defecte." : "Els resultats negatius estan permesos."}`);
       }
       if (s.op === "dividir") {
         lines.push("- El divisor 0 no és vàlid: les caselles amb divisor 0 es mostren deshabilitades o amb un símbol especial.");
-        lines.push("- Opció \"Només divisions exactes\" activada per defecte.");
+        if (s.allowRemainder) {
+          lines.push("- Les divisions no exactes estan permeses: cada casella té dos camps, un per al quocient i un per al residu.");
+        } else if (s.onlyExact) {
+          lines.push("- Opció \"Només divisions exactes\" activada per defecte: les divisions no exactes es mostren deshabilitades.");
+        }
       }
       lines.push("- Cada casella de la taula és un camp de text buit i editable.");
     }
 
-    lines.push("- En escriure, es valida la resposta: verd si és correcte, vermell si és incorrecte (i es pot tornar a escriure).");
+    lines.push("- En escriure, es valida la resposta: verd si és correcte, vermell si és incorrecte.");
     lines.push("- Números dels eixos grans (19px, pes 800) i centrats a la línia de quadres.");
     lines.push("- Línies horitzontals més fosques (2px) que les verticals (1px).");
     lines.push("- Caselles de 52px i text dels inputs de 17px.");
-
-    if (s.counters) {
-      lines.push("- Comptadors en temps real: Total, Correctes, Incorrectes, Buides.");
-    }
-
+    if (s.counters) lines.push("- Comptadors en temps real: Total, Correctes, Incorrectes, Buides.");
     lines.push("- Botons: Reiniciar i Restablir configuració." + (s.print ? " També un botó d'Imprimir." : ""));
-
     if (s.showOp && s.op !== "arrodonir") {
       lines.push("- Tres formats d'escriptura de l'operació: normal, full de càlcul i en lletres, adaptats a l'operació activa.");
     }
     if (s.showOp && s.op === "arrodonir") {
       lines.push("- Un quadre a sota que mostri l'operació escrita en lletres.");
     }
-
     if (s.separator) {
       lines.push("- Els nombres es mostren amb el separador de milers segons l'idioma (punt en català i castellà, coma en anglès).");
     }
-
     lines.push("- Exercici aleatori: botó \"Nova operació\" que genera una operació a l'atzar, l'alumnat escriu el resultat i prem \"Comprovar\".");
     lines.push("- Disseny net, responsive, amb estil de fitxa imprimible.");
     lines.push("");
@@ -1119,10 +837,7 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
     const text = buildPrompt();
     generatedPrompt.classList.remove("empty");
     generatedPrompt.textContent = text;
-
-    if (!generatedPrompt.querySelector(".copy-btn")) {
-      addCopyButton(generatedPrompt);
-    }
+    if (!generatedPrompt.querySelector(".copy-btn")) addCopyButton(generatedPrompt);
   }
 
   function addCopyButton(box) {
@@ -1161,26 +876,15 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
     });
   }
 
-  // ============================================================
-  // CARREGAR / DESAR ESTAT
-  // ============================================================
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const data = JSON.parse(raw);
-
-      // Estat de l'assistent
-      if (data.wizardState) {
-        Object.assign(wizardState, data.wizardState);
-      }
-      if (data.currentWizardStep) {
-        currentWizardStep = data.currentWizardStep;
-      }
+      if (data.wizardState) Object.assign(wizardState, data.wizardState);
+      if (data.currentWizardStep) currentWizardStep = data.currentWizardStep;
       restoreWizardSelections();
       showWizardStep(currentWizardStep);
-
-      // Proves
       if (data.tests) {
         for (const [key, val] of Object.entries(data.tests)) {
           const select = document.querySelector(`select[data-test="${key}"]`);
@@ -1197,22 +901,17 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
           if (inp) inp.value = val;
         }
       }
-
-      // Memòria
       if (data.mem) {
         for (const [key, val] of Object.entries(data.mem)) {
           const ta = document.getElementById(key);
           if (ta) ta.value = val;
         }
       }
-
-      // Prompt generat
       if (data.promptGenerated) {
         generatedPrompt.classList.remove("empty");
         generatedPrompt.textContent = data.promptGenerated;
         if (!generatedPrompt.querySelector(".copy-btn")) addCopyButton(generatedPrompt);
       }
-
       updateProgress();
     } catch (e) {
       console.warn("No s'ha pogut carregar l'estat:", e);
@@ -1225,7 +924,6 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
       currentWizardStep: currentWizardStep,
       tests: {}, testNotes: {}, mem: {}, promptGenerated: null
     };
-
     document.querySelectorAll("select[data-test]").forEach(function (sel) {
       data.tests[sel.dataset.test] = sel.value;
     });
@@ -1236,14 +934,12 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
       const ta = document.getElementById(id);
       if (ta) data.mem[id] = ta.value;
     });
-
     if (!generatedPrompt.classList.contains("empty")) {
       const clone = generatedPrompt.cloneNode(true);
       const btn = clone.querySelector(".copy-btn");
       if (btn) btn.remove();
       data.promptGenerated = clone.textContent;
     }
-
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       savedNote.textContent = "✔ Desat a " + new Date().toLocaleTimeString();
@@ -1253,74 +949,38 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
     updateProgress();
   }
 
-  // ============================================================
-  // PROGRÉS ANIMAT
-  // ============================================================
   const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
 
   function updateProgress() {
     let done = 0, total = 0;
-
-    // Wizard complet?
     total++;
-    if (generatedPrompt.classList.contains("empty") === false && generatedPrompt.textContent.trim().length > 50) done++;
-
-    // Proves
+    if (!generatedPrompt.classList.contains("empty") && generatedPrompt.textContent.trim().length > 50) done++;
     document.querySelectorAll("select[data-test]").forEach(function (sel) {
       total++;
       if (sel.value) done++;
     });
-
-    // Memòria
     ["mem1","mem2","mem3","mem4"].forEach(function (id) {
       total++;
       const ta = document.getElementById(id);
       if (ta && ta.value.trim() !== "") done++;
     });
-
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
     progressFill.style.width = pct + "%";
     progressPercent.textContent = pct + "% completat";
-
     const offset = RING_CIRCUMFERENCE - (RING_CIRCUMFERENCE * pct / 100);
     ringFill.style.strokeDashoffset = offset;
     ringText.textContent = pct + "%";
-
-    if (pct === 0) {
-      progressTitle.textContent = "Comença l'activitat!";
-      progressSubtitle.textContent = "Respon les preguntes de l'assistent.";
-      progressPanel.classList.remove("complete");
-    } else if (pct < 25) {
-      progressTitle.textContent = "Bon inici!";
-      progressSubtitle.textContent = "Ja has començat. Continua així!";
-      progressPanel.classList.remove("complete");
-    } else if (pct < 50) {
-      progressTitle.textContent = "Vas bé!";
-      progressSubtitle.textContent = "Ja portes una part important de la feina.";
-      progressPanel.classList.remove("complete");
-    } else if (pct < 75) {
-      progressTitle.textContent = "Més de la meitat!";
-      progressSubtitle.textContent = "Ja gairebé hi ets. No t'aturis!";
-      progressPanel.classList.remove("complete");
-    } else if (pct < 100) {
-      progressTitle.textContent = "Molt bé!";
-      progressSubtitle.textContent = "Només et queda l'últim esforç.";
-      progressPanel.classList.remove("complete");
-    } else {
-      progressTitle.textContent = "🎉 Activitat completada!";
-      progressSubtitle.textContent = "Has acabat tots els passos. Enhorabona!";
-      progressPanel.classList.add("complete");
-    }
-
-    // Marcar passos com a fets
+    if (pct === 0) { progressTitle.textContent = "Comença l'activitat!"; progressSubtitle.textContent = "Respon les preguntes de l'assistent."; progressPanel.classList.remove("complete"); }
+    else if (pct < 25) { progressTitle.textContent = "Bon inici!"; progressSubtitle.textContent = "Ja has començat. Continua així!"; progressPanel.classList.remove("complete"); }
+    else if (pct < 50) { progressTitle.textContent = "Vas bé!"; progressSubtitle.textContent = "Ja portes una part important de la feina."; progressPanel.classList.remove("complete"); }
+    else if (pct < 75) { progressTitle.textContent = "Més de la meitat!"; progressSubtitle.textContent = "Ja gairebé hi ets. No t'aturis!"; progressPanel.classList.remove("complete"); }
+    else if (pct < 100) { progressTitle.textContent = "Molt bé!"; progressSubtitle.textContent = "Només et queda l'últim esforç."; progressPanel.classList.remove("complete"); }
+    else { progressTitle.textContent = "🎉 Activitat completada!"; progressSubtitle.textContent = "Has acabat tots els passos. Enhorabona!"; progressPanel.classList.add("complete"); }
     markStepDone("step1", !generatedPrompt.classList.contains("empty") && generatedPrompt.textContent.trim().length > 50);
     markStepDone("step2", !generatedPrompt.classList.contains("empty") && generatedPrompt.textContent.trim().length > 50);
-    const allTestsDone = Array.from(document.querySelectorAll("select[data-test]"))
-      .every(sel => sel.value !== "");
+    const allTestsDone = Array.from(document.querySelectorAll("select[data-test]")).every(sel => sel.value !== "");
     markStepDone("step4", allTestsDone);
-    const allMemDone = ["mem1","mem2","mem3","mem4"]
-      .every(id => document.getElementById(id).value.trim() !== "");
+    const allMemDone = ["mem1","mem2","mem3","mem4"].every(id => document.getElementById(id).value.trim() !== "");
     markStepDone("step6", allMemDone);
   }
 
@@ -1330,59 +990,61 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
     el.classList.toggle("done", isDone);
   }
 
-  // ============================================================
-  // ESDEVENIMENTS DE L'ASSISTENT
-  // ============================================================
-  // Selecció d'opcions (botons)
+  // Esdeveniments de l'assistent
   document.querySelectorAll(".wizard-options").forEach(function (group) {
     const field = group.dataset.field;
     group.querySelectorAll(".wizard-option").forEach(function (btn) {
       btn.addEventListener("click", function () {
         group.querySelectorAll(".wizard-option").forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
-        const val = btn.dataset.value;
-        if (field === "maxDigits") wizardState.maxDigits = parseInt(val, 10);
-        else wizardState[field] = val;
+        wizardState[field] = btn.dataset.value;
         saveState();
       });
     });
   });
 
-  // Inputs numèrics
-  document.getElementById("wizNumEx").addEventListener("input", function (e) {
-    wizardState.numEx = Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 10));
-    saveState();
-  });
-  document.getElementById("wizMin").addEventListener("input", function (e) {
-    wizardState.min = Math.max(0, parseInt(e.target.value, 10) || 0);
-    saveState();
-  });
+  document.getElementById("wizXStart").addEventListener("input", function (e) { wizardState.xStart = Math.max(0, parseInt(e.target.value, 10) || 0); saveState(); });
+  document.getElementById("wizXStep").addEventListener("change", function (e) { wizardState.xStep = parseInt(e.target.value, 10) || 1; saveState(); });
+  document.getElementById("wizXCount").addEventListener("input", function (e) { wizardState.xCount = Math.min(21, Math.max(2, parseInt(e.target.value, 10) || 11)); saveState(); });
+  document.getElementById("wizYStart").addEventListener("input", function (e) { wizardState.yStart = Math.max(0, parseInt(e.target.value, 10) || 0); saveState(); });
+  document.getElementById("wizYStep").addEventListener("change", function (e) { wizardState.yStep = parseInt(e.target.value, 10) || 1; saveState(); });
+  document.getElementById("wizYCount").addEventListener("input", function (e) { wizardState.yCount = Math.min(21, Math.max(2, parseInt(e.target.value, 10) || 11)); saveState(); });
+  document.getElementById("wizNumEx").addEventListener("input", function (e) { wizardState.numEx = Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 10)); saveState(); });
+  document.getElementById("wizMin").addEventListener("input", function (e) { wizardState.min = Math.max(0, parseInt(e.target.value, 10) || 0); saveState(); });
+  document.getElementById("wizMaxDigits").addEventListener("change", function (e) { wizardState.maxDigits = parseInt(e.target.value, 10) || 9; saveState(); });
+  document.getElementById("wizVariant").addEventListener("change", function (e) { wizardState.variant = e.target.value; saveState(); });
+  document.getElementById("wizOnlyExact").addEventListener("change", function (e) { wizardState.onlyExact = e.target.checked; if (e.target.checked) { wizardState.allowRemainder = false; document.getElementById("wizAllowRemainder").checked = false; } saveState(); });
+  document.getElementById("wizAllowRemainder").addEventListener("change", function (e) { wizardState.allowRemainder = e.target.checked; if (e.target.checked) { wizardState.onlyExact = false; document.getElementById("wizOnlyExact").checked = false; } saveState(); });
+  document.getElementById("wizShowOp").addEventListener("change", function (e) { wizardState.showOp = e.target.checked; saveState(); });
+  document.getElementById("wizNoNeg").addEventListener("change", function (e) { wizardState.noNeg = e.target.checked; saveState(); });
+  document.getElementById("wizSeparator").addEventListener("change", function (e) { wizardState.separator = e.target.checked; saveState(); });
+  document.getElementById("wizOnlyRounded").addEventListener("change", function (e) { wizardState.onlyRounded = e.target.checked; saveState(); });
+  document.getElementById("wizPrint").addEventListener("change", function (e) { wizardState.print = e.target.checked; saveState(); });
+  document.getElementById("wizCounters").addEventListener("change", function (e) { wizardState.counters = e.target.checked; saveState(); });
 
-  // Checkboxes
-  ["wizShowOp", "wizNoNeg", "wizSeparator", "wizOnlyExact", "wizPrint", "wizCounters"].forEach(function (id) {
-    const map = {
-      wizShowOp: "showOp", wizNoNeg: "noNeg", wizSeparator: "separator",
-      wizOnlyExact: "onlyExact", wizPrint: "print", wizCounters: "counters"
-    };
-    document.getElementById(id).addEventListener("change", function (e) {
-      wizardState[map[id]] = e.target.checked;
-      saveState();
-    });
-  });
-
-  // Navegació de l'assistent
   btnWizPrev.addEventListener("click", function () {
-    if (currentWizardStep > 1) {
-      showWizardStep(currentWizardStep - 1);
+    const activeSteps = getActiveSteps();
+    const idx = activeSteps.indexOf(currentWizardStep);
+    if (idx > 0) {
+      showWizardStep(activeSteps[idx - 1]);
       saveState();
     }
   });
+
   btnWizNext.addEventListener("click", function () {
-    if (currentWizardStep < TOTAL_WIZARD_STEPS) {
-      showWizardStep(currentWizardStep + 1);
+    const activeSteps = getActiveSteps();
+    const idx = activeSteps.indexOf(currentWizardStep);
+    if (idx < activeSteps.length - 1) {
+      // Si estem al pas 1 i no s'ha triat operació, no avancem
+      if (currentWizardStep === 1 && !wizardState.op) {
+        alert("Has de triar un tipus d'operació.");
+        return;
+      }
+      showWizardStep(activeSteps[idx + 1]);
       saveState();
     }
   });
+
   btnWizFinish.addEventListener("click", function () {
     if (!wizardState.op) {
       alert("Has de triar un tipus d'operació al pas 1.");
@@ -1394,13 +1056,11 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
     document.getElementById("step2").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  // Memòria
   ["mem1","mem2","mem3","mem4"].forEach(function (id) {
     const ta = document.getElementById(id);
     if (ta) ta.addEventListener("input", saveState);
   });
 
-  // Botons generals
   document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
   document.getElementById("btnSave").addEventListener("click", function () {
     saveState();
@@ -1409,26 +1069,27 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
   document.getElementById("btnClear").addEventListener("click", function () {
     if (!confirm("Vols esborrar totes les respostes? Aquesta acció no es pot desfer.")) return;
     localStorage.removeItem(STORAGE_KEY);
-    // Restablir estat del wizard
     Object.assign(wizardState, {
-      op: null, numEx: 10, min: 1, maxDigits: 9, variant: "number",
-      lang: "ca", showOp: true, noNeg: true, separator: true,
-      onlyExact: true, print: true, counters: true
+      op: null,
+      xStart: 1, xStep: 1, xCount: 11,
+      yStart: 1, yStep: 1, yCount: 11,
+      numEx: 10, min: 1, maxDigits: 9, variant: "number",
+      onlyExact: true, allowRemainder: false,
+      lang: "ca",
+      showOp: true, noNeg: true, separator: true,
+      onlyRounded: true, print: true, counters: true
     });
     currentWizardStep = 1;
     restoreWizardSelections();
     showWizardStep(1);
-    // Buidar prompt generat
     generatedPrompt.classList.add("empty");
     generatedPrompt.textContent = "Encara no has generat cap prompt. Completa les preguntes de l'assistent.";
-    // Buidar proves
     document.querySelectorAll("select[data-test]").forEach(function (sel) {
       sel.value = "";
       const card = sel.closest(".check-card");
       if (card) applyTestColor(sel, card);
     });
     document.querySelectorAll("input[data-test-note]").forEach(inp => inp.value = "");
-    // Buidar memòria
     ["mem1","mem2","mem3","mem4"].forEach(function (id) {
       const ta = document.getElementById(id);
       if (ta) ta.value = "";
@@ -1438,9 +1099,6 @@ Torna'm el fitxer HTML complet amb la correcció.</div>
     savedNote.textContent = "🗑️ Respostes esborrades.";
   });
 
-  // ============================================================
-  // INICI
-  // ============================================================
   buildCheckGrid();
   loadState();
   showWizardStep(currentWizardStep);
