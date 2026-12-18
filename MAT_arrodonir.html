@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrodoniment de nombres</title>
+<style>
+  :root {
+    --axis: #2c3e50;
+    --correct: #1e8e3e;
+    --correct-bg: #e6f4ea;
+    --wrong: #d93025;
+    --wrong-bg: #fce8e6;
+    --muted: #6b7c93;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0; padding: 24px;
+    background: #f4f7fb; color: #1f2d3d;
+  }
+  .sheet {
+    max-width: 1100px; margin: 0 auto; background: #fff;
+    border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.08);
+    padding: 28px 32px 40px;
+  }
+  h1 { text-align: center; font-size: 1.6rem; margin: 0 0 4px; color: var(--axis); }
+  .subtitle { text-align: center; color: var(--muted); margin: 0 0 24px; font-size: .95rem; }
+
+  .topbar {
+    display: flex; justify-content: center; align-items: center;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .topbar label { font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .topbar select {
+    padding: 8px 12px; border-radius: 8px; border: 1px solid #c7d2de;
+    font-family: inherit; font-size: .95rem; background: #fff;
+  }
+
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; }
+  .tab {
+    font-family: inherit; font-size: .95rem; font-weight: 600;
+    padding: 10px 22px; border-radius: 8px 8px 0 0;
+    border: 1px solid #e3e9f0; border-bottom: none;
+    background: #f8fafc; color: var(--muted); cursor: pointer;
+  }
+  .tab.active { background: #fff; color: var(--axis); border-color: #4a90d9; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .header-fields, .config-block {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px 22px; margin-bottom: 20px;
+    padding: 18px 20px; background: #f8fafc;
+    border: 1px solid #e3e9f0; border-radius: 10px;
+  }
+  .config-block h2 {
+    grid-column: 1 / -1; margin: 0 0 4px;
+    font-size: .95rem; color: var(--axis);
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: .78rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--muted);
+  }
+  .field input, .field select {
+    font-size: 1rem; padding: 8px 10px; border: 1px solid #c7d2de;
+    border-radius: 6px; background: #fff; color: #1f2d3d; font-family: inherit;
+  }
+  .field input:focus, .field select:focus {
+    outline: 2px solid #4a90d9; outline-offset: 1px; border-color: #4a90d9;
+  }
+  .field.checkbox { flex-direction: row; align-items: center; gap: 10px; }
+  .field.checkbox input { width: 18px; height: 18px; }
+  .field.checkbox label {
+    text-transform: none; letter-spacing: 0; font-size: .92rem;
+    color: #1f2d3d; font-weight: 500;
+  }
+  .hint {
+    grid-column: 1 / -1;
+    font-size: .82rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 16px; margin-bottom: 22px;
+    padding: 14px 18px; background: #f8fafc;
+    border: 1px solid #e3e9f0; border-radius: 10px;
+  }
+  .counters { display: flex; flex-wrap: wrap; gap: 10px; }
+  .counter {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 84px; padding: 8px 12px; background: #fff;
+    border: 1px solid #e3e9f0; border-radius: 8px;
+  }
+  .counter .num { font-size: 1.35rem; font-weight: 700; line-height: 1.1; color: var(--axis); }
+  .counter .lbl {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); margin-top: 2px;
+  }
+  .counter.correct .num { color: var(--correct); }
+  .counter.wrong .num { color: var(--wrong); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    font-family: inherit; font-size: .95rem; font-weight: 600;
+    padding: 10px 18px; border-radius: 8px; border: 1px solid transparent;
+    cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+  }
+  .btn-print { background: #4a90d9; color: #fff; }
+  .btn-print:hover { background: #3a7bc0; }
+  .btn-reset { background: #fff; color: #d93025; border-color: #f1b5b0; }
+  .btn-reset:hover { background: #fce8e6; border-color: #d93025; }
+  .btn-default { background: #fff; color: var(--muted); border-color: #c7d2de; }
+  .btn-default:hover { background: #f8fafc; border-color: #9fb3c8; }
+
+  .exercise-list { display: flex; flex-direction: column; gap: 10px; }
+  .exercise-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; background: #f8fafc;
+    border: 1px solid #e3e9f0; border-radius: 10px;
+    flex-wrap: wrap;
+  }
+  .exercise-row .num-badge {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--axis); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .9rem; flex-shrink: 0;
+  }
+  .exercise-row .prompt {
+    font-size: 1.25rem; font-weight: 700; color: var(--axis);
+    min-width: 240px;
+  }
+  .exercise-row .prompt .target { color: #4a90d9; font-weight: 800; }
+  .exercise-row input.answer {
+    font-size: 1.15rem; padding: 10px 14px; width: 180px;
+    border: 1px solid #c7d2de; border-radius: 8px; text-align: center;
+    font-family: inherit; background: #fff;
+  }
+  .exercise-row input.answer:focus {
+    outline: 2px solid #4a90d9; border-color: #4a90d9;
+  }
+  .exercise-row input.answer.correct {
+    background: var(--correct-bg); border-color: var(--correct);
+    color: var(--correct); font-weight: 700;
+  }
+  .exercise-row input.answer.wrong {
+    background: var(--wrong-bg); border-color: var(--wrong);
+    color: var(--wrong); font-weight: 700;
+  }
+  .exercise-row .check-btn {
+    font-family: inherit; font-size: .9rem; font-weight: 600;
+    padding: 8px 16px; border-radius: 8px; border: 1px solid #4a90d9;
+    background: #4a90d9; color: #fff; cursor: pointer;
+  }
+  .exercise-row .check-btn:hover { background: #3a7bc0; }
+  .exercise-row .feedback { font-size: 1rem; font-weight: 700; min-width: 140px; }
+  .exercise-row .feedback.ok { color: var(--correct); }
+  .exercise-row .feedback.ko { color: var(--wrong); }
+
+  .operation-box {
+    margin-top: 24px; padding: 18px 22px;
+    background: #eef6ff; border: 2px solid #4a90d9;
+    border-radius: 10px;
+  }
+  .operation-box h2 { margin: 0 0 10px; font-size: 1rem; color: var(--axis); }
+  .operation-box .op-text {
+    font-size: 1.15rem; line-height: 1.6; color: #1f2d3d; font-weight: 600;
+  }
+  .operation-box .op-text .highlight { color: #4a90d9; }
+
+  .instructions {
+    margin-top: 30px; padding: 16px 20px; background: #f8fafc;
+    border-left: 4px solid #4a90d9; border-radius: 6px;
+    font-size: .92rem; line-height: 1.55; color: #34495e;
+  }
+  .instructions strong { color: var(--axis); }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
+    .topbar, .tabs, .toolbar .actions, .instructions, .config-block { display: none; }
+    .exercise-row .check-btn { display: none; }
+    .counter { border-color: #cfd8e3; }
+    .operation-box { border-color: #9fb3c8; background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <h1 id="t-title"></h1>
+  <p class="subtitle" id="t-subtitle"></p>
+
+  <div class="topbar">
+    <label for="langSelect" id="lbl-lang"></label>
+    <select id="langSelect">
+      <option value="ca">Català</option>
+      <option value="es">Castellano</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-page="config" id="tab-config"></button>
+    <button class="tab" data-page="exercises" id="tab-exercises"></button>
+  </div>
+
+  <!-- ================= PÀGINA 1: CONFIGURACIÓ ================= -->
+  <section class="page active" id="page-config">
+
+    <section class="header-fields">
+      <div class="field">
+        <label for="alumne" id="lbl-alumne"></label>
+        <input type="text" id="alumne">
+      </div>
+      <div class="field">
+        <label for="data" id="lbl-data"></label>
+        <input type="date" id="data">
+      </div>
+      <div class="field">
+        <label for="inici" id="lbl-inici"></label>
+        <input type="time" id="inici">
+      </div>
+      <div class="field">
+        <label for="final" id="lbl-final"></label>
+        <input type="time" id="final">
+      </div>
+    </section>
+
+    <section class="config-block">
+      <h2 id="lbl-config-title"></h2>
+
+      <div class="field">
+        <label for="numExercises" id="lbl-numExercises"></label>
+        <input type="number" id="numExercises" value="10" min="1" max="50" step="1">
+      </div>
+
+      <div class="field">
+        <label for="minValue" id="lbl-minValue"></label>
+        <input type="number" id="minValue" value="1" min="0" step="1">
+      </div>
+
+      <div class="field">
+        <label for="maxDigits" id="lbl-maxDigits"></label>
+        <select id="maxDigits">
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9" selected>9</option>
+        </select>
+      </div>
+
+      <p class="hint" id="lbl-rangeHint"></p>
+
+      <div class="field">
+        <label for="variant" id="lbl-variant"></label>
+        <select id="variant">
+          <option value="number" id="opt-variant-number"></option>
+          <option value="words" id="opt-variant-words"></option>
+          <option value="mixed" id="opt-variant-mixed"></option>
+        </select>
+      </div>
+
+      <div class="field checkbox" style="grid-column: 1 / -1;">
+        <input type="checkbox" id="showOperation" checked>
+        <label for="showOperation" id="lbl-showOperation"></label>
+      </div>
+
+      <div class="field checkbox" style="grid-column: 1 / -1;">
+        <input type="checkbox" id="onlyExact" checked>
+        <label for="onlyExact" id="lbl-onlyExact"></label>
+      </div>
+    </section>
+
+    <div class="actions" style="justify-content:center;margin-bottom:10px;">
+      <button type="button" class="btn btn-print" id="btnGoExercises"></button>
+      <button type="button" class="btn btn-default" id="btnResetAll"></button>
+    </div>
+  </section>
+
+  <!-- ================= PÀGINA 2: EXERCICIS ================= -->
+  <section class="page" id="page-exercises">
+
+    <section class="toolbar">
+      <div class="counters" aria-live="polite">
+        <div class="counter">
+          <span class="num" id="countTotal">0</span>
+          <span class="lbl" id="lbl-total"></span>
+        </div>
+        <div class="counter correct">
+          <span class="num" id="countCorrect">0</span>
+          <span class="lbl" id="lbl-correct"></span>
+        </div>
+        <div class="counter wrong">
+          <span class="num" id="countWrong">0</span>
+          <span class="lbl" id="lbl-wrong"></span>
+        </div>
+        <div class="counter">
+          <span class="num" id="countEmpty">0</span>
+          <span class="lbl" id="lbl-empty"></span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-print" id="btnPrint"></button>
+        <button type="button" class="btn btn-reset" id="btnReset"></button>
+        <button type="button" class="btn btn-default" id="btnNewSet"></button>
+      </div>
+    </section>
+
+    <div class="exercise-list" id="exerciseList"></div>
+
+    <div class="operation-box" id="operationBox">
+      <h2 id="lbl-operation-title"></h2>
+      <div class="op-text" id="operationText">—</div>
+    </div>
+
+    <div class="instructions">
+      <strong id="lbl-instr-title"></strong>
+      <ol id="instr-list"></ol>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  const exerciseList = document.getElementById("exerciseList");
+  const operationText = document.getElementById("operationText");
+  const operationBox = document.getElementById("operationBox");
+
+  const countTotalEl = document.getElementById("countTotal");
+  const countCorrectEl = document.getElementById("countCorrect");
+  const countWrongEl = document.getElementById("countWrong");
+  const countEmptyEl = document.getElementById("countEmpty");
+
+  const numExercisesEl = document.getElementById("numExercises");
+  const minValueEl = document.getElementById("minValue");
+  const maxDigitsEl = document.getElementById("maxDigits");
+  const variantEl = document.getElementById("variant");
+  const showOperationEl = document.getElementById("showOperation");
+  const onlyExactEl = document.getElementById("onlyExact");
+  const rangeHintEl = document.getElementById("lbl-rangeHint");
+
+  const DEFAULTS = {
+    numExercises: 10, minValue: 1, maxDigits: 9, variant: "number",
+    showOperation: true, onlyExact: true
+  };
+
+  let currentLang = "ca";
+  let exercises = [];
+
+  // ===================== TRADUCCIONS =====================
+  const I18N = {
+    ca: {
+      title: "Arrodoniment de nombres",
+      subtitle: "Arrodona el nombre proposat al nivell indicat",
+      lang: "Idioma:",
+      tabConfig: "Configuració", tabExercises: "Exercicis",
+      alumne: "Nom de l'alumne", data: "Data", inici: "Inici", final: "Finalització",
+      configTitle: "Configuració dels exercicis",
+      numExercises: "Nombre d'exercicis",
+      minValue: "Valor mínim",
+      maxDigits: "Nombre màxim de xifres",
+      rangeHint: "Rang de nombres aleatoris: de {min} a {max}",
+      variant: "Variants de l'exercici",
+      variantNumber: "Xifra (escriure el resultat en xifres)",
+      variantWords: "Lletra (escriure el resultat en lletres)",
+      variantMixed: "Mixta (aleatòria entre xifra i lletra)",
+      showOperation: "Mostrar el quadre de l'operació en lletres",
+      onlyExact: "Només nombres que ja estiguin arrodonits (sense canvi)",
+      goExercises: "▶ Anar als exercicis",
+      resetAll: "⟲ Restablir configuració",
+      total: "Total", correct: "Correctes", wrong: "Incorrectes", empty: "Buides",
+      print: "🖨️ Imprimir", reset: "↺ Reiniciar respostes", newSet: "🔄 Nous exercicis",
+      check: "Comprovar",
+      feedbackOk: "✔ Correcte", feedbackKo: "✘ Incorrecte",
+      operationTitle: "Operació en lletres",
+      operationEmpty: "Escriu una resposta per veure l'operació en lletres.",
+      instrTitle: "Com fer servir els exercicis:",
+      instr: [
+        "Configura el nombre d'exercicis, el valor mínim, el màxim de xifres i la variant.",
+        "Els nombres aleatoris aniran del valor mínim fins a 10^xifres − 1.",
+        "Els nombres es mostren amb el separador de milers (punt) segons l'idioma.",
+        "Cada exercici proposa un nombre i el nivell al qual s'ha d'arrodonir.",
+        "Escriu el resultat en xifres o en lletres segons la variant. Pots escriure el separador de milers o no.",
+        "Prem Comprovar per validar cada resposta (verd si és correcta, vermell si no).",
+        "El quadre de sota mostra l'operació escrita en lletres amb la xifra, l'operació i el resultat.",
+        "Reiniciar respostes buida les respostes però manté els mateixos exercicis.",
+        "Nous exercicis genera un conjunt nou amb la configuració actual.",
+        "Restablir configuració torna als valors per defecte i genera exercicis nous."
+      ],
+      confirmReset: "Vols esborrar totes les respostes?",
+      confirmResetAll: "Vols restablir la configuració per defecte i generar exercicis nous?",
+      targets: {
+        units: "les unitats", tens: "les desenes", hundreds: "les centenes",
+        thousands: "les unitats de mil", tenThousands: "les desenes de miler",
+        hundredThousands: "les centenes de miler", millions: "les unitats de milió",
+        tenMillions: "les desenes de milió", hundredMillions: "les centenes de milió"
+      },
+      roundVerb: "arrodonit", toWord: "a", isWord: "és",
+      numWords: ["zero","un","dos","tres","quatre","cinc","sis","set","vuit","nou","deu","onze","dotze","tretze","catorze","quinze","setze","disset","divuit","dinou","vint"],
+      thousandsSep: ".", decimalSep: ","
+    },
+    es: {
+      title: "Redondeo de números",
+      subtitle: "Redondea el número propuesto al nivel indicado",
+      lang: "Idioma:",
+      tabConfig: "Configuración", tabExercises: "Ejercicios",
+      alumne: "Nombre del alumno", data: "Fecha", inici: "Inicio", final: "Finalización",
+      configTitle: "Configuración de los ejercicios",
+      numExercises: "Número de ejercicios",
+      minValue: "Valor mínimo",
+      maxDigits: "Número máximo de cifras",
+      rangeHint: "Rango de números aleatorios: de {min} a {max}",
+      variant: "Variantes del ejercicio",
+      variantNumber: "Cifra (escribir el resultado en cifras)",
+      variantWords: "Letra (escribir el resultado en letras)",
+      variantMixed: "Mixta (aleatoria entre cifra y letra)",
+      showOperation: "Mostrar el cuadro de la operación en letras",
+      onlyExact: "Solo números que ya estén redondeados (sin cambio)",
+      goExercises: "▶ Ir a los ejercicios",
+      resetAll: "⟲ Restablecer configuración",
+      total: "Total", correct: "Correctas", wrong: "Incorrectas", empty: "Vacías",
+      print: "🖨️ Imprimir", reset: "↺ Reiniciar respuestas", newSet: "🔄 Nuevos ejercicios",
+      check: "Comprobar",
+      feedbackOk: "✔ Correcto", feedbackKo: "✘ Incorrecto",
+      operationTitle: "Operación en letras",
+      operationEmpty: "Escribe una respuesta para ver la operación en letras.",
+      instrTitle: "Cómo usar los ejercicios:",
+      instr: [
+        "Configura el número de ejercicios, el valor mínimo, el máximo de cifras y la variante.",
+        "Los números aleatorios irán del valor mínimo hasta 10^cifras − 1.",
+        "Los números se muestran con el separador de millares (punto) según el idioma.",
+        "Cada ejercicio propone un número y el nivel al que se debe redondear.",
+        "Escribe el resultado en cifras o en letras según la variante. Puedes escribir el separador de millares o no.",
+        "Pulsa Comprobar para validar cada respuesta (verde si es correcta, rojo si no).",
+        "El cuadro de abajo muestra la operación escrita en letras con la cifra, la operación y el resultado.",
+        "Reiniciar respuestas vacía las respuestas pero mantiene los mismos ejercicios.",
+        "Nuevos ejercicios genera un conjunto nuevo con la configuración actual.",
+        "Restablecer configuración vuelve a los valores por defecto y genera ejercicios nuevos."
+      ],
+      confirmReset: "¿Quieres borrar todas las respuestas?",
+      confirmResetAll: "¿Quieres restablecer la configuración por defecto y generar ejercicios nuevos?",
+      targets: {
+        units: "las unidades", tens: "las decenas", hundreds: "las centenas",
+        thousands: "las unidades de millar", tenThousands: "las decenas de millar",
+        hundredThousands: "las centenas de millar", millions: "las unidades de millón",
+        tenMillions: "las decenas de millón", hundredMillions: "las centenas de millón"
+      },
+      roundVerb: "redondeado", toWord: "a", isWord: "es",
+      numWords: ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte"],
+      thousandsSep: ".", decimalSep: ","
+    },
+    en: {
+      title: "Rounding numbers",
+      subtitle: "Round the given number to the indicated place",
+      lang: "Language:",
+      tabConfig: "Settings", tabExercises: "Exercises",
+      alumne: "Student's name", data: "Date", inici: "Start", final: "End",
+      configTitle: "Exercise settings",
+      numExercises: "Number of exercises",
+      minValue: "Minimum value",
+      maxDigits: "Maximum number of digits",
+      rangeHint: "Random number range: from {min} to {max}",
+      variant: "Exercise variants",
+      variantNumber: "Digits (write the result in digits)",
+      variantWords: "Words (write the result in words)",
+      variantMixed: "Mixed (random between digits and words)",
+      showOperation: "Show the operation box in words",
+      onlyExact: "Only numbers already rounded (no change)",
+      goExercises: "▶ Go to exercises",
+      resetAll: "⟲ Reset settings",
+      total: "Total", correct: "Correct", wrong: "Wrong", empty: "Empty",
+      print: "🖨️ Print", reset: "↺ Reset answers", newSet: "🔄 New exercises",
+      check: "Check",
+      feedbackOk: "✔ Correct", feedbackKo: "✘ Wrong",
+      operationTitle: "Operation in words",
+      operationEmpty: "Write an answer to see the operation in words.",
+      instrTitle: "How to use the exercises:",
+      instr: [
+        "Set the number of exercises, the minimum value, the maximum number of digits and the variant.",
+        "Random numbers will go from the minimum value up to 10^digits − 1.",
+        "Numbers are shown with the thousands separator (comma) according to the language.",
+        "Each exercise proposes a number and the place to round it to.",
+        "Write the result in digits or in words depending on the variant. You can write the thousands separator or not.",
+        "Press Check to validate each answer (green if correct, red if not).",
+        "The box below shows the operation written in words with the number, the operation and the result.",
+        "Reset answers clears the answers but keeps the same exercises.",
+        "New exercises generates a new set with the current settings.",
+        "Reset settings returns to the default values and generates new exercises."
+      ],
+      confirmReset: "Do you want to clear all the answers?",
+      confirmResetAll: "Do you want to reset the settings to default and generate new exercises?",
+      targets: {
+        units: "the units", tens: "the tens", hundreds: "the hundreds",
+        thousands: "the thousands", tenThousands: "the ten thousands",
+        hundredThousands: "the hundred thousands", millions: "the millions",
+        tenMillions: "the ten millions", hundredMillions: "the hundred millions"
+      },
+      roundVerb: "rounded", toWord: "to", isWord: "is",
+      numWords: ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"],
+      thousandsSep: ",", decimalSep: "."
+    }
+  };
+
+  function t(key) { return I18N[currentLang][key]; }
+
+  // ===================== SEPARADOR DE MILERS =====================
+  // Formata un nombre amb el separador de milers segons l'idioma
+  function formatNumber(n) {
+    if (n === null || n === undefined) return "";
+    const sep = t("thousandsSep");
+    const s = String(Math.abs(n));
+    // Insereix el separador cada 3 xifres des de la dreta
+    const withSep = s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    return (n < 0 ? "-" : "") + withSep;
+  }
+
+  // Neteja un text numèric: treu separadors de milers i espais
+  function cleanNumberInput(raw) {
+    const sep = t("thousandsSep");
+    let s = raw.trim();
+    // Treu el separador de milers de l'idioma actual
+    s = s.split(sep).join("");
+    // També accepta l'altre separador habitual per si algú l'escriu
+    s = s.replace(/[.\s]/g, "");
+    return s;
+  }
+
+  // ===================== NIVELLS =====================
+  const LEVELS = [
+    { key: "units", power: 1 },
+    { key: "tens", power: 10 },
+    { key: "hundreds", power: 100 },
+    { key: "thousands", power: 1000 },
+    { key: "tenThousands", power: 10000 },
+    { key: "hundredThousands", power: 100000 },
+    { key: "millions", power: 1000000 },
+    { key: "tenMillions", power: 10000000 },
+    { key: "hundredMillions", power: 100000000 }
+  ];
+
+  // ===================== NÚMEROS EN LLETRES =====================
+  function numberToWords(n) {
+    if (n === 0) return t("numWords")[0];
+    if (n < 0) return "menys " + numberToWords(-n);
+    if (currentLang !== "ca") return numberToWordsNonCa(n);
+
+    const units = ["", "un", "dos", "tres", "quatre", "cinc", "sis", "set", "vuit", "nou"];
+    const teens = ["deu","onze","dotze","tretze","catorze","quinze","setze","disset","divuit","dinou"];
+    const tens = ["", "", "vint", "trenta", "quaranta", "cinquanta", "seixanta", "setanta", "vuitanta", "noranta"];
+    const hundreds = ["", "cent", "dos-cents", "tres-cents", "quatre-cents", "cinc-cents", "sis-cents", "set-cents", "vuit-cents", "nou-cents"];
+
+    function below1000(x) {
+      if (x === 0) return "";
+      if (x < 10) return units[x];
+      if (x < 20) return teens[x - 10];
+      if (x < 100) {
+        const d = Math.floor(x / 10), u = x % 10;
+        if (u === 0) return tens[d];
+        return tens[d] + "-" + units[u];
+      }
+      const h = Math.floor(x / 100), rest = x % 100;
+      let s = hundreds[h];
+      if (rest > 0) s += " " + below1000(rest);
+      return s;
+    }
+    function below1e6(x) {
+      if (x < 1000) return below1000(x);
+      const th = Math.floor(x / 1000), rest = x % 1000;
+      let s = (th === 1 ? "mil" : below1000(th) + " mil");
+      if (rest > 0) s += " " + below1000(rest);
+      return s;
+    }
+    function below1e9(x) {
+      if (x < 1e6) return below1e6(x);
+      const mi = Math.floor(x / 1e6), rest = x % 1e6;
+      let s = (mi === 1 ? "un milió" : below1000(mi) + " milions");
+      if (rest > 0) s += " " + below1e6(rest);
+      return s;
+    }
+    return below1e9(n);
+  }
+
+  function numberToWordsNonCa(n) {
+    const isEn = currentLang === "en";
+    const units = isEn
+      ? ["","one","two","three","four","five","six","seven","eight","nine"]
+      : ["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"];
+    const teens = isEn
+      ? ["ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"]
+      : ["diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve"];
+    const tens = isEn
+      ? ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"]
+      : ["","","veinte","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+    const hundreds = isEn
+      ? ["","one hundred","two hundred","three hundred","four hundred","five hundred","six hundred","seven hundred","eight hundred","nine hundred"]
+      : ["","cien","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+
+    function below1000(x) {
+      if (x === 0) return "";
+      if (x < 10) return units[x];
+      if (x < 20) return teens[x - 10];
+      if (x < 100) {
+        const d = Math.floor(x / 10), u = x % 10;
+        if (u === 0) return tens[d];
+        if (isEn) return tens[d] + "-" + units[u];
+        if (d === 2) return "veinti" + units[u];
+        return tens[d] + " y " + units[u];
+      }
+      const h = Math.floor(x / 100), rest = x % 100;
+      let s = hundreds[h];
+      if (rest > 0) s += " " + below1000(rest);
+      return s;
+    }
+    function below1e6(x) {
+      if (x < 1000) return below1000(x);
+      const th = Math.floor(x / 1000), rest = x % 1000;
+      let s;
+      if (isEn) s = (th === 1 ? "one thousand" : below1000(th) + " thousand");
+      else s = (th === 1 ? "mil" : below1000(th) + " mil");
+      if (rest > 0) s += " " + below1000(rest);
+      return s;
+    }
+    function below1e9(x) {
+      if (x < 1e6) return below1e6(x);
+      const mi = Math.floor(x / 1e6), rest = x % 1e6;
+      let s;
+      if (isEn) s = (mi === 1 ? "one million" : below1000(mi) + " million");
+      else s = (mi === 1 ? "un millón" : below1000(mi) + " millones");
+      if (rest > 0) s += " " + below1e6(rest);
+      return s;
+    }
+    return below1e9(n);
+  }
+
+  // ===================== ARRODONIMENT =====================
+  function roundToPower(num, power) {
+    return Math.round(num / power) * power;
+  }
+  function isAlreadyRounded(num, power) {
+    return num % power === 0;
+  }
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  // ===================== RANG =====================
+  function getRange() {
+    const maxDigits = parseInt(maxDigitsEl.value, 10) || 9;
+    const maxNum = Math.pow(10, maxDigits) - 1;
+    let minNum = parseInt(minValueEl.value, 10);
+    if (isNaN(minNum) || minNum < 0) minNum = 0;
+    if (minNum > maxNum) minNum = maxNum;
+    return { minNum, maxNum };
+  }
+
+  function updateRangeHint() {
+    const { minNum, maxNum } = getRange();
+    rangeHintEl.textContent = t("rangeHint")
+      .replace("{min}", formatNumber(minNum))
+      .replace("{max}", formatNumber(maxNum));
+  }
+
+  // ===================== GENERAR =====================
+  function generateExercises() {
+    const numExercises = Math.min(50, Math.max(1, parseInt(numExercisesEl.value, 10) || 10));
+    const variantMode = variantEl.value;
+    const onlyExact = onlyExactEl.checked;
+    const { minNum, maxNum } = getRange();
+
+    exercises = [];
+
+    for (let i = 0; i < numExercises; i++) {
+      const validLevels = LEVELS.filter(l => l.power <= maxNum);
+      const level = validLevels[randomInt(0, validLevels.length - 1)];
+
+      let number;
+      let tries = 0;
+      do {
+        number = randomInt(minNum, maxNum);
+        tries++;
+      } while (onlyExact && isAlreadyRounded(number, level.power) && tries < 100);
+
+      if (onlyExact && isAlreadyRounded(number, level.power)) {
+        const base = Math.floor(number / level.power) * level.power;
+        number = base + Math.floor(level.power / 2);
+        if (number > maxNum) number = base - Math.floor(level.power / 2);
+        if (number < minNum) number = minNum;
+      }
+
+      const rounded = roundToPower(number, level.power);
+      const variant = variantMode === "mixed"
+        ? (Math.random() < 0.5 ? "number" : "words")
+        : variantMode;
+
+      exercises.push({
+        number, level, rounded, variant,
+        answer: "", status: "empty"
+      });
+    }
+
+    renderExercises();
+    updateCounters();
+    updateOperationBox();
+  }
+
+  // ===================== RENDERITZAR =====================
+  function renderExercises() {
+    exerciseList.innerHTML = "";
+
+    exercises.forEach(function (ex, idx) {
+      const row = document.createElement("div");
+      row.className = "exercise-row";
+      row.dataset.index = idx;
+
+      const badge = document.createElement("div");
+      badge.className = "num-badge";
+      badge.textContent = idx + 1;
+      row.appendChild(badge);
+
+      const prompt = document.createElement("div");
+      prompt.className = "prompt";
+      const targetName = t("targets")[ex.level.key];
+      const variantLabel = ex.variant === "words" ? "✍️" : "🔢";
+      prompt.innerHTML = `${variantLabel} <strong>${formatNumber(ex.number)}</strong> → ${t("roundVerb")} ${t("toWord")} <span class="target">${targetName}</span>`;
+      row.appendChild(prompt);
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "answer";
+      input.placeholder = ex.variant === "words" ? "En lletres..." : "En xifres...";
+      input.value = ex.answer;
+      input.setAttribute("aria-label", `Exercici ${idx + 1}`);
+      if (ex.status === "correct") input.classList.add("correct");
+      if (ex.status === "wrong") input.classList.add("wrong");
+      input.addEventListener("input", function () {
+        ex.answer = input.value;
+        input.classList.remove("correct", "wrong");
+        ex.status = "empty";
+        updateCounters();
+      });
+      row.appendChild(input);
+
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "check-btn";
+      checkBtn.textContent = t("check");
+      checkBtn.addEventListener("click", function () {
+        checkExercise(idx, input);
+      });
+      row.appendChild(checkBtn);
+
+      const feedback = document.createElement("span");
+      feedback.className = "feedback";
+      if (ex.status === "correct") {
+        feedback.textContent = t("feedbackOk");
+        feedback.classList.add("ok");
+      } else if (ex.status === "wrong") {
+        feedback.textContent = t("feedbackKo");
+        feedback.classList.add("ko");
+      }
+      row.appendChild(feedback);
+
+      exerciseList.appendChild(row);
+    });
+  }
+
+  // ===================== COMPROVAR =====================
+  function normalizeText(s) {
+    return s.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,;:]/g, "");
+  }
+
+  function checkExercise(idx, input) {
+    const ex = exercises[idx];
+    const raw = input.value.trim();
+    const feedback = input.parentElement.querySelector(".feedback");
+
+    if (raw === "") {
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      ex.status = "empty";
+      input.classList.remove("correct", "wrong");
+      updateCounters();
+      return;
+    }
+
+    let isCorrect = false;
+    if (ex.variant === "number") {
+      const cleaned = cleanNumberInput(raw);
+      isCorrect = /^\d+$/.test(cleaned) && Number(cleaned) === ex.rounded;
+    } else {
+      const expectedWords = numberToWords(ex.rounded);
+      isCorrect = normalizeText(raw) === normalizeText(expectedWords);
+    }
+
+    input.classList.remove("correct", "wrong");
+    if (isCorrect) {
+      input.classList.add("correct");
+      ex.status = "correct";
+      feedback.textContent = t("feedbackOk");
+      feedback.className = "feedback ok";
+    } else {
+      input.classList.add("wrong");
+      ex.status = "wrong";
+      feedback.textContent = t("feedbackKo");
+      feedback.className = "feedback ko";
+    }
+
+    updateCounters();
+    updateOperationBox(idx);
+  }
+
+  // ===================== QUADRE DE L'OPERACIÓ =====================
+  function updateOperationBox(focusIdx) {
+    if (!showOperationEl.checked) {
+      operationBox.style.display = "none";
+      return;
+    }
+    operationBox.style.display = "block";
+
+    if (exercises.length === 0) {
+      operationText.textContent = t("operationEmpty");
+      return;
+    }
+
+    let idx = focusIdx;
+    if (idx === undefined || idx === null || !exercises[idx] || exercises[idx].answer.trim() === "") {
+      idx = -1;
+      for (let i = exercises.length - 1; i >= 0; i--) {
+        if (exercises[i].answer.trim() !== "") { idx = i; break; }
+      }
+    }
+
+    if (idx === -1) {
+      operationText.textContent = t("operationEmpty");
+      return;
+    }
+
+    const ex = exercises[idx];
+    const targetName = t("targets")[ex.level.key];
+    const numberWords = numberToWords(ex.number);
+    const roundedWords = numberToWords(ex.rounded);
+    const numberFmt = formatNumber(ex.number);
+    const roundedFmt = formatNumber(ex.rounded);
+
+    let text;
+    if (currentLang === "ca") {
+      text = `El nombre <span class="highlight">${numberFmt}</span> (${numberWords}) arrodonit ${t("toWord")} ${targetName} ${t("isWord")} <span class="highlight">${roundedFmt}</span> (${roundedWords}).`;
+    } else if (currentLang === "es") {
+      text = `El número <span class="highlight">${numberFmt}</span> (${numberWords}) redondeado ${t("toWord")} ${targetName} ${t("isWord")} <span class="highlight">${roundedFmt}</span> (${roundedWords}).`;
+    } else {
+      text = `The number <span class="highlight">${numberFmt}</span> (${numberWords}) rounded ${t("toWord")} ${targetName} ${t("isWord")} <span class="highlight">${roundedFmt}</span> (${roundedWords}).`;
+    }
+
+    operationText.innerHTML = text;
+  }
+
+  // ===================== COMPTADORS =====================
+  function updateCounters() {
+    let correct = 0, wrong = 0, empty = 0;
+    for (const ex of exercises) {
+      if (ex.status === "correct") correct++;
+      else if (ex.status === "wrong") wrong++;
+      else empty++;
+    }
+    countTotalEl.textContent = exercises.length;
+    countCorrectEl.textContent = correct;
+    countWrongEl.textContent = wrong;
+    countEmptyEl.textContent = empty;
+  }
+
+  // ===================== IDIOMA =====================
+  function applyLanguage() {
+    document.documentElement.lang = currentLang;
+    document.getElementById("t-title").textContent = t("title");
+    document.getElementById("t-subtitle").textContent = t("subtitle");
+    document.getElementById("lbl-lang").textContent = t("lang");
+    document.getElementById("tab-config").textContent = t("tabConfig");
+    document.getElementById("tab-exercises").textContent = t("tabExercises");
+    document.getElementById("lbl-alumne").textContent = t("alumne");
+    document.getElementById("lbl-data").textContent = t("data");
+    document.getElementById("lbl-inici").textContent = t("inici");
+    document.getElementById("lbl-final").textContent = t("final");
+    document.getElementById("lbl-config-title").textContent = t("configTitle");
+    document.getElementById("lbl-numExercises").textContent = t("numExercises");
+    document.getElementById("lbl-minValue").textContent = t("minValue");
+    document.getElementById("lbl-maxDigits").textContent = t("maxDigits");
+    document.getElementById("lbl-variant").textContent = t("variant");
+    document.getElementById("opt-variant-number").textContent = t("variantNumber");
+    document.getElementById("opt-variant-words").textContent = t("variantWords");
+    document.getElementById("opt-variant-mixed").textContent = t("variantMixed");
+    document.getElementById("lbl-showOperation").textContent = t("showOperation");
+    document.getElementById("lbl-onlyExact").textContent = t("onlyExact");
+    document.getElementById("btnGoExercises").textContent = t("goExercises");
+    document.getElementById("btnResetAll").textContent = t("resetAll");
+    document.getElementById("lbl-total").textContent = t("total");
+    document.getElementById("lbl-correct").textContent = t("correct");
+    document.getElementById("lbl-wrong").textContent = t("wrong");
+    document.getElementById("lbl-empty").textContent = t("empty");
+    document.getElementById("btnPrint").textContent = t("print");
+    document.getElementById("btnReset").textContent = t("reset");
+    document.getElementById("btnNewSet").textContent = t("newSet");
+    document.getElementById("lbl-operation-title").textContent = t("operationTitle");
+    document.getElementById("lbl-instr-title").textContent = t("instrTitle");
+
+    const ol = document.getElementById("instr-list");
+    ol.innerHTML = "";
+    for (const line of t("instr")) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      ol.appendChild(li);
+    }
+    updateRangeHint();
+  }
+
+  // ===================== ESDEVENIMENTS =====================
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById("page-" + tab.dataset.page).classList.add("active");
+      if (tab.dataset.page === "exercises" && exercises.length === 0) {
+        generateExercises();
+      }
+    });
+  });
+
+  document.getElementById("btnGoExercises").addEventListener("click", function () {
+    document.querySelector('.tab[data-page="exercises"]').click();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", function () {
+    if (!confirm(t("confirmReset"))) return;
+    for (const ex of exercises) {
+      ex.answer = "";
+      ex.status = "empty";
+    }
+    renderExercises();
+    updateCounters();
+    updateOperationBox();
+  });
+
+  document.getElementById("btnNewSet").addEventListener("click", function () {
+    generateExercises();
+  });
+
+  document.getElementById("btnResetAll").addEventListener("click", function () {
+    if (!confirm(t("confirmResetAll"))) return;
+    numExercisesEl.value = DEFAULTS.numExercises;
+    minValueEl.value = DEFAULTS.minValue;
+    maxDigitsEl.value = DEFAULTS.maxDigits;
+    variantEl.value = DEFAULTS.variant;
+    showOperationEl.checked = DEFAULTS.showOperation;
+    onlyExactEl.checked = DEFAULTS.onlyExact;
+    updateRangeHint();
+    generateExercises();
+  });
+
+  document.getElementById("btnPrint").addEventListener("click", function () {
+    window.print();
+  });
+
+  document.getElementById("langSelect").addEventListener("change", function (e) {
+    currentLang = e.target.value;
+    applyLanguage();
+    renderExercises();
+    updateOperationBox();
+  });
+
+  minValueEl.addEventListener("change", function () {
+    updateRangeHint();
+    if (exercises.length > 0) generateExercises();
+  });
+  maxDigitsEl.addEventListener("change", function () {
+    updateRangeHint();
+    if (exercises.length > 0) generateExercises();
+  });
+  numExercisesEl.addEventListener("change", function () {
+    if (exercises.length > 0) generateExercises();
+  });
+  variantEl.addEventListener("change", function () {
+    if (exercises.length > 0) generateExercises();
+  });
+  onlyExactEl.addEventListener("change", function () {
+    if (exercises.length > 0) generateExercises();
+  });
+  showOperationEl.addEventListener("change", function () {
+    updateOperationBox();
+  });
+
+  // ===================== INICI =====================
+  applyLanguage();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+PROMPT — ARRODONIMENT DE NOMBRES (PRIMÀRIA)
+============================================
+
+Crea un fitxer HTML complet (un sol fitxer, sense dependències externes) per practicar l'arrodoniment de nombres, pensat per a alumnat de primària.
+
+REQUISITS GENERALS
+------------------
+- Idioma per defecte: català. Selector d'idioma amb català, castellà i anglès que tradueixi tota la interfície, els noms dels nivells d'arrodoniment, els números en lletres i els separadors de milers.
+- Dues pàgines amb pestanyes: "Configuració" i "Exercicis".
+- A la pàgina de configuració:
+  - nom de l'alumne, data, hora d'inici i hora de finalització;
+  - nombre d'exercicis (1–50, per defecte 10);
+  - valor mínim (per defecte 1);
+  - nombre màxim de xifres (3–9, per defecte 9);
+  - avís visual del rang resultant: "Rang de nombres aleatoris: de X a Y";
+  - variant de l'exercici: xifra, lletra o mixta (aleatòria);
+  - opció per mostrar el quadre de l'operació en lletres (activada per defecte);
+  - opció "Només nombres que ja estiguin arrodonits (sense canvi)" (activada per defecte).
+- Els nombres aleatoris van del valor mínim fins a 10^xifres − 1. Si el mínim supera el màxim possible, s'ajusta automàticament.
+- La configuració es desa mentre es treballa; en canviar qualsevol paràmetre, els exercicis es regeneren.
+
+EXERCICIS
+---------
+- No és un quadre cartesià: els exercicis surten un a un i es van acumulant en files a la pantalla (cada exercici nou s'afegeix a sota de l'anterior).
+- Cada fila mostra: número d'ordre, el nombre proposat (amb separador de milers), el nivell d'arrodoniment, un camp de resposta, un botó "Comprovar" i el feedback (verd si és correcte, vermell si no).
+- Vuit nivells d'arrodoniment: unitats, desenes, centenes, unitats de mil, desenes de miler, centenes de miler, unitats de milió, desenes de milió i centenes de milió. El nivell es tria a l'atzar entre els possibles segons el nombre màxim de xifres.
+- Tres variants:
+  - Xifra: l'alumnat escriu el resultat en xifres (accepta el separador de milers de l'idioma, punts, espais o res).
+  - Lletra: l'alumnat escriu el resultat en lletres (comparació tolerant: ignora majúscules, espais múltiples i puntuació final).
+  - Mixta: cada exercici tria a l'atzar entre xifra i lletra.
+- Comptadors en temps real: Total, Correctes, Incorrectes, Buides.
+- Botons: Imprimir (window.print(), amb @media print que amagui controls i configuri), Reiniciar respostes (buida les respostes però manté els mateixos exercicis, amb confirmació), Nous exercicis (genera un conjunt nou amb la configuració actual) i Restablir configuració (torna als valors per defecte i genera exercicis nous, amb confirmació).
+
+QUADRE DE L'OPERACIÓ EN LLETRES
+-------------------------------
+- A sota de la llista d'exercicis, un quadre destacat mostra l'operació completa en lletres de l'últim exercici respost o comprovat.
+- Format: "El nombre [xifra amb separador] ([xifra en lletres]) arrodonit a [nivell] és [resultat amb separador] ([resultat en lletres])."
+- Exemple: "El nombre 1.234.567 (un milió dos-cents trenta-quatre mil cinc-cents seixanta-set) arrodonit a les unitats de mil és 1.235.000 (un milió dos-cents trenta-cinc mil)."
+- S'adapta als tres idiomes.
+
+SEPARADOR DE MILERS
+-------------------
+- Els nombres es mostren amb el separador de milers segons l'idioma: punt (.) en català i castellà, coma (,) en anglès.
+- La resposta de l'alumnat en xifres accepta el separador de l'idioma, l'altre separador habitual, espais o cap separador.
+
+NÚMEROS EN LLETRES
+------------------
+- Implementació acurada en català (incloent "dos-cents", "vint-i-un", "mil", "milió", "milions").
+- Implementació funcional en castellà i anglès fins a 999.999.999.
+- Els nombres negatius es poden suportar amb "menys" / "menos" / "minus".
+
+ESTIL I ACCESSIBILITAT
+----------------------
+- Disseny net, responsive, amb estil de fitxa imprimible.
+- Feedback visual clar (verd/vermell) i text de feedback.
+- Etiquetes accessibles als inputs i botons.
+
+LLIURABLE
+---------
+Un únic fitxer .html amb HTML, CSS i JavaScript incrustats.
