@@ -938,15 +938,21 @@
     };
   }
 
+  function isCartesianOp(op) {
+    return op === "multiplicar" || op === "sumar" || op === "restar" || op === "dividir" || op === "totes";
+  }
+
   function generateTool() {
     const cfg = getGenConfig();
     toolPreview.classList.remove("empty");
     toolPreview.innerHTML = "";
 
-    if (cfg.op === "arrodonir") {
+    if (isCartesianOp(cfg.op)) {
+      buildCartesianTool(cfg);
+    } else if (cfg.op === "arrodonir") {
       buildRoundingTool(cfg);
     } else {
-      buildCartesianTool(cfg);
+      toolPreview.innerHTML = "<p>Operació no suportada.</p>";
     }
 
     showGeneratedPrompt(cfg);
@@ -958,18 +964,53 @@
   // EINA: QUADRE CARTESIÀ
   // ============================================================
   function buildCartesianTool(cfg) {
-    const title = document.createElement("h3");
     const opNames = {
-      multiplicar: "Taules de multiplicar", sumar: "Sumes",
-      restar: "Restes", dividir: "Divisió", totes: "Totes les operacions"
+      multiplicar: "Taules de multiplicar",
+      sumar: "Sumes",
+      restar: "Restes",
+      dividir: "Divisió",
+      totes: "Totes les operacions"
     };
+    const opSymbols = {
+      multiplicar: "×",
+      sumar: "+",
+      restar: "−",
+      dividir: "÷",
+      totes: "+"
+    };
+
+    let currentOp = cfg.op === "totes" ? "sumar" : cfg.op;
+
+    const title = document.createElement("h3");
     title.textContent = "🔢 " + opNames[cfg.op];
     toolPreview.appendChild(title);
 
     const meta = document.createElement("div");
     meta.className = "tool-meta";
-    meta.textContent = `Eina generada · ${cfg.op} · idioma: ${cfg.lang}`;
+    meta.textContent = `Eina generada · ${opNames[cfg.op]} · idioma: ${cfg.lang}`;
     toolPreview.appendChild(meta);
+
+    // Selector d'operació si és "totes"
+    if (cfg.op === "totes") {
+      const selectorDiv = document.createElement("div");
+      selectorDiv.className = "tool-actions";
+      selectorDiv.style.marginBottom = "12px";
+      ["sumar", "restar", "multiplicar"].forEach(function (op) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn " + (op === currentOp ? "btn-primary" : "btn-default");
+        btn.textContent = { sumar: "＋ Sumar", restar: "－ Restar", multiplicar: "× Multiplicar" }[op];
+        btn.dataset.op = op;
+        btn.addEventListener("click", function () {
+          currentOp = op;
+          const newCfg = Object.assign({}, cfg, { op: op });
+          toolPreview.innerHTML = "";
+          buildCartesianTool(newCfg);
+        });
+        selectorDiv.appendChild(btn);
+      });
+      toolPreview.appendChild(selectorDiv);
+    }
 
     // Comptadors
     let counters = {};
@@ -1002,20 +1043,20 @@
     wrap.appendChild(table);
     toolPreview.appendChild(wrap);
 
-    const xValues = axisValues(cfg.min, 1, 11);
-    const yValues = axisValues(cfg.min, 1, 11);
-
     function axisValues(start, step, count) {
       const v = [];
       for (let i = 0; i < count; i++) v.push(start + i * step);
       return v;
     }
 
+    const xValues = axisValues(cfg.min, 1, 11);
+    const yValues = axisValues(cfg.min, 1, 11);
+
     function compute(a, b) {
-      if (cfg.op === "multiplicar") return a * b;
-      if (cfg.op === "sumar") return a + b;
-      if (cfg.op === "restar") return cfg.noNeg ? Math.abs(a - b) : a - b;
-      if (cfg.op === "dividir") {
+      if (currentOp === "multiplicar") return a * b;
+      if (currentOp === "sumar") return a + b;
+      if (currentOp === "restar") return cfg.noNeg ? Math.abs(a - b) : a - b;
+      if (currentOp === "dividir") {
         if (b === 0) return null;
         const q = Math.floor(a / b);
         const r = a % b;
@@ -1029,9 +1070,9 @@
 
     function updateCounters() {
       if (!cfg.counters) return;
-      let correct = 0, wrong = 0, empty = 0, invalid = 0;
+      let correct = 0, wrong = 0, empty = 0;
       for (const rec of cellRecords) {
-        if (!rec.valid) { invalid++; continue; }
+        if (!rec.valid) continue;
         const primary = rec.inputs[0];
         if (primary.classList.contains("correct")) correct++;
         else if (primary.classList.contains("wrong")) wrong++;
@@ -1068,7 +1109,7 @@
         if (yv === yValues[0]) td.classList.add("axis-x");
         if (xv === xValues[0]) td.classList.add("axis-y");
 
-        if (cfg.op === "dividir" && yv === 0) {
+        if (currentOp === "dividir" && yv === 0) {
           td.classList.add("invalid");
           const mark = document.createElement("span");
           mark.className = "invalid-mark";
@@ -1078,8 +1119,7 @@
           cellRecords.push({ valid: false, inputs: [] });
           return;
         }
-
-        if (cfg.op === "dividir" && cfg.onlyExact && xv % yv !== 0) {
+        if (currentOp === "dividir" && cfg.onlyExact && xv % yv !== 0) {
           td.classList.add("invalid");
           const mark = document.createElement("span");
           mark.className = "invalid-mark";
@@ -1093,7 +1133,7 @@
         const info = compute(xv, yv);
         const cellInputs = [];
 
-        if (cfg.op === "dividir" && info.remainder !== 0) {
+        if (currentOp === "dividir" && info.remainder !== 0) {
           const wrapDiv = document.createElement("div");
           wrapDiv.className = "cell-residue";
           const inputQ = document.createElement("input");
@@ -1130,7 +1170,7 @@
             const raw = input.value.trim();
             if (raw === "") { updateCounters(); return; }
             const cleaned = raw.replace(/[.\s]/g, "");
-            const expected = cfg.op === "dividir" ? info.quotient : info;
+            const expected = currentOp === "dividir" ? info.quotient : info;
             if (/^-?\d+$/.test(cleaned) && Number(cleaned) === expected) {
               input.classList.add("correct");
             } else {
@@ -1186,23 +1226,18 @@
 
       let currentQuiz = null;
       function newQuiz() {
-        const a = xValues[Math.floor(Math.random() * xValues.length)];
-        const b = yValues[Math.floor(Math.random() * yValues.length)];
-        if (cfg.op === "dividir" && (b === 0 || (cfg.onlyExact && a % b !== 0))) {
-          // Reintentar
-          let tries = 0;
-          let aa = a, bb = b;
-          while (tries < 50 && (bb === 0 || (cfg.onlyExact && aa % bb !== 0))) {
-            aa = xValues[Math.floor(Math.random() * xValues.length)];
-            bb = yValues[Math.floor(Math.random() * yValues.length)];
-            tries++;
-          }
-          currentQuiz = { a: aa, b: bb };
-        } else {
-          currentQuiz = { a, b };
-        }
-        const symbols = { multiplicar: "×", sumar: "+", restar: "−", dividir: "÷", totes: "+" };
-        prompt.textContent = `${currentQuiz.a} ${symbols[cfg.op] || "+"} ${currentQuiz.b} = ?`;
+        let a, b, tries = 0;
+        do {
+          a = xValues[Math.floor(Math.random() * xValues.length)];
+          b = yValues[Math.floor(Math.random() * yValues.length)];
+          tries++;
+        } while (
+          currentOp === "dividir" &&
+          (b === 0 || (cfg.onlyExact && a % b !== 0)) &&
+          tries < 200
+        );
+        currentQuiz = { a, b };
+        prompt.textContent = `${currentQuiz.a} ${opSymbols[currentOp] || "+"} ${currentQuiz.b} = ?`;
         input.value = "";
         feedback.textContent = "";
         feedback.className = "quiz-feedback";
@@ -1214,7 +1249,7 @@
         const cleaned = raw.replace(/[.\s]/g, "");
         const expected = compute(currentQuiz.a, currentQuiz.b);
         let expectedVal = expected;
-        if (cfg.op === "dividir") {
+        if (currentOp === "dividir") {
           if (expected === null) {
             feedback.textContent = "Aquesta operació no és vàlida.";
             feedback.className = "quiz-feedback warn";
@@ -1268,7 +1303,6 @@
     meta.textContent = `Eina generada · arrodoniment · idioma: ${cfg.lang}`;
     toolPreview.appendChild(meta);
 
-    // Comptadors
     let counters = {};
     if (cfg.counters) {
       const countersDiv = document.createElement("div");
@@ -1389,7 +1423,6 @@
       list.appendChild(row);
     });
 
-    // Botons
     const actionsDiv = document.createElement("div");
     actionsDiv.className = "tool-actions";
     const resetBtn = document.createElement("button");
@@ -1702,7 +1735,6 @@
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener("change", function () {
-      // Si ja s'ha generat l'eina, no la regenerem automàticament (cal prémer el botó)
       saveState();
     });
   });
