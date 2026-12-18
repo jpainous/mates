@@ -159,11 +159,41 @@
   <p>
     L'activitat té <strong>quatre versions</strong> (A, B, C i D) que es diferencien en el
     <strong>grau de guia</strong> i en el <strong>nivell d'autonomia</strong> que demanen
-    a l'alumnat.
+    a l'alumnat. Totes quatre comparteixen les mateixes opcions de configuració.
   </p>
 
   <!-- ================= 2 ================= -->
-  <h2>2. Taula comparativa de les quatre versions</h2>
+  <h2>2. Opcions comunes a totes les versions</h2>
+  <p>
+    Després de les actualitzacions, <strong>les quatre versions</strong> permeten configurar
+    les mateixes opcions. Això vol dir que, independentment de la versió triada, l'alumnat pot:
+  </p>
+  <ul>
+    <li><strong>Triar l'operació</strong>: multiplicar, sumar, restar, dividir, arrodonir o totes les operacions bàsiques.</li>
+    <li><strong>Configurar l'eix X i l'eix Y de manera independent</strong>: valor inicial, salt (d'1 en 1, de 2 en 2, de 3 en 3, de 4 en 4, de 5 en 5 o de 10 en 10) i nombre de caselles (entre 2 i 21).</li>
+    <li><strong>Controlar el divisor</strong> a la divisió: l'eix Y és el divisor i es pot configurar amb el seu propi valor inicial, salt i nombre de caselles.</li>
+    <li><strong>Triar si les divisions són exactes o amb residu</strong>:
+      <ul>
+        <li><em>Només divisions exactes</em>: les divisions no exactes es mostren deshabilitades.</li>
+        <li><em>Permetre divisions no exactes</em>: cada casella té dos camps (quocient i residu).</li>
+      </ul>
+    </li>
+    <li><strong>Evitar resultats negatius</strong> a la resta (opció activada per defecte).</li>
+    <li><strong>Mostrar el separador de milers</strong> segons l'idioma (punt en català i castellà, coma en anglès).</li>
+    <li><strong>Triar l'idioma per defecte</strong>: català, castellà o anglès.</li>
+    <li><strong>Mostrar el quadre de l'operació en lletres</strong> (per a l'arrodoniment i per a les operacions).</li>
+    <li><strong>Afegir comptadors</strong> (Total, Correctes, Incorrectes, Buides) i <strong>botó d'imprimir</strong>.</li>
+    <li><strong>Configurar l'arrodoniment</strong>: nombre d'exercicis, valor mínim, màxim de xifres, variant (xifra, lletra o mixta) i opció de "només nombres ja arrodonits".</li>
+  </ul>
+  <div class="highlight">
+    <strong>Nota important:</strong> la visibilitat dels camps del formulari o de les preguntes
+    de l'assistent és <strong>dinàmica</strong>. És a dir, els camps d'eixos només apareixen
+    quan l'operació és de quadre cartesià; els camps d'arrodoniment només apareixen quan
+    l'operació és arrodonir; i les opcions de divisió només apareixen quan l'operació és dividir.
+  </div>
+
+  <!-- ================= 3 ================= -->
+  <h2>3. Taula comparativa de les quatre versions</h2>
   <table>
     <thead>
       <tr>
@@ -206,8 +236,8 @@
       <tr>
         <td><strong>Temps estimat</strong></td>
         <td>45–50 min</td>
-        <td>55–60 min</td>
         <td>60–65 min</td>
+        <td>65–70 min</td>
         <td>60–70 min</td>
       </tr>
       <tr>
@@ -223,6 +253,13 @@
         <td>El prompt generat</td>
         <td>El prompt construït pas a pas</td>
         <td>El prompt <strong>i</strong> l'eina funcionant</td>
+      </tr>
+      <tr>
+        <td><strong>Opcions de configuració</strong></td>
+        <td>Plantilles predefinides (no configurables)</td>
+        <td>Totes les opcions comunes</td>
+        <td>Totes les opcions comunes</td>
+        <td>Totes les opcions comunes</td>
       </tr>
       <tr>
         <td><strong>Què cal preparar</strong></td>
@@ -241,8 +278,8 @@
     </tbody>
   </table>
 
-  <!-- ================= 3 ================= -->
-  <h2>3. Recomanació per curs</h2>
+  <!-- ================= 4 ================= -->
+  <h2>4. Recomanació per curs</h2>
   <table>
     <thead>
       <tr>
@@ -255,14 +292,14 @@
     <tbody>
       <tr><td>4t–5è primària</td><td>9–10</td><td><strong>A</strong> (amb acompanyament)</td><td>Copiar i provar és assequible; no cal escriure prompts des de zero</td></tr>
       <tr><td>6è primària</td><td>11–12</td><td><strong>A</strong> o <strong>B</strong></td><td>Ja poden omplir un formulari senzill amb ajuda</td></tr>
-      <tr><td>1r ESO</td><td>12–13</td><td><strong>B</strong> o <strong>C</strong></td><td>El formulari o l'assistent els guien sense ser massa complexos</td></tr>
+      <tr><td>1r ESO</td><td>12–13</td><td><strong>B</strong> o <strong>C</strong></td><td>El formulari o l'assistent els guien sense ser massa complexos. Ara amb més opcions (eixos independents, divisor, residu)</td></tr>
       <tr><td>2n ESO</td><td>13–14</td><td><strong>C</strong> o <strong>D</strong></td><td>Tenen autonomia per iterar i volen veure resultats tangibles</td></tr>
       <tr><td>Batxillerat / cicles</td><td>16+</td><td><strong>D</strong></td><td>Poden entendre la relació prompt → eina i modificar-la</td></tr>
     </tbody>
   </table>
 
-  <!-- ================= 4 ================= -->
-  <h2>4. Objectius d'aprenentatge</h2>
+  <!-- ================= 5 ================= -->
+  <h2>5. Objectius d'aprenentatge</h2>
   <div class="grid-2">
     <div class="card">
       <h3>Matemàtiques</h3>
@@ -270,6 +307,7 @@
         <li>Consolidar taules de multiplicar, sumes, restes, divisió i arrodoniment.</li>
         <li>Practicar l'arrodoniment a diferents nivells.</li>
         <li>Entendre el separador de milers i els nombres en lletres.</li>
+        <li>Treballar divisions exactes i amb residu.</li>
       </ul>
     </div>
     <div class="card">
@@ -299,9 +337,9 @@
     </div>
   </div>
 
-  <!-- ================= 5 ================= -->
+  <!-- ================= 6 ================= -->
   <div class="page-break"></div>
-  <h2>5. Temporització orientativa</h2>
+  <h2>6. Temporització orientativa</h2>
 
   <h3>Versió A (45–50 min)</h3>
   <table>
@@ -316,12 +354,12 @@
     </tbody>
   </table>
 
-  <h3>Versió B (55–60 min)</h3>
+  <h3>Versió B (60–65 min)</h3>
   <table>
     <thead><tr><th style="width:70%;">Fase</th><th>Temps</th></tr></thead>
     <tbody>
       <tr><td>Explicació inicial</td><td>10 min</td></tr>
-      <tr><td>Omplir el formulari</td><td>10 min</td></tr>
+      <tr><td>Omplir el formulari (eixos, operació, opcions)</td><td>15 min</td></tr>
       <tr><td>Generar el prompt i enganxar-lo</td><td>10 min</td></tr>
       <tr><td>Provar l'eina</td><td>10 min</td></tr>
       <tr><td>Corregir errors</td><td>10 min</td></tr>
@@ -329,12 +367,12 @@
     </tbody>
   </table>
 
-  <h3>Versió C (60–65 min)</h3>
+  <h3>Versió C (65–70 min)</h3>
   <table>
     <thead><tr><th style="width:70%;">Fase</th><th>Temps</th></tr></thead>
     <tbody>
       <tr><td>Explicació inicial</td><td>10 min</td></tr>
-      <tr><td>Respondre l'assistent pas a pas</td><td>15 min</td></tr>
+      <tr><td>Respondre l'assistent pas a pas (7 passos dinàmics)</td><td>20 min</td></tr>
       <tr><td>Generar el prompt i enganxar-lo</td><td>10 min</td></tr>
       <tr><td>Provar l'eina</td><td>10 min</td></tr>
       <tr><td>Corregir errors</td><td>10 min</td></tr>
@@ -355,16 +393,16 @@
     </tbody>
   </table>
 
-  <!-- ================= 6 ================= -->
-  <h2>6. Què ha de lliurar l'alumnat</h2>
+  <!-- ================= 7 ================= -->
+  <h2>7. Què ha de lliurar l'alumnat</h2>
   <ol>
     <li>El <strong>fitxer HTML</strong> de l'eina (generat per l'assistent o per la pàgina, segons la versió).</li>
     <li>El <strong>prompt final</strong> (copiat de la pàgina o escrit per l'alumnat).</li>
     <li>La <strong>pàgina omplerta</strong> amb la graella de comprovació i la memòria.</li>
   </ol>
 
-  <!-- ================= 7 ================= -->
-  <h2>7. Avaluació</h2>
+  <!-- ================= 8 ================= -->
+  <h2>8. Avaluació</h2>
   <table>
     <thead><tr><th style="width:35%;">Criteri</th><th style="width:12%;">Pes</th><th>Què es valora</th></tr></thead>
     <tbody>
@@ -386,9 +424,9 @@
     </tbody>
   </table>
 
-  <!-- ================= 8 ================= -->
+  <!-- ================= 9 ================= -->
   <div class="page-break"></div>
-  <h2>8. Consells pràctics per al docent</h2>
+  <h2>9. Consells pràctics per al docent</h2>
 
   <h3>Abans de l'activitat</h3>
   <ul>
@@ -396,6 +434,7 @@
     <li>Decideix si vols que l'alumnat treballi <strong>individualment</strong> o <strong>en parelles</strong> (en parelles és recomanable per a les versions B, C i D).</li>
     <li>Prepara un <strong>assistent d'IA</strong> accessible (ChatGPT, Claude, Gemini...) i comprova que funcioni a l'aula.</li>
     <li>Si l'accés a internet és limitat, pots fer servir la <strong>Versió D</strong> sense assistent extern: l'eina es genera a la mateixa pàgina.</li>
+    <li>Fes una ullada a les <strong>opcions comunes</strong> (apartat 2) per saber què poden configurar els alumnes.</li>
   </ul>
 
   <h3>Durant l'activitat</h3>
@@ -404,6 +443,7 @@
     <li><strong>Fes preguntes guia</strong>: «Què passa si...?», «Per què creus que falla?», «Què li podries dir a l'assistent perquè ho corregís?».</li>
     <li><strong>Anima a iterar</strong>: el primer prompt mai no és perfecte; la gràcia és millorar-lo.</li>
     <li><strong>Recull els errors típics</strong> per comentar-los en grup al final.</li>
+    <li>Si algun grup tria <strong>divisió</strong>, recorda'ls que poden treballar amb <strong>residu</strong> activant l'opció corresponent.</li>
   </ul>
 
   <h3>Després de l'activitat</h3>
@@ -413,22 +453,26 @@
     <li><strong>Reflexió final</strong>: què han après sobre els prompts i sobre la IA?</li>
   </ul>
 
-  <!-- ================= 9 ================= -->
-  <h2>9. Errors típics i com ajudar-los</h2>
+  <!-- ================= 10 ================= -->
+  <h2>10. Errors típics i com ajudar-los</h2>
   <table>
     <thead><tr><th style="width:28%;">Error</th><th style="width:28%;">Causa</th><th>Com ajudar</th></tr></thead>
     <tbody>
       <tr><td>El fitxer no s'obre</td><td>No s'ha desat amb extensió <code>.html</code></td><td>Ensenyar a desar amb l'extensió correcta</td></tr>
       <tr><td>L'eina no fa res</td><td>El prompt és massa vague</td><td>Donar-los la plantilla o el formulari</td></tr>
-      <tr><td>Els nombres surten fora de rang</td><td>No han especificat el mínim/màxim</td><td>Afegir-ho al prompt</td></tr>
+      <tr><td>Els nombres surten fora de rang</td><td>No han especificat el mínim/màxim o els eixos</td><td>Afegir-ho al prompt o al formulari</td></tr>
       <tr><td>La correcció no funciona</td><td>No han especificat verd/vermell</td><td>Afegir-ho al prompt</td></tr>
       <tr><td>No saben què corregir</td><td>No han provat l'eina</td><td>Fer la graella de comprovació en grup</td></tr>
       <tr><td>Es frustren amb el prompt</td><td>Massa autonomia</td><td>Passar a una versió més guiada (C o A)</td></tr>
+      <tr><td>La divisió amb residu no valida bé</td><td>No s'ha activat "Permetre divisions no exactes" o no s'ha entès el format de dos camps</td><td>Explicar que cal omplir el quocient i el residu per separat, i que l'opció ha d'estar activada</td></tr>
+      <tr><td>Les caselles de divisió surten grises</td><td>L'opció "Només divisions exactes" està activada i la divisió no és exacta</td><td>Explicar que, si volen divisions amb residu, cal desactivar "Només divisions exactes" i activar "Permetre divisions no exactes"</td></tr>
+      <tr><td>Els eixos X i Y surten iguals</td><td>No han canviat els valors inicials o els salts dels dos eixos</td><td>Recordar que els eixos són independents i es poden configurar per separat</td></tr>
+      <tr><td>El divisor 0 apareix com a no vàlid</td><td>És correcte: no es pot dividir per zero</td><td>Explicar que el divisor 0 es mostra deshabilitat perquè no és una operació vàlida</td></tr>
     </tbody>
   </table>
 
-  <!-- ================= 10 ================= -->
-  <h2>10. Què cal portar preparat</h2>
+  <!-- ================= 11 ================= -->
+  <h2>11. Què cal portar preparat</h2>
   <ul>
     <li><strong>Ordinador amb navegador</strong> (Chrome, Firefox, Edge...).</li>
     <li><strong>Accés a un assistent d'IA</strong> (si es fa servir la part d'IA externa).</li>
@@ -437,8 +481,8 @@
     <li><strong>Paper i llapis</strong> per prendre notes (opcional).</li>
   </ul>
 
-  <!-- ================= 11 ================= -->
-  <h2>11. Resum en una frase</h2>
+  <!-- ================= 12 ================= -->
+  <h2>12. Resum en una frase</h2>
   <div class="highlight">
     <p style="margin:0;">
       <span class="badge">A</span> <strong>Copiar i provar.</strong>
@@ -448,6 +492,8 @@
     </p>
   </div>
   <p>
+    Totes quatre versions permeten configurar <strong>eixos X i Y independents</strong>,
+    <strong>controlar el divisor</strong> i treballar <strong>divisions amb residu</strong>.
     Tria la versió segons el <strong>grau d'autonomia</strong> del teu grup i el
     <strong>temps</strong> que vulguis dedicar-hi. Totes quatre porten l'alumnat a
     <strong>escriure un prompt, provar-lo, detectar errors i millorar-lo</strong>,
@@ -455,7 +501,7 @@
   </p>
 
   <footer>
-    Document resum · Activitat «Construïm una eina amb IA» · Versions A, B, C i D
+    Document resum · Activitat «Construïm una eina amb IA» · Versions A, B, C i D · Actualitzat
   </footer>
 
 </div>
