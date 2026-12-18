@@ -359,17 +359,6 @@
     font-size: .92rem; padding: 8px 16px;
   }
 
-  .tool-operation-box {
-    margin-top: 16px; padding: 14px 18px;
-    background: #eef6ff; border: 2px solid var(--accent);
-    border-radius: 10px;
-  }
-  .tool-operation-box h4 { margin: 0 0 8px; font-size: .95rem; color: var(--axis); }
-  .tool-operation-box .op-text {
-    font-size: 1.02rem; line-height: 1.55; color: #1f2d3d; font-weight: 600;
-  }
-  .tool-operation-box .op-text .highlight { color: var(--accent); }
-
   /* ============================================================
      CAIXA DE PROMPT GENERAT
      ============================================================ */
@@ -798,7 +787,11 @@
       </div>
       <div class="form-field checkbox" id="fieldOnlyExact" style="display:none;">
         <input type="checkbox" id="genOnlyExact" checked>
-        <label for="genOnlyExact">Només nombres que ja estiguin arrodonits (sense canvi)</label>
+        <label for="genOnlyExact">Només divisions exactes (sense residu)</label>
+      </div>
+      <div class="form-field checkbox" id="fieldAllowRemainder" style="display:none;">
+        <input type="checkbox" id="genAllowRemainder">
+        <label for="genAllowRemainder">Permetre divisions no exactes (amb residu)</label>
       </div>
       <div class="form-field checkbox">
         <input type="checkbox" id="genCounters" checked>
@@ -915,9 +908,6 @@
   const generatedPrompt = document.getElementById("generatedPrompt");
   const toolPreview = document.getElementById("toolPreview");
 
-  // ============================================================
-  // DADES DE LES PROVES
-  // ============================================================
   const TESTS = [
     { id: 1, title: "Canviar el nom de l'alumne" },
     { id: 2, title: "Canviar la data" },
@@ -931,9 +921,6 @@
     { id: 10, title: "Restablir la configuració" }
   ];
 
-  // ============================================================
-  // GENERAR GRAELLA DE COMPROVACIÓ
-  // ============================================================
   function buildCheckGrid() {
     checkGrid.innerHTML = "";
     TESTS.forEach(function (test) {
@@ -982,6 +969,9 @@
   // CONFIGURACIÓ
   // ============================================================
   function getGenConfig() {
+    const onlyExact = document.getElementById("genOnlyExact").checked;
+    const allowRemainder = document.getElementById("genAllowRemainder").checked;
+    // Si es permet residu, no es força "només exactes"
     return {
       op: document.getElementById("genOp").value,
       numEx: Math.min(50, Math.max(1, parseInt(document.getElementById("genNumEx").value, 10) || 10)),
@@ -992,9 +982,9 @@
       showOp: document.getElementById("genShowOp").checked,
       noNeg: document.getElementById("genNoNeg").checked,
       separator: document.getElementById("genSeparator").checked,
-      onlyExact: document.getElementById("genOnlyExact").checked,
+      onlyExact: allowRemainder ? false : onlyExact,
+      allowRemainder: allowRemainder,
       counters: document.getElementById("genCounters").checked,
-      // Eixos
       xStart: Math.max(0, parseInt(document.getElementById("genXStart").value, 10) || 0),
       xStep: parseInt(document.getElementById("genXStep").value, 10) || 1,
       xCount: Math.min(21, Math.max(2, parseInt(document.getElementById("genXCount").value, 10) || 11)),
@@ -1008,15 +998,12 @@
     return op === "multiplicar" || op === "sumar" || op === "restar" || op === "dividir" || op === "totes";
   }
 
-  // ============================================================
-  // MOSTRAR / AMAGAR CAMPS SEGONS OPERACIÓ
-  // ============================================================
   function updateFormVisibility() {
     const op = document.getElementById("genOp").value;
     const isRounding = (op === "arrodonir");
+    const isDivision = (op === "dividir");
 
-    // Camps d'eixos (només per a quadre cartesià)
-    const axisFields = ["titleAxisX", "titleAxisY"];
+    // Camps d'eixos
     const axisInputs = ["genXStart", "genXStep", "genXCount", "genYStart", "genYStep", "genYCount"];
     axisInputs.forEach(function (id) {
       document.getElementById(id).parentElement.style.display = isRounding ? "none" : "flex";
@@ -1030,11 +1017,14 @@
     document.getElementById("fieldMaxDigits").style.display = isRounding ? "flex" : "none";
     document.getElementById("fieldVariant").style.display = isRounding ? "flex" : "none";
     document.getElementById("titleRounding").style.display = isRounding ? "block" : "none";
-    document.getElementById("fieldOnlyExact").style.display = isRounding ? "flex" : "none";
 
-    // Títols d'eixos segons operació
+    // Camps de divisió
+    document.getElementById("fieldOnlyExact").style.display = isDivision ? "flex" : "none";
+    document.getElementById("fieldAllowRemainder").style.display = isDivision ? "flex" : "none";
+
+    // Títols d'eixos
     if (!isRounding) {
-      if (op === "dividir") {
+      if (isDivision) {
         document.getElementById("titleAxisX").textContent = "Eix X (columna / dividend)";
         document.getElementById("titleAxisY").textContent = "Eix Y (fila / divisor)";
       } else if (op === "multiplicar") {
@@ -1100,7 +1090,6 @@
     meta.textContent = `Eina generada · ${opNames[cfg.op]} · idioma: ${cfg.lang}`;
     toolPreview.appendChild(meta);
 
-    // Selector d'operació si és "totes"
     if (cfg.op === "totes") {
       const selectorDiv = document.createElement("div");
       selectorDiv.className = "tool-actions";
@@ -1122,7 +1111,6 @@
       toolPreview.appendChild(selectorDiv);
     }
 
-    // Comptadors
     let counters = {};
     if (cfg.counters) {
       const countersDiv = document.createElement("div");
@@ -1142,7 +1130,6 @@
       toolPreview.appendChild(countersDiv);
     }
 
-    // Taula
     const wrap = document.createElement("div");
     wrap.className = "tool-table-wrap";
     const table = document.createElement("table");
@@ -1156,7 +1143,6 @@
       return v;
     }
 
-    // Eixos independents
     const xValues = axisValues(cfg.xStart, cfg.xStep, cfg.xCount);
     const yValues = axisValues(cfg.yStart, cfg.yStep, cfg.yCount);
 
@@ -1192,7 +1178,6 @@
       counters["Buides"].textContent = empty;
     }
 
-    // Capçalera
     const headRow = document.createElement("tr");
     const corner = document.createElement("th");
     corner.className = "corner";
@@ -1204,7 +1189,6 @@
     });
     table.appendChild(headRow);
 
-    // Files
     for (let yi = yValues.length - 1; yi >= 0; yi--) {
       const yv = yValues[yi];
       const row = document.createElement("tr");
@@ -1217,17 +1201,8 @@
         if (yv === yValues[0]) td.classList.add("axis-x");
         if (xv === xValues[0]) td.classList.add("axis-y");
 
+        // Divisió: divisor 0 no vàlid
         if (currentOp === "dividir" && yv === 0) {
-          td.classList.add("invalid");
-          const mark = document.createElement("span");
-          mark.className = "invalid-mark";
-          mark.textContent = "—";
-          td.appendChild(mark);
-          row.appendChild(td);
-          cellRecords.push({ valid: false, inputs: [] });
-          return;
-        }
-        if (currentOp === "dividir" && cfg.onlyExact && xv % yv !== 0) {
           td.classList.add("invalid");
           const mark = document.createElement("span");
           mark.className = "invalid-mark";
@@ -1239,18 +1214,34 @@
         }
 
         const info = compute(xv, yv);
+
+        // Divisió: si onlyExact està actiu i la divisió no és exacta -> no vàlida
+        if (currentOp === "dividir" && cfg.onlyExact && info.remainder !== 0) {
+          td.classList.add("invalid");
+          const mark = document.createElement("span");
+          mark.className = "invalid-mark";
+          mark.textContent = "—";
+          td.appendChild(mark);
+          row.appendChild(td);
+          cellRecords.push({ valid: false, inputs: [] });
+          return;
+        }
+
         const cellInputs = [];
 
-        if (currentOp === "dividir" && info.remainder !== 0) {
+        // Divisió amb residu (i allowRemainder actiu): dos inputs
+        if (currentOp === "dividir" && info.remainder !== 0 && cfg.allowRemainder) {
           const wrapDiv = document.createElement("div");
           wrapDiv.className = "cell-residue";
           const inputQ = document.createElement("input");
           inputQ.type = "text"; inputQ.inputMode = "numeric";
           inputQ.setAttribute("aria-label", `Quocient de ${xv} entre ${yv}`);
+          inputQ.placeholder = "q";
           const inputR = document.createElement("input");
           inputR.type = "text"; inputR.inputMode = "numeric";
           inputR.className = "residue";
           inputR.setAttribute("aria-label", `Residu de ${xv} entre ${yv}`);
+          inputR.placeholder = "r";
           const handler = function () {
             inputQ.classList.remove("correct", "wrong");
             inputR.classList.remove("correct", "wrong");
@@ -1270,6 +1261,7 @@
           cellInputs.push(inputQ, inputR);
           allInputs.push(inputQ, inputR);
         } else {
+          // Resta d'operacions i divisions exactes: un sol input
           const input = document.createElement("input");
           input.type = "text"; input.inputMode = "numeric";
           input.setAttribute("aria-label", `Resultat de ${xv} i ${yv}`);
@@ -1278,7 +1270,11 @@
             const raw = input.value.trim();
             if (raw === "") { updateCounters(); return; }
             const cleaned = raw.replace(/[.\s]/g, "");
-            const expected = currentOp === "dividir" ? info.quotient : info;
+            let expected = info;
+            if (currentOp === "dividir") {
+              // Si és exacta, el resultat és el quocient; si no exacta però allowRemainder, no hauria d'arribar aquí
+              expected = info.quotient;
+            }
             if (/^-?\d+$/.test(cleaned) && Number(cleaned) === expected) {
               input.classList.add("correct");
             } else {
@@ -1377,7 +1373,6 @@
       newQuiz();
     }
 
-    // Botons
     const actionsDiv = document.createElement("div");
     actionsDiv.className = "tool-actions";
     const resetBtn = document.createElement("button");
@@ -1594,7 +1589,12 @@
       }
       if (cfg.op === "dividir") {
         lines.push("- El divisor 0 no és vàlid: les caselles amb divisor 0 es mostren deshabilitades o amb un símbol especial.");
-        lines.push("- Opció \"Només divisions exactes\" activada per defecte.");
+        if (cfg.allowRemainder) {
+          lines.push("- Les divisions no exactes estan permeses: cada casella té dos camps, un per al quocient i un per al residu.");
+          lines.push("- Si el quocient i el residu són correctes, la casella es posa verda; si no, vermella.");
+        } else if (cfg.onlyExact) {
+          lines.push("- Opció \"Només divisions exactes\" activada per defecte: les divisions no exactes es mostren deshabilitades.");
+        }
       }
       lines.push("- Cada casella de la taula és un camp de text buit i editable.");
     }
@@ -1674,7 +1674,7 @@
     genYStart: "value", genYStep: "value", genYCount: "value",
     genVariant: "value", genLang: "value",
     genShowOp: "checked", genNoNeg: "checked", genSeparator: "checked",
-    genOnlyExact: "checked", genCounters: "checked"
+    genOnlyExact: "checked", genAllowRemainder: "checked", genCounters: "checked"
   };
 
   function loadState() {
@@ -1849,7 +1849,7 @@
   Object.keys(GEN_FIELDS).forEach(function (id) {
     const el = document.getElementById(id);
     if (!el) return;
-    if (id === "genOp") return; // ja gestionat
+    if (id === "genOp") return;
     el.addEventListener("change", function () {
       saveState();
     });
@@ -1884,6 +1884,7 @@
     document.getElementById("genNoNeg").checked = true;
     document.getElementById("genSeparator").checked = true;
     document.getElementById("genOnlyExact").checked = true;
+    document.getElementById("genAllowRemainder").checked = false;
     document.getElementById("genCounters").checked = true;
     updateFormVisibility();
     generatedPrompt.classList.add("empty");
@@ -1904,9 +1905,6 @@
     updateProgress();
     savedNote.textContent = "🗑️ Respostes esborrades.";
   });
-  // ============================================================
-  // INICI
-  // ============================================================
   buildCheckGrid();
   loadState();
   updateFormVisibility();
