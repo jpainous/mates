@@ -130,9 +130,19 @@
      ============================================================ */
   .generator-form {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px 20px;
     margin: 16px 0 20px;
+  }
+  .form-section-title {
+    grid-column: 1 / -1;
+    font-size: 1rem; font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-top: 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--border);
   }
   .form-field { display: flex; flex-direction: column; gap: 6px; }
   .form-field label {
@@ -672,6 +682,8 @@
     <p>Omple el formulari i prem <strong>Generar eina</strong> per crear-la.</p>
 
     <div class="generator-form" id="generatorForm">
+
+      <!-- Operació -->
       <div class="form-field">
         <label for="genOp">Tipus d'operació</label>
         <select id="genOp">
@@ -684,17 +696,63 @@
         </select>
       </div>
 
-      <div class="form-field">
+      <!-- Nombre d'exercicis (per arrodoniment) -->
+      <div class="form-field" id="fieldNumEx">
         <label for="genNumEx">Nombre d'exercicis</label>
         <input type="number" id="genNumEx" value="10" min="1" max="50" step="1">
       </div>
 
+      <!-- Eix X -->
+      <div class="form-section-title" id="titleAxisX">Eix X (columna / dividend)</div>
       <div class="form-field">
+        <label for="genXStart">Valor inicial X</label>
+        <input type="number" id="genXStart" value="1" min="0" step="1">
+      </div>
+      <div class="form-field">
+        <label for="genXStep">Salt X</label>
+        <select id="genXStep">
+          <option value="1">d'1 en 1</option>
+          <option value="2">de 2 en 2</option>
+          <option value="3">de 3 en 3</option>
+          <option value="4">de 4 en 4</option>
+          <option value="5">de 5 en 5</option>
+          <option value="10">de 10 en 10</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="genXCount">Nombre de caselles X</label>
+        <input type="number" id="genXCount" value="11" min="2" max="21" step="1">
+      </div>
+
+      <!-- Eix Y -->
+      <div class="form-section-title" id="titleAxisY">Eix Y (fila / divisor)</div>
+      <div class="form-field">
+        <label for="genYStart">Valor inicial Y</label>
+        <input type="number" id="genYStart" value="1" min="0" step="1">
+      </div>
+      <div class="form-field">
+        <label for="genYStep">Salt Y</label>
+        <select id="genYStep">
+          <option value="1">d'1 en 1</option>
+          <option value="2">de 2 en 2</option>
+          <option value="3">de 3 en 3</option>
+          <option value="4">de 4 en 4</option>
+          <option value="5">de 5 en 5</option>
+          <option value="10">de 10 en 10</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="genYCount">Nombre de caselles Y</label>
+        <input type="number" id="genYCount" value="11" min="2" max="21" step="1">
+      </div>
+
+      <!-- Arrodoniment -->
+      <div class="form-section-title" id="titleRounding" style="display:none;">Arrodoniment</div>
+      <div class="form-field" id="fieldMin" style="display:none;">
         <label for="genMin">Valor mínim</label>
         <input type="number" id="genMin" value="1" min="0" step="1">
       </div>
-
-      <div class="form-field">
+      <div class="form-field" id="fieldMaxDigits" style="display:none;">
         <label for="genMaxDigits">Màxim de xifres</label>
         <select id="genMaxDigits">
           <option value="3">3</option>
@@ -706,16 +764,16 @@
           <option value="9" selected>9</option>
         </select>
       </div>
-
-      <div class="form-field">
+      <div class="form-field" id="fieldVariant" style="display:none;">
         <label for="genVariant">Variant de resposta</label>
         <select id="genVariant">
-          <option value="number">Xifra (escriure el resultat en xifres)</option>
-          <option value="words">Lletra (escriure el resultat en lletres)</option>
-          <option value="mixed">Mixta (aleatòria entre xifra i lletra)</option>
+          <option value="number">Xifra</option>
+          <option value="words">Lletra</option>
+          <option value="mixed">Mixta</option>
         </select>
       </div>
 
+      <!-- Idioma -->
       <div class="form-field">
         <label for="genLang">Idioma per defecte</label>
         <select id="genLang">
@@ -725,6 +783,7 @@
         </select>
       </div>
 
+      <!-- Opcions -->
       <div class="form-field checkbox">
         <input type="checkbox" id="genShowOp" checked>
         <label for="genShowOp">Mostrar el quadre de l'operació en lletres</label>
@@ -737,7 +796,7 @@
         <input type="checkbox" id="genSeparator" checked>
         <label for="genSeparator">Mostrar el separador de milers (punt o coma)</label>
       </div>
-      <div class="form-field checkbox">
+      <div class="form-field checkbox" id="fieldOnlyExact" style="display:none;">
         <input type="checkbox" id="genOnlyExact" checked>
         <label for="genOnlyExact">Només nombres que ja estiguin arrodonits (sense canvi)</label>
       </div>
@@ -920,7 +979,7 @@
   }
 
   // ============================================================
-  // GENERADOR D'EINES REALS
+  // CONFIGURACIÓ
   // ============================================================
   function getGenConfig() {
     return {
@@ -934,7 +993,14 @@
       noNeg: document.getElementById("genNoNeg").checked,
       separator: document.getElementById("genSeparator").checked,
       onlyExact: document.getElementById("genOnlyExact").checked,
-      counters: document.getElementById("genCounters").checked
+      counters: document.getElementById("genCounters").checked,
+      // Eixos
+      xStart: Math.max(0, parseInt(document.getElementById("genXStart").value, 10) || 0),
+      xStep: parseInt(document.getElementById("genXStep").value, 10) || 1,
+      xCount: Math.min(21, Math.max(2, parseInt(document.getElementById("genXCount").value, 10) || 11)),
+      yStart: Math.max(0, parseInt(document.getElementById("genYStart").value, 10) || 0),
+      yStep: parseInt(document.getElementById("genYStep").value, 10) || 1,
+      yCount: Math.min(21, Math.max(2, parseInt(document.getElementById("genYCount").value, 10) || 11))
     };
   }
 
@@ -942,6 +1008,54 @@
     return op === "multiplicar" || op === "sumar" || op === "restar" || op === "dividir" || op === "totes";
   }
 
+  // ============================================================
+  // MOSTRAR / AMAGAR CAMPS SEGONS OPERACIÓ
+  // ============================================================
+  function updateFormVisibility() {
+    const op = document.getElementById("genOp").value;
+    const isRounding = (op === "arrodonir");
+
+    // Camps d'eixos (només per a quadre cartesià)
+    const axisFields = ["titleAxisX", "titleAxisY"];
+    const axisInputs = ["genXStart", "genXStep", "genXCount", "genYStart", "genYStep", "genYCount"];
+    axisInputs.forEach(function (id) {
+      document.getElementById(id).parentElement.style.display = isRounding ? "none" : "flex";
+    });
+    document.getElementById("titleAxisX").style.display = isRounding ? "none" : "block";
+    document.getElementById("titleAxisY").style.display = isRounding ? "none" : "block";
+
+    // Camps d'arrodoniment
+    document.getElementById("fieldNumEx").style.display = isRounding ? "flex" : "none";
+    document.getElementById("fieldMin").style.display = isRounding ? "flex" : "none";
+    document.getElementById("fieldMaxDigits").style.display = isRounding ? "flex" : "none";
+    document.getElementById("fieldVariant").style.display = isRounding ? "flex" : "none";
+    document.getElementById("titleRounding").style.display = isRounding ? "block" : "none";
+    document.getElementById("fieldOnlyExact").style.display = isRounding ? "flex" : "none";
+
+    // Títols d'eixos segons operació
+    if (!isRounding) {
+      if (op === "dividir") {
+        document.getElementById("titleAxisX").textContent = "Eix X (columna / dividend)";
+        document.getElementById("titleAxisY").textContent = "Eix Y (fila / divisor)";
+      } else if (op === "multiplicar") {
+        document.getElementById("titleAxisX").textContent = "Eix X (columna / primer factor)";
+        document.getElementById("titleAxisY").textContent = "Eix Y (fila / segon factor)";
+      } else if (op === "sumar") {
+        document.getElementById("titleAxisX").textContent = "Eix X (columna / primer sumand)";
+        document.getElementById("titleAxisY").textContent = "Eix Y (fila / segon sumand)";
+      } else if (op === "restar") {
+        document.getElementById("titleAxisX").textContent = "Eix X (columna / minuend)";
+        document.getElementById("titleAxisY").textContent = "Eix Y (fila / subtrahend)";
+      } else {
+        document.getElementById("titleAxisX").textContent = "Eix X (columna)";
+        document.getElementById("titleAxisY").textContent = "Eix Y (fila)";
+      }
+    }
+  }
+
+  // ============================================================
+  // GENERADOR D'EINES REALS
+  // ============================================================
   function generateTool() {
     const cfg = getGenConfig();
     toolPreview.classList.remove("empty");
@@ -972,11 +1086,7 @@
       totes: "Totes les operacions"
     };
     const opSymbols = {
-      multiplicar: "×",
-      sumar: "+",
-      restar: "−",
-      dividir: "÷",
-      totes: "+"
+      multiplicar: "×", sumar: "+", restar: "−", dividir: "÷", totes: "+"
     };
 
     let currentOp = cfg.op === "totes" ? "sumar" : cfg.op;
@@ -1022,13 +1132,10 @@
         const c = document.createElement("div");
         c.className = "tool-counter" + (lbl === "Correctes" ? " correct" : lbl === "Incorrectes" ? " wrong" : "");
         const num = document.createElement("span");
-        num.className = "num";
-        num.textContent = "0";
+        num.className = "num"; num.textContent = "0";
         const l = document.createElement("span");
-        l.className = "lbl";
-        l.textContent = lbl;
-        c.appendChild(num);
-        c.appendChild(l);
+        l.className = "lbl"; l.textContent = lbl;
+        c.appendChild(num); c.appendChild(l);
         countersDiv.appendChild(c);
         counters[lbl] = num;
       });
@@ -1049,8 +1156,9 @@
       return v;
     }
 
-    const xValues = axisValues(cfg.min, 1, 11);
-    const yValues = axisValues(cfg.min, 1, 11);
+    // Eixos independents
+    const xValues = axisValues(cfg.xStart, cfg.xStep, cfg.xCount);
+    const yValues = axisValues(cfg.yStart, cfg.yStep, cfg.yCount);
 
     function compute(a, b) {
       if (currentOp === "multiplicar") return a * b;
@@ -1478,8 +1586,9 @@
       lines.push("- Cada exercici té un camp per escriure la resposta i un botó per comprovar-la.");
       if (cfg.onlyExact) lines.push("- Opció \"Només nombres que ja estiguin arrodonits (sense canvi)\" activada per defecte.");
     } else {
-      lines.push(`- Nombre d'exercicis (per defecte ${cfg.numEx}).`);
-      lines.push(`- Configuració independent de l'eix X i de l'eix Y: valor inicial, salt (d'1 en 1, de 2 en 2, de 3 en 3, de 4 en 4, de 5 en 5 o de 10 en 10) i nombre de caselles (entre 2 i 21, per defecte 11).`);
+      lines.push(`- Configuració independent de l'eix X i de l'eix Y.`);
+      lines.push(`- Eix X: valor inicial ${cfg.xStart}, salt ${cfg.xStep}, ${cfg.xCount} caselles.`);
+      lines.push(`- Eix Y: valor inicial ${cfg.yStart}, salt ${cfg.yStep}, ${cfg.yCount} caselles.`);
       if (cfg.op === "totes" || cfg.op === "restar") {
         lines.push(`- ${cfg.noNeg ? "Opció \"Evitar resultats negatius\" activada per defecte." : "Els resultats negatius estan permesos."}`);
       }
@@ -1560,8 +1669,10 @@
   // CARREGAR / DESAR ESTAT
   // ============================================================
   const GEN_FIELDS = {
-    genOp: "value", genNumEx: "value", genMin: "value",
-    genMaxDigits: "value", genVariant: "value", genLang: "value",
+    genOp: "value", genNumEx: "value", genMin: "value", genMaxDigits: "value",
+    genXStart: "value", genXStep: "value", genXCount: "value",
+    genYStart: "value", genYStep: "value", genYCount: "value",
+    genVariant: "value", genLang: "value",
     genShowOp: "checked", genNoNeg: "checked", genSeparator: "checked",
     genOnlyExact: "checked", genCounters: "checked"
   };
@@ -1579,6 +1690,7 @@
           if (el.type === "checkbox") el.checked = val;
           else el.value = val;
         }
+        updateFormVisibility();
       }
 
       if (data.tests) {
@@ -1597,14 +1709,12 @@
           if (inp) inp.value = val;
         }
       }
-
       if (data.mem) {
         for (const [key, val] of Object.entries(data.mem)) {
           const ta = document.getElementById(key);
           if (ta) ta.value = val;
         }
       }
-
       if (data.promptGenerated) {
         generatedPrompt.classList.remove("empty");
         generatedPrompt.textContent = data.promptGenerated;
@@ -1731,9 +1841,15 @@
     generateTool();
   });
 
+  document.getElementById("genOp").addEventListener("change", function () {
+    updateFormVisibility();
+    saveState();
+  });
+
   Object.keys(GEN_FIELDS).forEach(function (id) {
     const el = document.getElementById(id);
     if (!el) return;
+    if (id === "genOp") return; // ja gestionat
     el.addEventListener("change", function () {
       saveState();
     });
@@ -1756,6 +1872,12 @@
     document.getElementById("genNumEx").value = 10;
     document.getElementById("genMin").value = 1;
     document.getElementById("genMaxDigits").value = 9;
+    document.getElementById("genXStart").value = 1;
+    document.getElementById("genXStep").value = 1;
+    document.getElementById("genXCount").value = 11;
+    document.getElementById("genYStart").value = 1;
+    document.getElementById("genYStep").value = 1;
+    document.getElementById("genYCount").value = 11;
     document.getElementById("genVariant").value = "number";
     document.getElementById("genLang").value = "ca";
     document.getElementById("genShowOp").checked = true;
@@ -1763,6 +1885,7 @@
     document.getElementById("genSeparator").checked = true;
     document.getElementById("genOnlyExact").checked = true;
     document.getElementById("genCounters").checked = true;
+    updateFormVisibility();
     generatedPrompt.classList.add("empty");
     generatedPrompt.textContent = "Encara no has generat cap prompt. Torna al pas 1 i prem \"Generar eina\".";
     toolPreview.classList.add("empty");
@@ -1781,12 +1904,12 @@
     updateProgress();
     savedNote.textContent = "🗑️ Respostes esborrades.";
   });
-
   // ============================================================
   // INICI
   // ============================================================
   buildCheckGrid();
   loadState();
+  updateFormVisibility();
   updateProgress();
 })();
 </script>
