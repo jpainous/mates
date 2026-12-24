@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia per al professorat · UNITAT SEGUIDA DE ZEROS amb DECIMALS</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#1e293b; --muted:#64748b;
+    --accent:#2563eb; --ok:#16a34a; --warn:#d97706;
+    --border:#e2e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:900px; margin:0 auto}
+
+  header{
+    background:linear-gradient(135deg,#2563eb,#1e40af);
+    color:#fff; border-radius:20px; padding:28px 30px;
+    box-shadow:0 10px 30px rgba(37,99,235,.25); margin-bottom:24px;
+  }
+  header h1{margin:0 0 6px; font-size:clamp(1.4rem,3vw,2rem); font-weight:800}
+  header p{margin:0; opacity:.92; font-size:.95rem}
+  header .meta{margin-top:12px; font-size:.82rem; opacity:.85}
+
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:22px 24px; margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(15,23,42,.05);
+  }
+  .card h2{
+    margin:0 0 14px; font-size:1.2rem; color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card h2 .num{
+    width:30px; height:30px; border-radius:50%; background:var(--accent);
+    color:#fff; font-size:.9rem; display:flex; align-items:center;
+    justify-content:center; flex:0 0 30px;
+  }
+  .card h3{margin:18px 0 8px; font-size:1rem; color:var(--ink)}
+  .card p{margin:0 0 10px; font-size:.93rem}
+  .card ul, .card ol{margin:6px 0 12px; padding-left:24px; font-size:.93rem}
+  .card li{margin-bottom:4px}
+
+  .prompt-box{
+    background:#0f172a; color:#e2e8f0; border-radius:12px;
+    padding:16px 18px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.82rem; line-height:1.55; white-space:pre-wrap;
+    overflow-x:auto; border:1px solid #1e293b; position:relative;
+  }
+  .prompt-box .copy-btn{
+    position:absolute; top:10px; right:10px;
+    background:#334155; color:#e2e8f0; border:none; border-radius:8px;
+    padding:6px 10px; font-size:.75rem; cursor:pointer; font-weight:600;
+  }
+  .prompt-box .copy-btn:hover{background:#475569}
+  .prompt-box .copy-btn.ok{background:var(--ok)}
+
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:700;
+    padding:2px 9px; border-radius:999px; margin-right:6px;
+    background:#e0e7ff; color:#3730a3;
+  }
+  .tag.ok{background:#dcfce7; color:#166534}
+  .tag.warn{background:#fef3c7; color:#92400e}
+  .tag.ko{background:#fee2e2; color:#991b1b}
+
+  table{
+    width:100%; border-collapse:collapse; font-size:.88rem; margin:8px 0 14px;
+  }
+  th,td{
+    border:1px solid var(--border); padding:8px 10px; text-align:left;
+    vertical-align:top;
+  }
+  th{background:#f1f5f9; font-weight:700; color:var(--ink)}
+  tr:nth-child(even){background:#f8fafc}
+
+  .activitat{
+    border:1px solid var(--border); border-radius:12px;
+    padding:14px 16px; margin-bottom:12px; background:#f8fafc;
+  }
+  .activitat h4{margin:0 0 6px; font-size:.98rem; color:var(--accent)}
+  .activitat .dades{
+    font-size:.8rem; color:var(--muted); margin-bottom:8px;
+  }
+  .activitat ul{margin:6px 0 0; padding-left:20px; font-size:.88rem}
+
+  .callout{
+    background:#fffbeb; border:1px solid #fde68a; color:#92400e;
+    border-radius:10px; padding:10px 14px; font-size:.85rem; margin:10px 0;
+  }
+  .callout.info{background:#eff6ff; border-color:#bfdbfe; color:#1e40af}
+
+  footer{
+    text-align:center; color:var(--muted); font-size:.8rem;
+    margin-top:30px; padding-top:16px; border-top:1px solid var(--border);
+  }
+
+  @media print{
+    body{background:#fff; padding:0}
+    .card{box-shadow:none; break-inside:avoid}
+    .prompt-box .copy-btn{display:none}
+    header{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>UNITAT SEGUIDA DE ZEROS amb DECIMALS</h1>
+    <p>Guia per al professorat · Prompt de reproducció · Proposta de millores · Activitats</p>
+    <div class="meta">Cicle superior de Primària i ESO · Matemàtiques · Càlcul mental amb decimals</div>
+  </header>
+
+  <!-- ============================================================
+       1. PROMPT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">1</span> Prompt per reproduir el programa</h2>
+    <p>
+      Copia el text següent i enganxa'l en una eina de generació de codi
+      (ChatGPT, Claude, Gemini, etc.) per obtenir el fitxer HTML complet
+      del programa. Està redactat en català i descriu totes les funcionalitats
+      aconseguides.
+    </p>
+
+    <div class="prompt-box" id="promptBox">
+<button class="copy-btn" id="copyBtn" type="button">Copiar</button>Vull un fitxer HTML únic i autocontingut (HTML + CSS + JavaScript en un sol document) per practicar el càlcul de la unitat seguida de zeros amb decimals, adreçat a alumnes de cicle superior de Primària i ESO.
+
+REQUISITS GENERALS
+- Idioma: català.
+- Sense dependències externes (ni CDN, ni llibreries). Ha de funcionar obrint-lo des del disc.
+- Disseny responsive, amb números grans per a pissarra digital.
+- Guardar dades amb localStorage.
+
+CONTINGUT MATEMÀTIC
+- Multiplicació: un nombre decimal (1 a 8 decimals) multiplicat per una unitat seguida de zeros (10, 100, 1000, 10000). El resultat s'obté desplaçant la coma a la dreta.
+- Divisió: un nombre decimal (màxim 4 decimals) dividit per una unitat seguida de zeros. El resultat s'obté desplaçant la coma a l'esquerra.
+- Mode mixt per alternar les dues operacions.
+- Els nombres poden tenir part entera 0 (ex. 0,05 · 0,007) o part entera > 0 (ex. 12,34 · 3,5). Seleccionable: només 0, només > 0, o mixt.
+
+INTERFÍCIE
+- Barra superior amb: títol gran, comptadors ✔ / ✘ / % en forma de chips, nom de la sessió, botó "? Ajuda" i botó "⚙ Configuració".
+- La configuració és en un rollup (panell flotant fix a la dreta) que s'obre i es tanca, es tanca en clicar fora o amb Escape.
+- Àrea de treball a pantalla completa dins d'una capsa gran amb vores arrodonides.
+- Pregunta en mida molt gran (clamp 2.4rem a 5.5rem).
+- Camp de resposta gran, botons "Comprovar" i "Següent".
+- Botó gran "▶ Començar" visible a l'àrea de treball.
+- Resultats grans dins la capsa (✔, ✘, %) a la cantonada inferior esquerra.
+- Botó "🖨 Imprimir resultats" a la cantonada inferior dreta.
+
+CONFIGURACIÓ (dins del rollup)
+- Nom de l'alumne/a i curs (5è, 6è, 1r-4t ESO).
+- Operació: multiplicació, divisió o mixt.
+- Nombre de decimals (1-8). A la divisió el màxim és 4 (ajust automàtic).
+- Zeros de la unitat (10, 100, 1000, 10000).
+- Part entera dels nombres: només 0, sempre > 0, o mixt.
+- Nombre d'exercicis de la sessió (1-50).
+- Botó "Generar sessió" per crear tots els exercicis seguits.
+- Botons Guardar, Recuperar i Nova.
+- Selector d'alumnes guardats en aquest ordinador amb botó Carregar.
+
+SESSIÓ AUTOMÀTICA
+- Genera N exercicis amb la configuració activa.
+- Llistat visible a l'esquerra amb tots els exercicis numerats.
+- Cada element mostra: número, text de l'operació i icona d'estat.
+- Estats visuals: pendent (gris, ·), en curs (blau, ▶), correcte (verd, ✔), incorrecte (vermell, ✘).
+- Scroll automàtic fins a l'exercici en curs.
+- Badge "Exercici X / N" a la cantonada superior dreta de la capsa.
+
+NAVEGACIÓ
+- Començar inicia la sessió per l'exercici 1.
+- Comprovar marca l'exercici com a correcte o incorrecte.
+- Següent avança; en arribar al final mostra el resum i ofereix Nova sessió.
+- Enter per comprovar o avançar.
+
+ACCIONS ADDICIONALS
+- Botó "↻ Repetir només els incorrectes (N)" a sota de la llista. Desactivat si no hi ha incorrectes. Filtra els incorrectes i crea una sessió de repàs amb els mateixos enunciats. Mode "repas" reflectit a l'informe.
+- Botó "✚ Nova sessió amb exercicis nous" a sota de la llista. Sempre genera la TOTALITAT d'exercicis configurats a numExercicis (no els actius ni els incorrectes), amb nombres i operacions completament nous. Només agafa la configuració.
+
+SESSIÓ PER ALUMNE
+- Índex d'alumnes a localStorage (clau zeros_decimals_index_v10).
+- Una clau per alumne (zeros_decimals_sessio_v10_<nom>).
+- Guardar desa la sessió de l'alumne i l'afegeix a l'índex ordenat.
+- Recuperar carrega la sessió de l'alumne seleccionat o del camp Nom.
+- Nova esborra la sessió actual.
+
+INFORME IMPRIMIBLE
+- El botó Imprimir obre una finestra nova amb un informe HTML: nom, curs, data, tipus de sessió, resum (✔, ✘, %, total) i taula amb tots els exercicis, resposta correcta i estat.
+- Llança window.print() automàticament.
+
+AJUDA
+- Botó "? Ajuda" obre una finestra modal amb fons fosc semitransparent.
+- Conté explicació general, seccions per a cada funció i consells per desplaçar la coma.
+- Es tanca amb la ✕, amb el botó Tancar, amb Escape o clicant fora.
+
+DETALLS TÈCNICS
+- Tolerància 1e-9 per a errors de coma flotant.
+- Accepta coma o punt decimal a la resposta.
+- Arrodoniment Math.round(num * escala) / escala.
+- Format de nombres amb coma decimal i sense zeros finals innecessaris.
+- Tot el JavaScript dins d'una IIFE amb "use strict".
+- try/catch al voltant de localStorage.
+- type="button" a tots els botons.
+- Accessibilitat: role="dialog", aria-modal, aria-label, aria-expanded.
+
+LLIURA EL FITXER HTML COMPLET I FUNCIONAL.</div>
+
+    <div class="callout info">
+      <b>Consell:</b> si l'eina de generació retalla el codi, demana-li que continuï
+      a partir d'on s'ha quedat, o divideix el prompt en blocs (estructura, estils,
+      lògica). El fitxer final ha de tenir aproximadament 900–1100 línies.
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. PROPOSTA DE MILLORES
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">2</span> Proposta de millores</h2>
+    <p>
+      Millores ordenades per esforç i impacte. Les primeres són les més senzilles
+      d'integrar i les que més ajuden a l'aula.
+    </p>
+
+    <h3>Millores curtes (1 sessió de treball)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Temporitzador</td>
+          <td>Mostrar el temps transcorregut per sessió i el temps mitjà per exercici.</td>
+          <td>Motivació i seguiment</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Exportar CSV</td>
+          <td>Botó per descarregar els resultats en CSV (nom, curs, exercici, resposta, estat).</td>
+          <td>Full de càlcul del professor</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Mode fosc</td>
+          <td>Botó per canviar entre tema clar i fosc, desat a localStorage.</td>
+          <td>Confort visual</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> So de feedback</td>
+          <td>So breu de correcte/incorrecte amb Web Audio API (sense fitxers externs).</td>
+          <td>Feedback immediat</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Reintentar un sol exercici</td>
+          <td>Botó "Tornar a fer" a cada element de la llista per repetir-lo individualment.</td>
+          <td>Pràctica dirigida</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Millores mitjanes (2–3 sessions)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Nivells de dificultat</td>
+          <td>Presets: "Inicial" (1 decimal, 10-100), "Intermedi" (2-3 decimals), "Avançat" (4-8 decimals, divisions).</td>
+          <td>Adaptació al nivell</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Exportar/Importar sessió</td>
+          <td>Desar la sessió en un fitxer JSON i carregar-la en un altre ordinador.</td>
+          <td>Portabilitat entre dispositius</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Estadístiques per tipus</td>
+          <td>Desglossar encerts per operació (×, ÷), per nombre de decimals i per nombre de zeros.</td>
+          <td>Diagnòstic de dificultats</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Mode repte</td>
+          <td>Sessió cronometrada amb objectiu (ex. 10 exercicis en 2 minuts) i rècord personal.</td>
+          <td>Motivació</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Pissarra de passos</td>
+          <td>Mostrar visualment el desplaçament de la coma pas a pas amb animació.</td>
+          <td>Comprensió conceptual</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Millores avançades (projecte de centre)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Sincronització al núvol</td>
+          <td>Backend senzill (Firebase, Supabase o Google Sheets) per compartir resultats entre dispositius.</td>
+          <td>Treball cooperatiu</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Panell del professor</td>
+          <td>Vista amb tots els alumnes del grup, resultats i evolució temporal.</td>
+          <td>Seguiment de grup</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Generador d'activitats</td>
+          <td>El professor crea activitats personalitzades (tipus, rangs, nombre d'exercicis) i les comparteix amb un codi.</td>
+          <td>Adaptació curricular</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Accessibilitat</td>
+          <td>Mode veu (llegir la pregunta en veu alta), lletra gran, contrast alt, navegació amb teclat completa.</td>
+          <td>Inclusió</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================================================
+       3. ACTIVITATS CREADES PEL PROFESSORAT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">3</span> Activitats creades pel professorat</h2>
+    <p>
+      Activitats pensades per ser configurades directament al programa
+      (operació, decimals, zeros, part entera, nombre d'exercicis) i treballades
+      a l'aula.
+    </p>
+
+    <div class="activitat">
+      <h4>Activitat 1 · Escalfament: multiplicar per 10 i 100</h4>
+      <div class="dades">
+        <span class="tag">5è Primària</span>
+        <span class="tag">10 minuts</span>
+        Operació: multiplicació · Decimals: 1 · Zeros: 2 · Part entera: mixt · Exercicis: 10
+      </div>
+      <ul>
+        <li>Objectiu: desplaçar la coma 1 o 2 llocs a la dreta amb seguretat.</li>
+        <li>Fer la sessió individualment i anotar els errors.</li>
+        <li>Posada en comú: quins errors han estat per no afegir zeros o per moure malament la coma.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 2 · Dividir per 100 amb nombres petits</h4>
+      <div class="dades">
+        <span class="tag">5è-6è Primària</span>
+        <span class="tag">15 minuts</span>
+        Operació: divisió · Decimals: 2 · Zeros: 2 · Part entera: gran · Exercicis: 12
+      </div>
+      <ul>
+        <li>Objectiu: desplaçar la coma 2 llocs a l'esquerra i afegir un 0 si cal.</li>
+        <li>Fer-ho en parelles: un fa l'exercici i l'altre comprova amb la calculadora.</li>
+        <li>Repetir només els incorrectes amb el botó de repàs.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 3 · Nombres amb part entera 0</h4>
+      <div class="dades">
+        <span class="tag">6è Primària</span>
+        <span class="tag">15 minuts</span>
+        Operació: mixt · Decimals: 2 · Zeros: 3 · Part entera: zero · Exercicis: 12
+      </div>
+      <ul>
+        <li>Objectiu: treballar nombres com 0,05 o 0,007 i veure com la coma es desplaça.</li>
+        <li>Fer la sessió i comparar resultats en grup.</li>
+        <li>Reflexió: què passa quan no hi ha prou xifres a l'esquerra de la coma?</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 4 · Divisions amb 4 decimals</h4>
+      <div class="dades">
+        <span class="tag">1r-2n ESO</span>
+        <span class="tag">20 minuts</span>
+        Operació: divisió · Decimals: 4 · Zeros: 3 · Part entera: mixt · Exercicis: 15
+      </div>
+      <ul>
+        <li>Objectiu: consolidar el desplaçament de la coma amb nombres més precisos.</li>
+        <li>Fer la sessió individualment i imprimir els resultats per adjuntar al dossier.</li>
+        <li>Repetir només els incorrectes fins a arribar al 100 %.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 5 · Sessió mixta de consolidació</h4>
+      <div class="dades">
+        <span class="tag">2n-3r ESO</span>
+        <span class="tag">25 minuts</span>
+        Operació: mixt · Decimals: 3 · Zeros: 4 · Part entera: mixt · Exercicis: 20
+      </div>
+      <ul>
+        <li>Objectiu: barrejar multiplicacions i divisions amb unitats de fins a 10000.</li>
+        <li>Fer la sessió, imprimir el resultat i fer una reflexió escrita de 3 línies.</li>
+        <li>Comparar el percentatge d'encerts amb la sessió anterior per veure la millora.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. ACTIVITATS CREADES PER L'ALUMNAT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">4</span> Activitats creades per l'alumnat</h2>
+    <p>
+      Propostes perquè els alumnes es converteixin en creadors de contingut
+      matemàtic i comparteixin les seves sessions amb els companys.
+    </p>
+
+    <div class="activitat">
+      <h4>Activitat A · El repte del company</h4>
+      <div class="dades">
+        <span class="tag">Tot el cicle</span>
+        <span class="tag">Treball en parelles</span>
+      </div>
+      <ul>
+        <li>Cada alumne configura una sessió de 8 exercicis amb les condicions que vulgui.</li>
+        <li>La genera, la guarda amb el seu nom i la intercanvia amb un company.</li>
+        <li>El company la fa i li explica els errors.</li>
+        <li>Després, el creador repeteix els incorrectes per comprovar si el company ha après.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat B · La sessió més difícil</h4>
+      <div class="dades">
+        <span class="tag">ESO</span>
+        <span class="tag">Concurs de grup</span>
+      </div>
+      <ul>
+        <li>Per grups, dissenyen la sessió més difícil possible (8 decimals, 10000, divisions).</li>
+        <li>La generen i la proposen a un altre grup.</li>
+        <li>Guanya el grup que tingui més encerts fent la sessió de l'altre.</li>
+        <li>Reflexió final: quines condicions fan més difícil l'exercici? Per què?</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat C · Detector d'errors</h4>
+      <div class="dades">
+        <span class="tag">6è Primària - 2n ESO</span>
+        <span class="tag">Individual</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 10 exercicis i imprimir els resultats.</li>
+        <li>Marcar a la taula quins errors són de coma, quins de zeros afegits i quins de càlcul.</li>
+        <li>Generar una nova sessió amb les condicions on hi ha hagut més errors.</li>
+        <li>Repetir fins a obtenir un 100 % en aquella condició.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat D · Explica-ho amb un vídeo</h4>
+      <div class="dades">
+        <span class="tag">ESO</span>
+        <span class="tag">Producte audiovisual</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 5 exercicis i capturar la pantalla.</li>
+        <li>Gravar un vídeo curt (1 minut) explicant com es desplaça la coma en un dels exercicis.</li>
+        <li>Compartir el vídeo amb el grup i comentar els punts forts i febles de l'explicació.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat E · La meva progressió</h4>
+      <div class="dades">
+        <span class="tag">Tot el cicle</span>
+        <span class="tag">Portafolis</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 10 exercicis cada setmana amb la mateixa configuració.</li>
+        <li>Imprimir els resultats i desar-los al portafolis.</li>
+        <li>Al final del trimestre, dibuixar un gràfic amb el percentatge d'encerts de cada setmana.</li>
+        <li>Escriure una reflexió: què ha millorat? què cal continuar practicant?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. ORIENTACIONS DIDÀCTIQUES
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">5</span> Orientacions didàctiques</h2>
+
+    <h3>Objectius d'aprenentatge</h3>
+    <ul>
+      <li>Comprendre que multiplicar per 10, 100, 1000... desplaça la coma a la dreta.</li>
+      <li>Comprendre que dividir per 10, 100, 1000... desplaça la coma a l'esquerra.</li>
+      <li>Automatitzar el desplaçament amb nombres decimals de fins a 8 xifres.</li>
+      <li>Detectar i corregir errors propis (afegir zeros, moure malament la coma).</li>
+      <li>Desenvolupar autonomia i autoregulació en la pràctica.</li>
+    </ul>
+
+    <h3>Competències</h3>
+    <ul>
+      <li><b>Matemàtica</b>: càlcul, representació i raonament amb decimals.</li>
+      <li><b>Digital</b>: ús d'una eina interactiva, guardar i recuperar sessions.</li>
+      <li><b>Aprendre a aprendre</b>: repetir només els errors, comparar resultats, reflexionar.</li>
+      <li><b>Social i ciutadana</b>: activitats en parelles i en grup.</li>
+    </ul>
+
+    <h3>Avaluació</h3>
+    <table>
+      <thead>
+        <tr><th>Indicador</th><th>Instrument</th><th>Pes orientatiu</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Percentatge d'encerts en una sessió estàndard</td><td>Informe imprès</td><td>40 %</td></tr>
+        <tr><td>Capacitat de repetir i corregir errors</td><td>Botó de repàs + informe</td><td>20 %</td></tr>
+        <tr><td>Reflexió escrita sobre els errors</td><td>Portafolis</td><td>20 %</td></tr>
+        <tr><td>Participació en activitats cooperatives</td><td>Observació directa</td><td>20 %</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Atenció a la diversitat</h3>
+    <ul>
+      <li><b>Alumnat amb dificultats</b>: començar amb 1 decimal i 1 zero, multiplicació, part entera gran. Repetir només els incorrectes.</li>
+      <li><b>Alumnat amb altes capacitats</b>: divisions amb 4 decimals, 4 zeros, part entera zero, mode mixt, repte cronometrat.</li>
+      <li><b>Alumnat nouvingut</b>: la interfície és molt visual; els nombres i la coma són universals. Es pot acompanyar amb suport oral.</li>
+    </ul>
+
+    <div class="callout">
+      <b>Recomanació:</b> fer servir el programa en sessions curtes de 10–15 minuts,
+      diverses vegades per setmana, més que no pas sessions llargues esporàdiques.
+      La repetició espaiada i el repàs només dels errors és el que més ajuda
+      a consolidar el desplaçament de la coma.
+    </div>
+  </section>
+
+  <footer>
+    Document generat per compartir amb professorat · Programa: «Unitat seguides de zeros amb decimals» ·
+    Llicència educativa oberta · Es pot modificar i adaptar lliurement.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var btn = document.getElementById("copyBtn");
+  var box = document.getElementById("promptBox");
+
+  function copiarText(){
+    // Treure el botó del text
+    var text = box.innerText.replace(/^Copiar\s*/, "").trim();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        feedback();
+      }, function(){
+        fallback(text);
+      });
+    } else {
+      fallback(text);
+    }
+  }
+
+  function fallback(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); feedback(); }
+    catch(e){ alert("No s'ha pogut copiar. Selecciona el text manualment."); }
+    document.body.removeChild(ta);
+  }
+
+  function feedback(){
+    var original = btn.textContent;
+    btn.textContent = "Copiat ✔";
+    btn.classList.add("ok");
+    setTimeout(function(){
+      btn.textContent = original;
+      btn.classList.remove("ok");
+    }, 1600);
+  }
+
+  btn.addEventListener("click", function(e){
+    e.stopPropagation();
+    copiarText();
+  });
+})();
+</script>
+</body>
+</html>

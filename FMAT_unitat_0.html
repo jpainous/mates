@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNITAT SEGUIDA DE ZEROS amb DECIMALS</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --ink:#1e293b; --muted:#64748b;
+    --accent:#2563eb; --ok:#16a34a; --ko:#dc2626;
+    --border:#e2e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink);
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+
+  header{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:14px 18px; background:#fff; border-bottom:1px solid var(--border);
+    box-shadow:0 2px 8px rgba(15,23,42,.05);
+    position:relative; z-index:100;
+  }
+  header h1{
+    font-size:clamp(1.3rem, 2.4vw, 2rem); margin:0; white-space:nowrap;
+    font-weight:800; letter-spacing:-.01em;
+  }
+  header .spacer{flex:1}
+
+  .chip{
+    display:flex; align-items:center; gap:6px; font-size:.85rem;
+    background:#f1f5f9; border:1px solid var(--border); border-radius:999px;
+    padding:5px 12px; white-space:nowrap;
+  }
+  .chip b{font-size:.95rem}
+  .chip.ok b{color:var(--ok)} .chip.ko b{color:var(--ko)}
+  .chip.pct b{color:var(--accent)}
+
+  button{
+    font:inherit; cursor:pointer; border-radius:10px; border:none;
+    padding:9px 14px; font-weight:600; transition:.15s;
+    background:var(--accent); color:#fff;
+  }
+  button:hover{filter:brightness(1.07)}
+  button.secondary{background:#e2e8f0; color:var(--ink)}
+  button.ghost{background:transparent; border:1px solid var(--border); color:var(--ink)}
+  button.warn{background:#f59e0b; color:#fff}
+  button:disabled{opacity:.45; cursor:not-allowed}
+
+  .help-btn{
+    display:flex; align-items:center; gap:6px;
+    background:#fef3c7; color:#92400e; border-radius:10px;
+    padding:9px 14px; font-weight:700; font-size:.9rem;
+    border:1px solid #fde68a; cursor:pointer; user-select:none;
+  }
+  .help-btn:hover{background:#fde68a}
+
+  .rollup-btn{
+    display:flex; align-items:center; gap:8px;
+    background:#e0e7ff; color:#3730a3; border-radius:10px;
+    padding:9px 14px; font-weight:600; font-size:.9rem;
+    border:none; cursor:pointer; user-select:none;
+  }
+  .rollup-btn .arrow{font-size:.8rem; transition:.2s}
+  .rollup-btn[aria-expanded="true"] .arrow{transform:rotate(180deg)}
+
+  .rollup-panel{
+    display:none;
+    position:fixed;
+    top:70px; right:16px;
+    width:380px;
+    max-width:calc(100vw - 32px);
+    max-height:calc(100vh - 90px);
+    overflow-y:auto;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 16px 48px rgba(15,23,42,.25);
+    padding:16px;
+    z-index:9999;
+  }
+  .rollup-panel.open{display:block}
+
+  .rollup-panel h3{margin:0 0 10px; font-size:.9rem; color:var(--accent)}
+  .rollup-panel label{display:block; font-size:.8rem; color:var(--muted); margin:8px 0 4px}
+  .rollup-panel input,.rollup-panel select{
+    width:100%; font:inherit; border-radius:10px; border:1px solid var(--border);
+    padding:8px 10px; background:#fff; color:var(--ink);
+  }
+  .rollup-panel input:focus,.rollup-panel select:focus{
+    outline:2px solid #bfdbfe; border-color:var(--accent);
+  }
+  .rollup-panel .row{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+  .rollup-panel .row > *{flex:1 1 100px}
+  .hint{font-size:.75rem; color:var(--muted); margin-top:6px}
+  .warnbox{
+    background:#fffbeb; border:1px solid #fde68a; color:#92400e;
+    border-radius:10px; padding:8px 10px; font-size:.8rem; margin-top:10px;
+  }
+  .session-info{font-size:.78rem; color:var(--muted); margin-top:8px; line-height:1.4}
+
+  .alumnes-row{
+    display:flex; gap:8px; margin-top:8px; align-items:center;
+  }
+  .alumnes-row select{flex:1}
+  .alumnes-row button{flex:0 0 auto; padding:8px 12px; font-size:.8rem}
+
+  main{
+    flex:1; display:flex; align-items:stretch; justify-content:center;
+    padding:20px; min-height:0; gap:20px;
+  }
+
+  .listbox{
+    width:300px; flex:0 0 300px;
+    display:flex; flex-direction:column;
+    background:#fff; border:2px solid var(--border); border-radius:24px;
+    box-shadow:0 8px 40px rgba(15,23,42,.08);
+    padding:16px; overflow:hidden;
+  }
+  .listbox h2{
+    margin:0 0 10px; font-size:.95rem; color:var(--accent);
+    display:flex; align-items:center; gap:8px;
+  }
+  .listbox h2 .count{
+    font-size:.75rem; font-weight:600; color:var(--muted);
+    background:#f1f5f9; border-radius:999px; padding:2px 8px;
+  }
+  .list{
+    flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px;
+    padding-right:4px;
+  }
+  .list-item{
+    display:flex; align-items:center; gap:8px;
+    padding:8px 10px; border-radius:10px; border:1px solid var(--border);
+    background:#f8fafc; font-size:.85rem; line-height:1.25;
+  }
+  .list-item .num{
+    flex:0 0 26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.75rem; font-weight:700; background:#e2e8f0; color:var(--muted);
+  }
+  .list-item .txt{flex:1; word-break:break-word}
+  .list-item .ic{font-size:1rem}
+
+  .list-item.pendent{opacity:.75}
+  .list-item.en-curs{
+    border-color:var(--accent); background:#eff6ff;
+    box-shadow:0 0 0 2px #bfdbfe inset;
+  }
+  .list-item.en-curs .num{background:var(--accent); color:#fff}
+  .list-item.correcte{border-color:#86efac; background:#f0fdf4;}
+  .list-item.correcte .num{background:var(--ok); color:#fff}
+  .list-item.correcte .ic{color:var(--ok)}
+  .list-item.incorrecte{border-color:#fca5a5; background:#fef2f2;}
+  .list-item.incorrecte .num{background:var(--ko); color:#fff}
+  .list-item.incorrecte .ic{color:var(--ko)}
+
+  .list-empty{
+    color:var(--muted); font-size:.82rem; text-align:center; padding:20px 8px;
+  }
+
+  .list-actions{
+    margin-top:10px; display:flex; flex-direction:column; gap:6px;
+  }
+  .list-actions button{font-size:.82rem; padding:8px 10px}
+
+  .workbox{
+    flex:1; min-width:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:#fff; border:2px solid var(--border); border-radius:24px;
+    box-shadow:0 8px 40px rgba(15,23,42,.08);
+    padding:30px; gap:18px; position:relative;
+  }
+  .op-badge{
+    position:absolute; top:18px; left:22px;
+    font-size:.85rem; font-weight:700; padding:4px 12px; border-radius:999px;
+    background:#e0e7ff; color:#3730a3;
+  }
+  .progress-badge{
+    position:absolute; top:18px; right:22px;
+    font-size:.85rem; font-weight:700; padding:4px 12px; border-radius:999px;
+    background:#f1f5f9; color:var(--muted);
+  }
+  .question{
+    font-size:clamp(2.4rem, 7vw, 5.5rem); font-weight:800; letter-spacing:.02em;
+    text-align:center; line-height:1.15; color:var(--ink);
+    padding:10px 20px;
+  }
+  .answer-row{
+    display:flex; gap:14px; align-items:center; justify-content:center;
+    width:100%; max-width:620px; flex-wrap:wrap;
+  }
+  .answer-row input{
+    flex:1 1 260px; font-size:clamp(1.8rem, 4.5vw, 3rem); font-weight:700;
+    text-align:center; padding:14px 18px; border-radius:16px;
+    border:2px solid var(--border); background:#f8fafc; color:var(--ink);
+  }
+  .answer-row input:focus{outline:none; border-color:var(--accent); background:#fff}
+  .answer-row input:disabled{opacity:.6}
+  .answer-row button{
+    font-size:clamp(1rem, 2vw, 1.3rem); padding:14px 26px; border-radius:16px;
+  }
+  .feedback{
+    min-height:2rem; font-size:clamp(1.2rem, 3vw, 2rem); font-weight:700;
+    text-align:center;
+  }
+  .feedback.ok{color:var(--ok)} .feedback.ko{color:var(--ko)}
+  .hint-big{font-size:clamp(.85rem, 1.6vw, 1.05rem); color:var(--muted); text-align:center}
+
+  .start-btn{
+    font-size:clamp(1.2rem, 3vw, 2rem);
+    padding:18px 48px;
+    border-radius:18px;
+    box-shadow:0 6px 20px rgba(37,99,235,.35);
+  }
+
+  .print-btn{
+    position:absolute; bottom:18px; right:22px;
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    font-size:.85rem; padding:8px 14px; border-radius:10px;
+  }
+  .print-btn:hover{background:#e2e8f0}
+
+  .resultats-big{
+    position:absolute; bottom:18px; left:22px;
+    display:flex; gap:14px; align-items:center;
+    font-size:clamp(1rem, 2vw, 1.4rem); font-weight:800;
+  }
+  .resultats-big .r-ok{color:var(--ok)}
+  .resultats-big .r-ko{color:var(--ko)}
+  .resultats-big .r-pct{color:var(--accent)}
+  .resultats-big .r-label{font-size:.75rem; font-weight:600; color:var(--muted); display:block; text-align:center}
+
+  /* ---------- MODAL D'AJUDA ---------- */
+  .modal-backdrop{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(15,23,42,.55);
+    z-index:10000;
+    align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal{
+    background:#fff;
+    border-radius:18px;
+    max-width:720px; width:100%;
+    max-height:88vh;
+    overflow-y:auto;
+    box-shadow:0 24px 64px rgba(15,23,42,.4);
+    padding:24px 26px;
+    position:relative;
+  }
+  .modal h2{
+    margin:0 0 12px; font-size:1.3rem; color:var(--accent);
+    padding-right:40px;
+  }
+  .modal h3{
+    margin:18px 0 6px; font-size:1rem; color:var(--ink);
+  }
+  .modal p, .modal li{font-size:.92rem; line-height:1.5; color:var(--ink)}
+  .modal ul{margin:6px 0 10px; padding-left:22px}
+  .modal code{
+    background:#f1f5f9; border:1px solid var(--border); border-radius:6px;
+    padding:1px 6px; font-size:.85em;
+  }
+  .modal-close{
+    position:absolute; top:14px; right:14px;
+    width:36px; height:36px; border-radius:50%;
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    font-size:1.1rem; font-weight:700; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; padding:0;
+  }
+  .modal-close:hover{background:#e2e8f0}
+  .modal-footer{
+    margin-top:20px; display:flex; justify-content:flex-end;
+  }
+  .modal-footer button{padding:10px 22px}
+
+  @media (max-width:900px){
+    main{flex-direction:column; gap:14px}
+    .listbox{width:100%; flex:0 0 auto; max-height:260px}
+    .resultats-big{position:static; margin-top:8px}
+    .print-btn{position:static; margin-top:8px}
+  }
+  @media (max-width:640px){
+    .chip{font-size:.75rem; padding:4px 9px}
+    .workbox{padding:18px; border-radius:18px}
+    .rollup-panel{width:340px; top:60px; right:8px}
+    .modal{padding:18px 16px}
+    .modal h2{font-size:1.1rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UNITAT SEGUIDA DE ZEROS amb DECIMALS</h1>
+  <div class="spacer"></div>
+
+  <div class="chip ok">✔ <b id="stOk">0</b></div>
+  <div class="chip ko">✘ <b id="stKo">0</b></div>
+  <div class="chip pct">% <b id="stPct">—</b></div>
+  <div class="chip" id="chipSessio">Sense sessió</div>
+
+  <button class="help-btn" id="btnAjuda" type="button">? Ajuda</button>
+
+  <button class="rollup-btn" id="rollupBtn" aria-expanded="false" type="button">
+    ⚙ Configuració <span class="arrow">▾</span>
+  </button>
+</header>
+
+<!-- ================= MODAL D'AJUDA ================= -->
+<div class="modal-backdrop" id="modalAjuda" role="dialog" aria-modal="true" aria-labelledby="ajudaTitol">
+  <div class="modal">
+    <button class="modal-close" id="btnTancarAjuda" type="button" aria-label="Tancar ajuda">✕</button>
+    <h2 id="ajudaTitol">Com funciona el programa</h2>
+
+    <p>
+      Aquest programa serveix per practicar el càlcul de <b>multiplicacions i divisions
+      per la unitat seguida de zeros</b> (10, 100, 1000, 10000) amb nombres decimals.
+      L'objectiu és aprendre a <b>desplaçar la coma</b> cap a la dreta (multiplicar)
+      o cap a l'esquerra (dividir).
+    </p>
+
+    <h3>1. Configurar la sessió</h3>
+    <p>Prem el botó <code>⚙ Configuració</code> a la part superior dreta. Dins trobaràs:</p>
+    <ul>
+      <li><b>Nom i curs</b> de l'alumne/a.</li>
+      <li><b>Operació</b>: multiplicació (×), divisió (÷) o mixt.</li>
+      <li><b>Nombre de decimals</b> dels nombres (1–8). A la divisió el màxim és 4.</li>
+      <li><b>Zeros de la unitat</b>: 10, 100, 1000 o 10000.</li>
+      <li><b>Part entera dels nombres</b>: només 0 (0,xxx), sempre &gt; 0, o mixt.</li>
+      <li><b>Nombre d'exercicis</b> de la sessió (1–50).</li>
+    </ul>
+
+    <h3>2. Generar la sessió</h3>
+    <p>
+      Un cop configurat, prem <code>Generar sessió</code>. Es crearan tots els exercicis
+      seguits i apareixeran a la llista de l'esquerra.
+    </p>
+
+    <h3>3. Fer els exercicis</h3>
+    <ul>
+      <li>Prem <code>▶ Començar</code> per iniciar la sessió.</li>
+      <li>Escriu el resultat al camp i prem <code>Comprovar</code> (o Enter).</li>
+      <li>Prem <code>Següent</code> per passar a l'exercici següent.</li>
+      <li>A la llista de l'esquerra veuràs cada exercici amb el seu estat:
+        <b>·</b> pendent, <b>▶</b> en curs, <b>✔</b> correcte, <b>✘</b> incorrecte.</li>
+    </ul>
+
+    <h3>4. Repetir només els incorrectes</h3>
+    <p>
+      Quan hagis acabat, el botó <code>↻ Repetir només els incorrectes</code> (a sota de la llista)
+      et permetrà tornar a fer només els exercicis que has fallat.
+    </p>
+
+    <h3>5. Nova sessió amb exercicis nous</h3>
+    <p>
+      El botó <code>✚ Nova sessió amb exercicis nous</code> genera una sessió completa nova
+      (amb el mateix nombre d'exercicis configurat) però amb nombres i operacions diferents.
+      Només agafa la configuració, no els exercicis que hagis fet.
+    </p>
+
+    <h3>6. Guardar i recuperar</h3>
+    <ul>
+      <li><code>Guardar</code>: desa la sessió de l'alumne/a en aquest ordinador (navegador).</li>
+      <li><code>Recuperar</code>: torna a carregar la sessió desada de l'alumne/a.</li>
+      <li>Al desplegable <b>Alumnes guardats</b> pots triar qualsevol alumne que hagi fet servir aquest ordinador.</li>
+      <li><code>Nova</code>: esborra la sessió actual i en comença una de nova.</li>
+    </ul>
+
+    <h3>7. Imprimir resultats</h3>
+    <p>
+      El botó <code>🖨 Imprimir resultats</code> (a baix a la dreta de la capsa de treball)
+      obre un informe amb el nom, curs, data, resum i una taula amb tots els exercicis
+      i el seu estat. Es pot imprimir o desar com a PDF.
+    </p>
+
+    <h3>Consells</h3>
+    <ul>
+      <li>Multiplicar per 10, 100, 1000... → <b>desplaça la coma a la dreta</b> tants llocs com zeros.</li>
+      <li>Dividir per 10, 100, 1000... → <b>desplaça la coma a l'esquerra</b> tants llocs com zeros.</li>
+      <li>Si et falta un decimal, afegeix un zero. Si en sobra, elimina'l.</li>
+      <li>Pots escriure la resposta amb coma o amb punt decimal.</li>
+    </ul>
+
+    <div class="modal-footer">
+      <button id="btnTancarAjuda2" type="button">Tancar</button>
+    </div>
+  </div>
+</div>
+
+<div class="rollup-panel" id="rollupPanel" role="dialog" aria-label="Configuració">
+  <h3>Sessió</h3>
+  <label for="nom">Nom de l'alumne/a</label>
+  <input id="nom" placeholder="Escriu el teu nom">
+  <label for="curs">Curs</label>
+  <select id="curs">
+    <option value="">— Selecciona —</option>
+    <option>5è Primària</option>
+    <option>6è Primària</option>
+    <option>1r ESO</option>
+    <option>2n ESO</option>
+    <option>3r ESO</option>
+    <option>4t ESO</option>
+  </select>
+
+  <label for="alumnesGuardats">Alumnes guardats en aquest ordinador</label>
+  <div class="alumnes-row">
+    <select id="alumnesGuardats">
+      <option value="">— Cap alumne guardat —</option>
+    </select>
+    <button id="btnCarregarAlumne" class="secondary" type="button">Carregar</button>
+  </div>
+  <div class="hint">Es desa automàticament una sessió per cada alumne en aquest navegador.</div>
+
+  <div class="row">
+    <button id="btnGuardar" class="secondary" type="button">Guardar</button>
+    <button id="btnRecuperar" class="ghost" type="button">Recuperar</button>
+    <button id="btnNova" class="ghost" type="button">Nova</button>
+  </div>
+  <div class="session-info" id="sessionInfo"></div>
+  <div class="warnbox" id="warnBox" style="display:none">
+    No hi ha cap sessió guardada en aquest navegador.
+  </div>
+
+  <h3 style="margin-top:16px">Activitat</h3>
+  <label for="operacio">Operació</label>
+  <select id="operacio">
+    <option value="mult">Multiplicació (×)</option>
+    <option value="div">Divisió (÷)</option>
+    <option value="mix">Mixt (× i ÷)</option>
+  </select>
+
+  <label for="decimals">Nombre de decimals (1–8)</label>
+  <select id="decimals">
+    <option value="1">1 decimal</option>
+    <option value="2" selected>2 decimals</option>
+    <option value="3">3 decimals</option>
+    <option value="4">4 decimals</option>
+    <option value="5">5 decimals</option>
+    <option value="6">6 decimals</option>
+    <option value="7">7 decimals</option>
+    <option value="8">8 decimals</option>
+  </select>
+  <div class="hint" id="decHint">A la divisió el màxim és 4 decimals.</div>
+
+  <label for="zeros">Zeros de la unitat (10, 100, 1000...)</label>
+  <select id="zeros">
+    <option value="1">1 zero (10)</option>
+    <option value="2" selected>2 zeros (100)</option>
+    <option value="3">3 zeros (1000)</option>
+    <option value="4">4 zeros (10000)</option>
+  </select>
+
+  <label for="partEnt">Part entera dels nombres</label>
+  <select id="partEnt">
+    <option value="mix" selected>Mixt (0 i >0)</option>
+    <option value="zero">Només part entera 0 (0,xxx)</option>
+    <option value="gran">Sempre part entera > 0</option>
+  </select>
+  <div class="hint" id="partEntHint">Amb «Mixt» poden sortir nombres com 0,05 o 12,34.</div>
+
+  <h3 style="margin-top:16px">Sessió automàtica</h3>
+  <label for="numExercicis">Nombre d'exercicis de la sessió</label>
+  <input id="numExercicis" type="number" min="1" max="50" value="10">
+  <div class="hint">Es generaran tots els exercicis seguits amb la configuració de dalt.</div>
+  <div class="row">
+    <button id="btnGenerarSessio" type="button">Generar sessió</button>
+  </div>
+</div>
+
+<main>
+  <aside class="listbox">
+    <h2>Exercicis <span class="count" id="listCount">0</span></h2>
+    <div class="list" id="list"></div>
+    <div class="list-actions">
+      <button id="btnRepetirIncorrectes" class="warn" type="button" disabled>
+        ↻ Repetir només els incorrectes (<span id="numIncorrectes">0</span>)
+      </button>
+      <button id="btnNovaAmbConfig" class="secondary" type="button" disabled>
+        ✚ Nova sessió amb exercicis nous
+      </button>
+    </div>
+  </aside>
+
+  <div class="workbox">
+    <div class="op-badge" id="opBadge">—</div>
+    <div class="progress-badge" id="progressBadge" style="display:none">—</div>
+    <div class="question" id="question">A punt per començar</div>
+
+    <button id="btnComencar" class="start-btn" type="button">▶ Començar</button>
+
+    <div class="answer-row" id="answerRow" style="display:none">
+      <input id="resposta" inputmode="decimal" placeholder="Resultat" disabled>
+      <button id="btnComprovar" type="button" disabled>Comprovar</button>
+      <button id="btnSeguent" type="button" class="secondary" disabled>Següent</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="hint-big" id="hint"></div>
+
+    <div class="resultats-big" id="resultatsBig">
+      <div><span class="r-ok" id="rbOk">0</span><span class="r-label">✔ correctes</span></div>
+      <div><span class="r-ko" id="rbKo">0</span><span class="r-label">✘ incorrectes</span></div>
+      <div><span class="r-pct" id="rbPct">—</span><span class="r-label">% encerts</span></div>
+    </div>
+
+    <button class="print-btn" id="btnImprimir" type="button">🖨 Imprimir resultats</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var INDEX_KEY = "zeros_decimals_index_v10";
+  var PREFIX = "zeros_decimals_sessio_v10_";
+
+  var estat = {
+    nom: "", curs: "",
+    operacio: "mult", decimals: 2, zeros: 2,
+    partEnt: "mix",
+    ok: 0, ko: 0, log: [],
+    activa: false,
+    pregunta: null, respostaEsperada: null,
+    exercicis: [],
+    indexActual: -1,
+    mode: "normal"
+  };
+
+  function $(id){ return document.getElementById(id); }
+
+  var dom = {
+    nom: $("nom"), curs: $("curs"),
+    alumnesGuardats: $("alumnesGuardats"), btnCarregarAlumne: $("btnCarregarAlumne"),
+    operacio: $("operacio"), decimals: $("decimals"), zeros: $("zeros"),
+    partEnt: $("partEnt"), partEntHint: $("partEntHint"),
+    decHint: $("decHint"),
+    numExercicis: $("numExercicis"), btnGenerarSessio: $("btnGenerarSessio"),
+    rollupBtn: $("rollupBtn"), rollupPanel: $("rollupPanel"),
+    btnAjuda: $("btnAjuda"),
+    modalAjuda: $("modalAjuda"),
+    btnTancarAjuda: $("btnTancarAjuda"),
+    btnTancarAjuda2: $("btnTancarAjuda2"),
+    btnGuardar: $("btnGuardar"), btnRecuperar: $("btnRecuperar"), btnNova: $("btnNova"),
+    sessionInfo: $("sessionInfo"), warnBox: $("warnBox"),
+    btnComencar: $("btnComencar"),
+    answerRow: $("answerRow"),
+    stOk: $("stOk"), stKo: $("stKo"), stPct: $("stPct"), chipSessio: $("chipSessio"),
+    opBadge: $("opBadge"), progressBadge: $("progressBadge"),
+    question: $("question"),
+    resposta: $("resposta"), btnComprovar: $("btnComprovar"), btnSeguent: $("btnSeguent"),
+    feedback: $("feedback"), hint: $("hint"),
+    list: $("list"), listCount: $("listCount"),
+    rbOk: $("rbOk"), rbKo: $("rbKo"), rbPct: $("rbPct"),
+    btnImprimir: $("btnImprimir"),
+    btnRepetirIncorrectes: $("btnRepetirIncorrectes"),
+    numIncorrectes: $("numIncorrectes"),
+    btnNovaAmbConfig: $("btnNovaAmbConfig")
+  };
+
+  function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function formatNum(n){
+    var s = Number(n).toFixed(10).replace(/0+$/,"").replace(/\.$/,"");
+    return s.replace(".", ",");
+  }
+
+  function parseResposta(str){
+    if (!str) return NaN;
+    return Number(String(str).trim().replace(",", "."));
+  }
+
+  function actualitzarEstadistiques(){
+    dom.stOk.textContent = estat.ok;
+    dom.stKo.textContent = estat.ko;
+    var total = estat.ok + estat.ko;
+    var pct = total ? Math.round((estat.ok/total)*100)+"%" : "—";
+    dom.stPct.textContent = pct;
+    dom.rbOk.textContent = estat.ok;
+    dom.rbKo.textContent = estat.ko;
+    dom.rbPct.textContent = pct;
+    dom.chipSessio.textContent = estat.nom
+      ? (estat.nom + (estat.curs ? " · "+estat.curs : ""))
+      : "Sense sessió";
+  }
+
+  function mostrarSessio(){
+    dom.sessionInfo.textContent = estat.nom
+      ? ("Sessió: "+estat.nom+" · "+(estat.curs||"sense curs")+" · "+estat.ok+" ✔ / "+estat.ko+" ✘")
+      : "Encara no has guardat cap sessió.";
+  }
+
+  function mostrarPantallaInici(){
+    dom.question.textContent = "A punt per començar";
+    dom.opBadge.textContent = "—";
+    dom.progressBadge.style.display = "none";
+    dom.btnComencar.style.display = "";
+    dom.answerRow.style.display = "none";
+    dom.feedback.textContent = "";
+    dom.feedback.className = "feedback";
+    dom.hint.textContent = "";
+  }
+
+  function mostrarPantallaActivitat(){
+    dom.btnComencar.style.display = "none";
+    dom.answerRow.style.display = "flex";
+    dom.progressBadge.style.display = "";
+  }
+
+  /* ------------------------------------------------------------
+     GENERACIÓ DE NOMBRE DECIMAL
+     ------------------------------------------------------------ */
+  function generarNombre(decimals, mode){
+    var escala = Math.pow(10, decimals);
+    var max = escala - 1;
+    var min = Math.pow(10, decimals - 1);
+
+    var usarZero;
+    if (mode === "zero") usarZero = true;
+    else if (mode === "gran") usarZero = false;
+    else usarZero = Math.random() < 0.5;
+
+    var num;
+    if (usarZero){
+      num = randInt(min, max) / escala;
+    } else {
+      var maxGran = escala * 100 - 1;
+      var minGran = escala;
+      num = randInt(minGran, maxGran) / escala;
+    }
+    return Math.round(num * escala) / escala;
+  }
+
+  function generarPreguntaAmb(config){
+    var op = config.operacio === "mix"
+      ? (Math.random() < 0.5 ? "mult" : "div")
+      : config.operacio;
+
+    var zeros = randInt(1, config.zeros);
+    var unitat = Math.pow(10, zeros);
+
+    var decimals = randInt(1, config.decimals);
+    if (op === "div") decimals = Math.min(decimals, 4);
+
+    var num = generarNombre(decimals, config.partEnt);
+
+    var text, esperat;
+    if (op === "mult"){
+      text = formatNum(num)+" × "+unitat;
+      esperat = num * unitat;
+    } else {
+      text = formatNum(num)+" ÷ "+unitat;
+      esperat = num / unitat;
+    }
+    return { text: text, op: op, esperat: esperat };
+  }
+
+  function llegirConfig(){
+    var config = {
+      operacio: dom.operacio.value,
+      decimals: Number(dom.decimals.value),
+      zeros: Number(dom.zeros.value),
+      partEnt: dom.partEnt.value
+    };
+    if (config.operacio === "div" && config.decimals > 4){
+      config.decimals = 4;
+      dom.decimals.value = 4;
+    }
+    return config;
+  }
+
+  /* ------------------------------------------------------------
+     GENERAR SESSIÓ COMPLETA (N exercicis)
+     ------------------------------------------------------------ */
+  function generarSessio(){
+    var n = parseInt(dom.numExercicis.value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    dom.numExercicis.value = n;
+
+    var config = llegirConfig();
+
+    estat.exercicis = [];
+    for (var i = 0; i < n; i++){
+      var p = generarPreguntaAmb(config);
+      estat.exercicis.push({
+        text: p.text, op: p.op, esperat: p.esperat, estat: "pendent"
+      });
+    }
+
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.mode = "normal";
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Sessió generada: " + n + " exercicis";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar";
+    tancarRollup();
+  }
+
+  /* ------------------------------------------------------------
+     NOVA SESSIÓ AMB EXERCICIS NOUS (SEMPRE LA TOTALITAT)
+     ------------------------------------------------------------ */
+  function novaSessioAmbConfig(){
+    // Sempre agafem el nombre d'exercicis configurat a numExercicis,
+    // no els exercicis que quedin actius ni els incorrectes.
+    var n = parseInt(dom.numExercicis.value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    dom.numExercicis.value = n;
+
+    var config = llegirConfig();
+
+    estat.exercicis = [];
+    for (var i = 0; i < n; i++){
+      var p = generarPreguntaAmb(config);
+      estat.exercicis.push({
+        text: p.text, op: p.op, esperat: p.esperat, estat: "pendent"
+      });
+    }
+
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.activa = false;
+    estat.mode = "normal";
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Nova sessió generada: " + n + " exercicis nous";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar";
+  }
+
+  /* ------------------------------------------------------------
+     REPETIR NOMÉS ELS INCORRECTES
+     ------------------------------------------------------------ */
+  function repetirIncorrectes(){
+    var incorrectes = [];
+    for (var i = 0; i < estat.exercicis.length; i++){
+      if (estat.exercicis[i].estat === "incorrecte"){
+        incorrectes.push({
+          text: estat.exercicis[i].text,
+          op: estat.exercicis[i].op,
+          esperat: estat.exercicis[i].esperat,
+          estat: "pendent"
+        });
+      }
+    }
+    if (!incorrectes.length) return;
+
+    estat.exercicis = incorrectes;
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.activa = false;
+    estat.mode = "repas";
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Repàs: " + incorrectes.length + " exercicis incorrectes";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar repàs";
+  }
+
+  /* ------------------------------------------------------------
+     LLISTA
+     ------------------------------------------------------------ */
+  function renderLlista(){
+    dom.listCount.textContent = estat.exercicis.length;
+    if (!estat.exercicis.length){
+      dom.list.innerHTML = '<div class="list-empty">No hi ha cap sessió generada.<br>Obre «Configuració» i prem «Generar sessió».</div>';
+    } else {
+      var html = "";
+      for (var i = 0; i < estat.exercicis.length; i++){
+        var ex = estat.exercicis[i];
+        var ic = "";
+        if (ex.estat === "correcte") ic = "✔";
+        else if (ex.estat === "incorrecte") ic = "✘";
+        else if (ex.estat === "en-curs") ic = "▶";
+        else ic = "·";
+
+        html += '<div class="list-item '+ex.estat+'" data-index="'+i+'">'
+              +   '<span class="num">'+(i+1)+'</span>'
+              +   '<span class="txt">'+ex.text+'</span>'
+              +   '<span class="ic">'+ic+'</span>'
+              + '</div>';
+      }
+      dom.list.innerHTML = html;
+
+      if (estat.indexActual >= 0){
+        var el = dom.list.querySelector('.list-item[data-index="'+estat.indexActual+'"]');
+        if (el && el.scrollIntoView){
+          el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+    }
+
+    var numInc = 0;
+    for (var j = 0; j < estat.exercicis.length; j++){
+      if (estat.exercicis[j].estat === "incorrecte") numInc++;
+    }
+    dom.numIncorrectes.textContent = numInc;
+    dom.btnRepetirIncorrectes.disabled = (numInc === 0);
+    dom.btnNovaAmbConfig.disabled = (estat.exercicis.length === 0);
+  }
+
+  /* ------------------------------------------------------------
+     NAVEGACIÓ
+     ------------------------------------------------------------ */
+  function comencarActivitat(){
+    estat.nom = dom.nom.value.trim();
+    estat.curs = dom.curs.value;
+
+    if (!estat.exercicis.length){
+      dom.numExercicis.value = 10;
+      generarSessio();
+    }
+
+    estat.activa = true;
+    mostrarPantallaActivitat();
+    anarAExercici(0);
+    actualitzarEstadistiques();
+    mostrarSessio();
+    tancarRollup();
+  }
+
+  function anarAExercici(index){
+    if (index < 0) index = 0;
+    if (index >= estat.exercicis.length) index = estat.exercicis.length - 1;
+
+    if (estat.indexActual >= 0 && estat.indexActual < estat.exercicis.length){
+      var ant = estat.exercicis[estat.indexActual];
+      if (ant.estat === "en-curs") ant.estat = "pendent";
+    }
+
+    estat.indexActual = index;
+    var ex = estat.exercicis[index];
+    ex.estat = "en-curs";
+
+    estat.pregunta = { text: ex.text, op: ex.op };
+    estat.respostaEsperada = ex.esperat;
+
+    dom.question.textContent = ex.text;
+    dom.opBadge.textContent = ex.op === "mult" ? "Multiplicació ×" : "Divisió ÷";
+    dom.progressBadge.textContent = "Exercici " + (index+1) + " / " + estat.exercicis.length;
+
+    dom.resposta.value = "";
+    dom.resposta.disabled = false;
+    dom.btnComprovar.disabled = false;
+    dom.btnSeguent.disabled = true;
+    dom.feedback.textContent = "";
+    dom.feedback.className = "feedback";
+    dom.hint.textContent = ex.op === "mult"
+      ? "Multiplica desplaçant la coma cap a la dreta."
+      : "Divideix desplaçant la coma cap a l'esquerra.";
+
+    renderLlista();
+    dom.resposta.focus();
+  }
+
+  function comprovar(){
+    if (!estat.pregunta || estat.indexActual < 0) return;
+    var resposta = parseResposta(dom.resposta.value);
+    var esperat = estat.respostaEsperada;
+
+    if (isNaN(resposta)){
+      dom.feedback.textContent = "Escriu un nombre vàlid.";
+      dom.feedback.className = "feedback ko";
+      return;
+    }
+
+    var ok = Math.abs(resposta-esperat) < 1e-9;
+    var ex = estat.exercicis[estat.indexActual];
+
+    if (ok){
+      estat.ok++;
+      ex.estat = "correcte";
+      dom.feedback.textContent = "✔ Correcte!";
+      dom.feedback.className = "feedback ok";
+      estat.log.push({ ok:true, text: ex.text+" = "+formatNum(esperat) });
+    } else {
+      estat.ko++;
+      ex.estat = "incorrecte";
+      dom.feedback.textContent = "✘ Incorrecte. La resposta és "+formatNum(esperat)+".";
+      dom.feedback.className = "feedback ko";
+      estat.log.push({ ok:false, text: ex.text+" = "+formatNum(esperat)+" (has posat "+dom.resposta.value+")" });
+    }
+
+    dom.resposta.disabled = true;
+    dom.btnComprovar.disabled = true;
+    dom.btnSeguent.disabled = false;
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+  }
+
+  function seguent(){
+    if (!estat.activa) return;
+    if (estat.indexActual + 1 < estat.exercicis.length){
+      anarAExercici(estat.indexActual + 1);
+    } else {
+      dom.feedback.textContent = "Sessió acabada! ✔ "+estat.ok+" · ✘ "+estat.ko;
+      dom.feedback.className = "feedback ok";
+      dom.resposta.disabled = true;
+      dom.btnComprovar.disabled = true;
+      dom.btnSeguent.disabled = true;
+      dom.hint.textContent = "Pots repetir els incorrectes, generar una sessió nova o imprimir els resultats.";
+      estat.activa = false;
+      dom.btnComencar.style.display = "";
+      dom.btnComencar.textContent = "▶ Nova sessió";
+      dom.answerRow.style.display = "none";
+      dom.progressBadge.style.display = "none";
+      renderLlista();
+    }
+  }
+
+  /* ------------------------------------------------------------
+     GUARDAR / RECUPERAR PER ALUMNE
+     ------------------------------------------------------------ */
+  function llegirIndex(){
+    try {
+      var raw = localStorage.getItem(INDEX_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+
+  function desarIndex(arr){
+    try { localStorage.setItem(INDEX_KEY, JSON.stringify(arr)); } catch(e){}
+  }
+
+  function refrescarSelectorAlumnes(){
+    var alumnes = llegirIndex();
+    var sel = dom.alumnesGuardats;
+    var actual = sel.value;
+    sel.innerHTML = '<option value="">— Cap alumne guardat —</option>';
+    for (var i = 0; i < alumnes.length; i++){
+      var opt = document.createElement("option");
+      opt.value = alumnes[i];
+      opt.textContent = alumnes[i];
+      sel.appendChild(opt);
+    }
+    if (actual && alumnes.indexOf(actual) !== -1) sel.value = actual;
+  }
+
+  function guardarSessio(){
+    estat.nom = dom.nom.value.trim();
+    estat.curs = dom.curs.value;
+    estat.operacio = dom.operacio.value;
+    estat.decimals = Number(dom.decimals.value);
+    estat.zeros = Number(dom.zeros.value);
+    estat.partEnt = dom.partEnt.value;
+
+    if (!estat.nom){
+      dom.feedback.textContent = "Escriu el nom de l'alumne/a abans de guardar.";
+      dom.feedback.className = "feedback ko";
+      return;
+    }
+
+    var key = PREFIX + estat.nom;
+    try { localStorage.setItem(key, JSON.stringify(estat)); } catch(e){}
+
+    var alumnes = llegirIndex();
+    if (alumnes.indexOf(estat.nom) === -1){
+      alumnes.push(estat.nom);
+      alumnes.sort();
+      desarIndex(alumnes);
+    }
+    refrescarSelectorAlumnes();
+    dom.alumnesGuardats.value = estat.nom;
+
+    dom.warnBox.style.display = "none";
+    mostrarSessio();
+    actualitzarEstadistiques();
+    dom.feedback.textContent = "Sessió guardada per a " + estat.nom + ".";
+    dom.feedback.className = "feedback ok";
+    setTimeout(function(){
+      if (dom.feedback.textContent.indexOf("Sessió guardada") === 0){
+        dom.feedback.textContent = "";
+        dom.feedback.className = "feedback";
+      }
+    }, 1800);
+  }
+
+  function carregarAlumne(nom){
+    if (!nom) return;
+    var raw = null;
+    try { raw = localStorage.getItem(PREFIX + nom); } catch(e){}
+    if (!raw){
+      dom.warnBox.style.display = "block";
+      return;
+    }
+    try {
+      var dades = JSON.parse(raw);
+      Object.assign(estat, dades);
+      dom.nom.value = estat.nom || "";
+      dom.curs.value = estat.curs || "";
+      dom.operacio.value = estat.operacio || "mult";
+      dom.decimals.value = estat.decimals || 2;
+      dom.zeros.value = estat.zeros || 2;
+      dom.partEnt.value = estat.partEnt || "mix";
+      if (estat.numExercicis) dom.numExercicis.value = estat.numExercicis;
+      dom.warnBox.style.display = "none";
+      actualitzarEstadistiques();
+      mostrarSessio();
+      renderLlista();
+      dom.feedback.textContent = "Sessió de " + nom + " recuperada.";
+      dom.feedback.className = "feedback ok";
+      setTimeout(function(){
+        if (dom.feedback.textContent.indexOf("Sessió de") === 0){
+          dom.feedback.textContent = "";
+          dom.feedback.className = "feedback";
+        }
+      }, 1800);
+    } catch(e){ dom.warnBox.style.display = "block"; }
+  }
+
+  function recuperarSessio(){
+    var nom = dom.nom.value.trim() || dom.alumnesGuardats.value;
+    if (!nom){
+      dom.warnBox.style.display = "block";
+      return;
+    }
+    carregarAlumne(nom);
+  }
+
+  function novaSessio(){
+    if (!confirm("Vols crear una sessió nova? Es perdrà el progrés actual no guardat.")) return;
+
+    estat.nom=""; estat.curs="";
+    estat.ok=0; estat.ko=0; estat.log=[];
+    estat.activa=false; estat.pregunta=null; estat.respostaEsperada=null;
+    estat.exercicis=[]; estat.indexActual=-1;
+    estat.mode="normal";
+
+    dom.nom.value=""; dom.curs.value="";
+    dom.operacio.value="mult"; dom.decimals.value=2; dom.zeros.value=2;
+    dom.partEnt.value="mix";
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.warnBox.style.display = "none";
+  }
+
+  /* ------------------------------------------------------------
+     IMPRIMIR RESULTATS
+     ------------------------------------------------------------ */
+  function imprimirResultats(){
+    var nom = estat.nom || dom.nom.value.trim() || "(sense nom)";
+    var curs = estat.curs || dom.curs.value || "(sense curs)";
+    var total = estat.exercicis.length;
+    var fets = estat.ok + estat.ko;
+    var pct = fets ? Math.round((estat.ok/fets)*100)+"%" : "—";
+    var data = new Date().toLocaleString("ca-ES");
+    var tipus = estat.mode === "repas" ? "Repàs d'incorrectes" : "Sessió normal";
+
+    var files = "";
+    for (var i = 0; i < estat.exercicis.length; i++){
+      var ex = estat.exercicis[i];
+      var estatTxt = "";
+      if (ex.estat === "correcte") estatTxt = "✔ Correcte";
+      else if (ex.estat === "incorrecte") estatTxt = "✘ Incorrecte";
+      else if (ex.estat === "en-curs") estatTxt = "▶ En curs";
+      else estatTxt = "· Pendent";
+
+      files += "<tr>"
+            +  "<td>" + (i+1) + "</td>"
+            +  "<td>" + ex.text + "</td>"
+            +  "<td>" + formatNum(ex.esperat) + "</td>"
+            +  "<td>" + estatTxt + "</td>"
+            + "</tr>";
+    }
+
+    var html =
+      "<!DOCTYPE html><html lang='ca'><head><meta charset='UTF-8'>"
+      + "<title>Resultats - " + nom + "</title>"
+      + "<style>"
+      + "body{font-family:system-ui,Arial,sans-serif;padding:24px;color:#1e293b}"
+      + "h1{font-size:1.4rem;margin:0 0 4px}"
+      + ".meta{color:#64748b;font-size:.9rem;margin-bottom:16px}"
+      + ".resum{display:flex;gap:18px;margin:12px 0 20px;font-weight:700}"
+      + ".resum .ok{color:#16a34a}.resum .ko{color:#dc2626}.resum .pct{color:#2563eb}"
+      + "table{border-collapse:collapse;width:100%;font-size:.9rem}"
+      + "th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}"
+      + "th{background:#f1f5f9}"
+      + "tr:nth-child(even){background:#f8fafc}"
+      + "</style></head><body>"
+      + "<h1>Resultats de la sessió</h1>"
+      + "<div class='meta'>Alumne/a: <b>" + nom + "</b> · Curs: <b>" + curs + "</b> · Data: " + data + " · Tipus: " + tipus + "</div>"
+      + "<div class='resum'>"
+      +   "<span class='ok'>✔ " + estat.ok + " correctes</span>"
+      +   "<span class='ko'>✘ " + estat.ko + " incorrectes</span>"
+      +   "<span class='pct'>" + pct + " encerts</span>"
+      +   "<span>Total: " + total + " exercicis</span>"
+      + "</div>"
+      + "<table><thead><tr><th>#</th><th>Operació</th><th>Resposta correcta</th><th>Estat</th></tr></thead>"
+      + "<tbody>" + files + "</tbody></table>"
+      + "</body></html>";
+
+    var win = window.open("", "_blank");
+    if (!win){
+      alert("El navegador ha bloquejat la finestra d'impressió. Permet les finestres emergents per a aquesta pàgina.");
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(function(){ win.print(); }, 400);
+  }
+
+  /* ---------- MODAL D'AJUDA ---------- */
+  function obrirAjuda(){
+    dom.modalAjuda.classList.add("open");
+  }
+  function tancarAjuda(){
+    dom.modalAjuda.classList.remove("open");
+  }
+  dom.btnAjuda.addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    obrirAjuda();
+  });
+  dom.btnTancarAjuda.addEventListener("click", tancarAjuda);
+  dom.btnTancarAjuda2.addEventListener("click", tancarAjuda);
+  dom.modalAjuda.addEventListener("click", function(e){
+    if (e.target === dom.modalAjuda) tancarAjuda();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dom.modalAjuda.classList.contains("open")) tancarAjuda();
+  });
+
+  /* ---------- ROLLUP ---------- */
+  function obrirRollup(){
+    dom.rollupPanel.classList.add("open");
+    dom.rollupBtn.setAttribute("aria-expanded","true");
+  }
+  function tancarRollup(){
+    dom.rollupPanel.classList.remove("open");
+    dom.rollupBtn.setAttribute("aria-expanded","false");
+  }
+  function toggleRollup(){
+    if (dom.rollupPanel.classList.contains("open")) tancarRollup();
+    else obrirRollup();
+  }
+
+  dom.rollupBtn.addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    toggleRollup();
+  });
+  dom.rollupPanel.addEventListener("click", function(e){ e.stopPropagation(); });
+  document.addEventListener("click", function(e){
+    if (!dom.rollupPanel.classList.contains("open")) return;
+    if (dom.rollupPanel.contains(e.target) || dom.rollupBtn.contains(e.target)) return;
+    tancarRollup();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dom.rollupPanel.classList.contains("open")) tancarRollup();
+  });
+
+  /* ---------- ESDEVENIMENTS ---------- */
+  dom.btnGuardar.addEventListener("click", guardarSessio);
+  dom.btnRecuperar.addEventListener("click", recuperarSessio);
+  dom.btnNova.addEventListener("click", novaSessio);
+  dom.btnGenerarSessio.addEventListener("click", generarSessio);
+  dom.btnComencar.addEventListener("click", comencarActivitat);
+  dom.btnComprovar.addEventListener("click", comprovar);
+  dom.btnSeguent.addEventListener("click", seguent);
+  dom.btnImprimir.addEventListener("click", imprimirResultats);
+  dom.btnRepetirIncorrectes.addEventListener("click", repetirIncorrectes);
+  dom.btnNovaAmbConfig.addEventListener("click", novaSessioAmbConfig);
+  dom.btnCarregarAlumne.addEventListener("click", function(){
+    carregarAlumne(dom.alumnesGuardats.value);
+  });
+  dom.alumnesGuardats.addEventListener("change", function(){
+    if (dom.alumnesGuardats.value) dom.nom.value = dom.alumnesGuardats.value;
+  });
+
+  dom.resposta.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      if (!dom.btnComprovar.disabled) comprovar();
+      else if (!dom.btnSeguent.disabled) dom.btnSeguent.click();
+    }
+  });
+
+  dom.operacio.addEventListener("change", function(){
+    if (dom.operacio.value === "div" && Number(dom.decimals.value) > 4){
+      dom.decimals.value = 4;
+      dom.decHint.textContent = "A la divisió el màxim és 4 decimals (ajustat automàticament).";
+    } else {
+      dom.decHint.textContent = "A la divisió el màxim és 4 decimals.";
+    }
+  });
+
+  dom.decimals.addEventListener("change", function(){
+    if (dom.operacio.value === "div" && Number(dom.decimals.value) > 4){
+      dom.decimals.value = 4;
+      dom.decHint.textContent = "A la divisió el màxim és 4 decimals (ajustat automàticament).";
+    }
+  });
+
+  dom.partEnt.addEventListener("change", function(){
+    if (dom.partEnt.value === "zero"){
+      dom.partEntHint.textContent = "Només nombres com 0,05 · 0,007 · 0,25 (part entera 0).";
+    } else if (dom.partEnt.value === "gran"){
+      dom.partEntHint.textContent = "Només nombres amb part entera > 0, com 12,34 · 3,5 · 47,25.";
+    } else {
+      dom.partEntHint.textContent = "Amb «Mixt» poden sortir nombres com 0,05 o 12,34.";
+    }
+  });
+
+  /* ---------- INICIALITZACIÓ ---------- */
+  actualitzarEstadistiques();
+  mostrarSessio();
+  dom.warnBox.style.display = "none";
+  refrescarSelectorAlumnes();
+  renderLlista();
+  mostrarPantallaInici();
+})();
+</script>
+</body>
+</html>
