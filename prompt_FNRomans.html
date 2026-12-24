@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia per al professorat · Nombres romans</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#1e293b; --muted:#64748b;
+    --accent:#7c3aed; --ok:#16a34a; --warn:#d97706;
+    --border:#e2e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:900px; margin:0 auto}
+
+  header{
+    background:linear-gradient(135deg,#7c3aed,#5b21b6);
+    color:#fff; border-radius:20px; padding:28px 30px;
+    box-shadow:0 10px 30px rgba(124,58,237,.25); margin-bottom:24px;
+  }
+  header h1{margin:0 0 6px; font-size:clamp(1.4rem,3vw,2rem); font-weight:800}
+  header p{margin:0; opacity:.92; font-size:.95rem}
+  header .meta{margin-top:12px; font-size:.82rem; opacity:.85}
+
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:22px 24px; margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(15,23,42,.05);
+  }
+  .card h2{
+    margin:0 0 14px; font-size:1.2rem; color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card h2 .num{
+    width:30px; height:30px; border-radius:50%; background:var(--accent);
+    color:#fff; font-size:.9rem; display:flex; align-items:center;
+    justify-content:center; flex:0 0 30px;
+  }
+  .card h3{margin:18px 0 8px; font-size:1rem; color:var(--ink)}
+  .card p{margin:0 0 10px; font-size:.93rem}
+  .card ul, .card ol{margin:6px 0 12px; padding-left:24px; font-size:.93rem}
+  .card li{margin-bottom:4px}
+
+  .prompt-box{
+    background:#1e1b3a; color:#e2e8f0; border-radius:12px;
+    padding:16px 18px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.82rem; line-height:1.55; white-space:pre-wrap;
+    overflow-x:auto; border:1px solid #2e2a52; position:relative;
+  }
+  .prompt-box .copy-btn{
+    position:absolute; top:10px; right:10px;
+    background:#4c1d95; color:#e2e8f0; border:none; border-radius:8px;
+    padding:6px 10px; font-size:.75rem; cursor:pointer; font-weight:600;
+  }
+  .prompt-box .copy-btn:hover{background:#5b21b6}
+  .prompt-box .copy-btn.ok{background:var(--ok)}
+
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:700;
+    padding:2px 9px; border-radius:999px; margin-right:6px;
+    background:#ede9fe; color:#5b21b6;
+  }
+  .tag.ok{background:#dcfce7; color:#166534}
+  .tag.warn{background:#fef3c7; color:#92400e}
+  .tag.ko{background:#fee2e2; color:#991b1b}
+
+  table{
+    width:100%; border-collapse:collapse; font-size:.88rem; margin:8px 0 14px;
+  }
+  th,td{
+    border:1px solid var(--border); padding:8px 10px; text-align:left;
+    vertical-align:top;
+  }
+  th{background:#f1f5f9; font-weight:700; color:var(--ink)}
+  tr:nth-child(even){background:#f8fafc}
+
+  .activitat{
+    border:1px solid var(--border); border-radius:12px;
+    padding:14px 16px; margin-bottom:12px; background:#f8fafc;
+  }
+  .activitat h4{margin:0 0 6px; font-size:.98rem; color:var(--accent)}
+  .activitat .dades{
+    font-size:.8rem; color:var(--muted); margin-bottom:8px;
+  }
+  .activitat ul{margin:6px 0 0; padding-left:20px; font-size:.88rem}
+
+  .callout{
+    background:#fffbeb; border:1px solid #fde68a; color:#92400e;
+    border-radius:10px; padding:10px 14px; font-size:.85rem; margin:10px 0;
+  }
+  .callout.info{background:#f5f3ff; border-color:#ddd6fe; color:#5b21b6}
+
+  .taula-romans{
+    width:100%; border-collapse:collapse; font-size:.9rem; margin:8px 0 14px;
+  }
+  .taula-romans th,.taula-romans td{
+    border:1px solid var(--border); padding:6px 8px; text-align:center;
+  }
+  .taula-romans th{background:#f1f5f9}
+
+  footer{
+    text-align:center; color:var(--muted); font-size:.8rem;
+    margin-top:30px; padding-top:16px; border-top:1px solid var(--border);
+  }
+
+  @media print{
+    body{background:#fff; padding:0}
+    .card{box-shadow:none; break-inside:avoid}
+    .prompt-box .copy-btn{display:none}
+    header{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Nombres romans</h1>
+    <p>Guia per al professorat · Prompt de reproducció · Proposta de millores · Activitats</p>
+    <div class="meta">Cicle superior de Primària i ESO · Matemàtiques · Numeració romana</div>
+  </header>
+
+  <!-- ============================================================
+       1. PROMPT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">1</span> Prompt per reproduir el programa</h2>
+    <p>
+      Copia el text següent i enganxa'l en una eina de generació de codi
+      (ChatGPT, Claude, Gemini, etc.) per obtenir el fitxer HTML complet
+      del programa de nombres romans. Està redactat en català i descriu
+      totes les funcionalitats aconseguides.
+    </p>
+
+    <div class="prompt-box" id="promptBox">
+<button class="copy-btn" id="copyBtn" type="button">Copiar</button>Vull un fitxer HTML únic i autocontingut (HTML + CSS + JavaScript en un sol document) per practicar la conversió entre nombres romans i nombres aràbics, adreçat a alumnes de cicle superior de Primària i ESO.
+
+REQUISITS GENERALS
+- Idioma: català.
+- Sense dependències externes (ni CDN, ni llibreries). Ha de funcionar obrint-lo des del disc.
+- Disseny responsive, amb números grans per a pissarra digital.
+- Guardar dades amb localStorage.
+
+CONTINGUT MATEMÀTIC
+- Conversió Aràbic → Romà: es dona un nombre (ex. 48) i l'alumne ha d'escriure'l en romà (XLVIII).
+- Conversió Romà → Aràbic: es dona un romà (ex. XLVIII) i l'alumne ha d'escriure'l en aràbic (48).
+- Mode mixt per alternar les dues direccions.
+- Rang de nombres configurable: fins a 10, 100, 1000 o 3999.
+- Conversió robusta: validació estricta amb arabicToRoman(total) === s per rebutjar formes no estàndard (IIII, VV) però acceptar MCCCXCIV.
+
+INTERFÍCIE
+- Barra superior amb: títol gran, comptadors ✔ / ✘ / % en forma de chips, nom de la sessió, botó "? Ajuda" i botó "⚙ Configuració".
+- La configuració és en un rollup (panell flotant fix a la dreta) que s'obre i es tanca, es tanca en clicar fora o amb Escape.
+- Àrea de treball a pantalla completa dins d'una capsa gran amb vores arrodonides.
+- Pregunta en mida molt gran (clamp 2.4rem a 5.5rem).
+- Camp de resposta gran amb text-transform:uppercase, botons "Comprovar" i "Següent".
+- Botó gran "▶ Començar" visible a l'àrea de treball.
+- Resultats grans dins la capsa (✔, ✘, %) a la cantonada inferior esquerra.
+- Botó "🖨 Imprimir resultats" a la cantonada inferior dreta.
+
+CONFIGURACIÓ (dins del rollup)
+- Nom de l'alumne/a i curs (5è, 6è, 1r-4t ESO).
+- Direcció: aràbic → romà, romà → aràbic o mixt.
+- Rang de nombres: fins a 10, 100, 1000 o 3999.
+- Nombre d'exercicis de la sessió (1-50).
+- Botó "Generar sessió" per crear tots els exercicis seguits.
+- Botons Guardar, Recuperar i Nova.
+- Selector d'alumnes guardats en aquest ordinador amb botó Carregar.
+
+SESSIÓ AUTOMÀTICA
+- Genera N exercicis amb la configuració activa.
+- Llistat visible a l'esquerra amb tots els exercicis numerats.
+- Cada element mostra: número, text de la pregunta amb fletxa (→ o ←) i icona d'estat.
+- Estats visuals: pendent (gris, ·), en curs (blau, ▶), correcte (verd, ✔), incorrecte (vermell, ✘).
+- Scroll automàtic fins a l'exercici en curs.
+- Badge "Exercici X / N" a la cantonada superior dreta de la capsa.
+
+NAVEGACIÓ
+- Començar inicia la sessió per l'exercici 1.
+- Comprovar marca l'exercici com a correcte o incorrecte.
+- Següent avança; en arribar al final mostra el resum i ofereix Nova sessió.
+- Enter per comprovar o avançar.
+
+ACCIONS ADDICIONALS
+- Botó "↻ Repetir només els incorrectes (N)" a sota de la llista. Desactivat si no hi ha incorrectes. Filtra els incorrectes i crea una sessió de repàs amb els mateixos enunciats. Mode "repas" reflectit a l'informe.
+- Botó "✚ Nova sessió amb exercicis nous" a sota de la llista. Sempre genera la TOTALITAT d'exercicis configurats a numExercicis (no els actius ni els incorrectes), amb nombres completament nous. Només agafa la configuració.
+
+SESSIÓ PER ALUMNE
+- Índex d'alumnes a localStorage (clau romans_index_v2).
+- Una clau per alumne (romans_sessio_v2_<nom>).
+- Guardar desa la sessió de l'alumne i l'afegeix a l'índex ordenat.
+- Recuperar carrega la sessió de l'alumne seleccionat o del camp Nom.
+- Nova esborra la sessió actual.
+
+INFORME IMPRIMIBLE
+- El botó Imprimir obre una finestra nova amb un informe HTML: nom, curs, data, tipus de sessió, resum (✔, ✘, %, total) i taula amb tots els exercicis, direcció, pregunta, resposta correcta i estat.
+- Llança window.print() automàticament.
+
+AJUDA
+- Botó "? Ajuda" obre una finestra modal amb fons fosc semitransparent.
+- Conté explicació general, seccions per a cada funció, taula de referència ràpida dels romans i consells.
+- Es tanca amb la ✕, amb el botó Tancar, amb Escape o clicant fora.
+
+DETALLS TÈCNICS IMPORTANTS
+- "esperat" és SEMPRE un nombre (numèric), tant en ara2rom com en rom2ara. "esperatText" és el text a mostrar. Així la comparació a comprovar() és nombre === nombre i evita el bug de comparar string amb number.
+- romanToArabic: normalitza a majúscules, trim(), valida amb /^[IVXLCDM]+$/, suma restant quan un símbol menor precedeix un de major, i valida amb arabicToRoman(total) === s per rebutjar formes no estàndard.
+- arabicToRoman: taula de valors [1000,"M"],[900,"CM"],...,[1,"I"] i bucle while.
+- Tolerància per a espais al voltant de la resposta.
+- Accepta majúscules i minúscules.
+- Tot el JavaScript dins d'una IIFE amb "use strict".
+- try/catch al voltant de localStorage.
+- type="button" a tots els botons.
+- Accessibilitat: role="dialog", aria-modal, aria-label, aria-expanded.
+
+LLIURA EL FITXER HTML COMPLET I FUNCIONAL.</div>
+
+    <div class="callout info">
+      <b>Consell:</b> si l'eina de generació retalla el codi, demana-li que continuï
+      a partir d'on s'ha quedat, o divideix el prompt en blocs (estructura, estils,
+      lògica). El fitxer final ha de tenir aproximadament 900–1100 línies.
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. PROPOSTA DE MILLORES
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">2</span> Proposta de millores</h2>
+    <p>
+      Millores ordenades per esforç i impacte. Les primeres són les més senzilles
+      d'integrar i les que més ajuden a l'aula.
+    </p>
+
+    <h3>Millores curtes (1 sessió de treball)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Temporitzador</td>
+          <td>Mostrar el temps transcorregut per sessió i el temps mitjà per exercici.</td>
+          <td>Motivació i seguiment</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Exportar CSV</td>
+          <td>Botó per descarregar els resultats en CSV (nom, curs, pregunta, resposta, estat).</td>
+          <td>Full de càlcul del professor</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Mode fosc</td>
+          <td>Botó per canviar entre tema clar i fosc, desat a localStorage.</td>
+          <td>Confort visual</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> So de feedback</td>
+          <td>So breu de correcte/incorrecte amb Web Audio API (sense fitxers externs).</td>
+          <td>Feedback immediat</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Reintentar un sol exercici</td>
+          <td>Botó "Tornar a fer" a cada element de la llista per repetir-lo individualment.</td>
+          <td>Pràctica dirigida</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Millores mitjanes (2–3 sessions)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Nivells de dificultat</td>
+          <td>Presets: "Inicial" (fins a 20), "Intermedi" (fins a 100), "Avançat" (fins a 3999).</td>
+          <td>Adaptació al nivell</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Exportar/Importar sessió</td>
+          <td>Desar la sessió en un fitxer JSON i carregar-la en un altre ordinador.</td>
+          <td>Portabilitat entre dispositius</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Estadístiques per tipus</td>
+          <td>Desglossar encerts per direcció (ara2rom vs rom2ara) i per rang de nombres.</td>
+          <td>Diagnòstic de dificultats</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Mode repte</td>
+          <td>Sessió cronometrada amb objectiu (ex. 10 exercicis en 2 minuts) i rècord personal.</td>
+          <td>Motivació</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Pissarra de passos</td>
+          <td>Mostrar visualment la descomposició del nombre romà (ex. MCCCXCIV = M + CCC + XC + IV).</td>
+          <td>Comprensió conceptual</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Millores avançades (projecte de centre)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Sincronització al núvol</td>
+          <td>Backend senzill (Firebase, Supabase o Google Sheets) per compartir resultats entre dispositius.</td>
+          <td>Treball cooperatiu</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Panell del professor</td>
+          <td>Vista amb tots els alumnes del grup, resultats i evolució temporal.</td>
+          <td>Seguiment de grup</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Generador d'activitats</td>
+          <td>El professor crea activitats personalitzades (direcció, rang, nombre d'exercicis) i les comparteix amb un codi.</td>
+          <td>Adaptació curricular</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Accessibilitat</td>
+          <td>Mode veu (llegir la pregunta en veu alta), lletra gran, contrast alt, navegació amb teclat completa.</td>
+          <td>Inclusió</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================================================
+       3. ACTIVITATS CREADES PEL PROFESSORAT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">3</span> Activitats creades pel professorat</h2>
+    <p>
+      Activitats pensades per ser configurades directament al programa
+      (direcció, rang, nombre d'exercicis) i treballades a l'aula.
+    </p>
+
+    <div class="activitat">
+      <h4>Activitat 1 · Escalfament: de l'1 al 10</h4>
+      <div class="dades">
+        <span class="tag">5è Primària</span>
+        <span class="tag">10 minuts</span>
+        Direcció: mixt · Rang: fins a 10 · Exercicis: 10
+      </div>
+      <ul>
+        <li>Objectiu: reconèixer i escriure els símbols bàsics I, V, X.</li>
+        <li>Fer la sessió individualment i anotar els errors.</li>
+        <li>Posada en comú: quins errors han estat per confusió entre IV i VI?</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 2 · Fins a 100: desenes i unitats</h4>
+      <div class="dades">
+        <span class="tag">5è-6è Primària</span>
+        <span class="tag">15 minuts</span>
+        Direcció: mixt · Rang: fins a 100 · Exercicis: 12
+      </div>
+      <ul>
+        <li>Objectiu: dominar XL, L, XC, C i les combinacions fins a 100.</li>
+        <li>Fer-ho en parelles: un fa l'exercici i l'altre comprova amb la taula de referència.</li>
+        <li>Repetir només els incorrectes amb el botó de repàs.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 3 · Fins a 1000: centenes i milers</h4>
+      <div class="dades">
+        <span class="tag">6è Primària</span>
+        <span class="tag">15 minuts</span>
+        Direcció: mixt · Rang: fins a 1000 · Exercicis: 12
+      </div>
+      <ul>
+        <li>Objectiu: treballar CD, D, CM, M i les combinacions fins a 1000.</li>
+        <li>Fer la sessió i comparar resultats en grup.</li>
+        <li>Reflexió: què passa quan hi ha un símbol menor davant d'un de major?</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 4 · Fins a 3999: nombres grans</h4>
+      <div class="dades">
+        <span class="tag">1r-2n ESO</span>
+        <span class="tag">20 minuts</span>
+        Direcció: mixt · Rang: fins a 3999 · Exercicis: 15
+      </div>
+      <ul>
+        <li>Objectiu: consolidar la conversió amb nombres de 4 xifres (MCCCXCIV, MMCMXCIX...).</li>
+        <li>Fer la sessió individualment i imprimir els resultats per adjuntar al dossier.</li>
+        <li>Repetir només els incorrectes fins a arribar al 100 %.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 5 · Sessió mixta de consolidació</h4>
+      <div class="dades">
+        <span class="tag">2n-3r ESO</span>
+        <span class="tag">25 minuts</span>
+        Direcció: mixt · Rang: fins a 3999 · Exercicis: 20
+      </div>
+      <ul>
+        <li>Objectiu: barrejar les dues direccions amb nombres de fins a 3999.</li>
+        <li>Fer la sessió, imprimir el resultat i fer una reflexió escrita de 3 línies.</li>
+        <li>Comparar el percentatge d'encerts amb la sessió anterior per veure la millora.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. ACTIVITATS CREADES PER L'ALUMNAT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">4</span> Activitats creades per l'alumnat</h2>
+    <p>
+      Propostes perquè els alumnes es converteixin en creadors de contingut
+      i comparteixin les seves sessions amb els companys.
+    </p>
+
+    <div class="activitat">
+      <h4>Activitat A · El repte del company</h4>
+      <div class="dades">
+        <span class="tag">Tot el cicle</span>
+        <span class="tag">Treball en parelles</span>
+      </div>
+      <ul>
+        <li>Cada alumne configura una sessió de 8 exercicis amb la direcció i el rang que vulgui.</li>
+        <li>La genera, la guarda amb el seu nom i la intercanvia amb un company.</li>
+        <li>El company la fa i li explica els errors.</li>
+        <li>Després, el creador repeteix els incorrectes per comprovar si el company ha après.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat B · La sessió més difícil</h4>
+      <div class="dades">
+        <span class="tag">ESO</span>
+        <span class="tag">Concurs de grup</span>
+      </div>
+      <ul>
+        <li>Per grups, dissenyen la sessió més difícil possible (rang 3999, direcció mixt).</li>
+        <li>La generen i la proposen a un altre grup.</li>
+        <li>Guanya el grup que tingui més encerts fent la sessió de l'altre.</li>
+        <li>Reflexió final: quins nombres romans són més difícils? Per què?</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat C · Detector d'errors</h4>
+      <div class="dades">
+        <span class="tag">6è Primària - 2n ESO</span>
+        <span class="tag">Individual</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 10 exercicis i imprimir els resultats.</li>
+        <li>Marcar a la taula quins errors són de símbol mal col·locat, quins de valor mal calculat i quins de forma no estàndard.</li>
+        <li>Generar una nova sessió amb el rang on hi ha hagut més errors.</li>
+        <li>Repetir fins a obtenir un 100 % en aquell rang.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat D · Explica-ho amb un vídeo</h4>
+      <div class="dades">
+        <span class="tag">ESO</span>
+        <span class="tag">Producte audiovisual</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 5 exercicis i capturar la pantalla.</li>
+        <li>Gravar un vídeo curt (1 minut) explicant com es converteix un dels exercicis.</li>
+        <li>Compartir el vídeo amb el grup i comentar els punts forts i febles de l'explicació.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat E · La meva progressió</h4>
+      <div class="dades">
+        <span class="tag">Tot el cicle</span>
+        <span class="tag">Portafolis</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 10 exercicis cada setmana amb la mateixa configuració.</li>
+        <li>Imprimir els resultats i desar-los al portafolis.</li>
+        <li>Al final del trimestre, dibuixar un gràfic amb el percentatge d'encerts de cada setmana.</li>
+        <li>Escriure una reflexió: què ha millorat? què cal continuar practicant?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. ORIENTACIONS DIDÀCTIQUES
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">5</span> Orientacions didàctiques</h2>
+
+    <h3>Objectius d'aprenentatge</h3>
+    <ul>
+      <li>Reconèixer i escriure els símbols romans bàsics: I, V, X, L, C, D, M.</li>
+      <li>Comprendre les regles de composició: addició, subtracció i repetició fins a 3 vegades.</li>
+      <li>Convertir nombres aràbics a romans i a l'inrevés fins a 3999.</li>
+      <li>Detectar i corregir errors propis (símbol mal col·locat, valor mal calculat).</li>
+      <li>Desenvolupar autonomia i autoregulació en la pràctica.</li>
+    </ul>
+
+    <h3>Competències</h3>
+    <ul>
+      <li><b>Matemàtica</b>: numeració, valor posicional i raonament amb símbols.</li>
+      <li><b>Digital</b>: ús d'una eina interactiva, guardar i recuperar sessions.</li>
+      <li><b>Aprendre a aprendre</b>: repetir només els errors, comparar resultats, reflexionar.</li>
+      <li><b>Social i ciutadana</b>: activitats en parelles i en grup.</li>
+    </ul>
+
+    <h3>Taula de referència ràpida</h3>
+    <table class="taula-romans">
+      <thead>
+        <tr><th>Romà</th><th>Aràbic</th><th>Romà</th><th>Aràbic</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>I</td><td>1</td><td>XL</td><td>40</td></tr>
+        <tr><td>IV</td><td>4</td><td>L</td><td>50</td></tr>
+        <tr><td>V</td><td>5</td><td>XC</td><td>90</td></tr>
+        <tr><td>IX</td><td>9</td><td>C</td><td>100</td></tr>
+        <tr><td>X</td><td>10</td><td>CD</td><td>400</td></tr>
+        <tr><td>XX</td><td>20</td><td>D</td><td>500</td></tr>
+        <tr><td>XXX</td><td>30</td><td>CM</td><td>900</td></tr>
+        <tr><td>—</td><td>—</td><td>M</td><td>1000</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Avaluació</h3>
+    <table>
+      <thead>
+        <tr><th>Indicador</th><th>Instrument</th><th>Pes orientatiu</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Percentatge d'encerts en una sessió estàndard</td><td>Informe imprès</td><td>40 %</td></tr>
+        <tr><td>Capacitat de repetir i corregir errors</td><td>Botó de repàs + informe</td><td>20 %</td></tr>
+        <tr><td>Reflexió escrita sobre els errors</td><td>Portafolis</td><td>20 %</td></tr>
+        <tr><td>Participació en activitats cooperatives</td><td>Observació directa</td><td>20 %</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Atenció a la diversitat</h3>
+    <ul>
+      <li><b>Alumnat amb dificultats</b>: començar amb rang fins a 10 i direcció aràbic → romà. Repetir només els incorrectes.</li>
+      <li><b>Alumnat amb altes capacitats</b>: rang fins a 3999, direcció mixt, mode repte cronometrat.</li>
+      <li><b>Alumnat nouvingut</b>: la interfície és molt visual; els símbols romans són universals. Es pot acompanyar amb suport oral i la taula de referència.</li>
+    </ul>
+
+    <div class="callout">
+      <b>Recomanació:</b> fer servir el programa en sessions curtes de 10–15 minuts,
+      diverses vegades per setmana, més que no pas sessions llargues esporàdiques.
+      La repetició espaiada i el repàs només dels errors és el que més ajuda
+      a consolidar la numeració romana.
+    </div>
+  </section>
+
+  <footer>
+    Document generat per compartir amb professorat · Programa: «Nombres romans» ·
+    Llicència educativa oberta · Es pot modificar i adaptar lliurement.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var btn = document.getElementById("copyBtn");
+  var box = document.getElementById("promptBox");
+
+  function copiarText(){
+    var text = box.innerText.replace(/^Copiar\s*/, "").trim();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        feedback();
+      }, function(){
+        fallback(text);
+      });
+    } else {
+      fallback(text);
+    }
+  }
+
+  function fallback(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); feedback(); }
+    catch(e){ alert("No s'ha pogut copiar. Selecciona el text manualment."); }
+    document.body.removeChild(ta);
+  }
+
+  function feedback(){
+    var original = btn.textContent;
+    btn.textContent = "Copiat ✔";
+    btn.classList.add("ok");
+    setTimeout(function(){
+      btn.textContent = original;
+      btn.classList.remove("ok");
+    }, 1600);
+  }
+
+  btn.addEventListener("click", function(e){
+    e.stopPropagation();
+    copiarText();
+  });
+})();
+</script>
+</body>
+</html>
