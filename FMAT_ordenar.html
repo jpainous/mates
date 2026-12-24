@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ordenar nombres</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --ink:#1e293b; --muted:#64748b;
+    --accent:#e11d48; --ok:#16a34a; --ko:#dc2626;
+    --border:#e2e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink);
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+
+  header{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:14px 18px; background:#fff; border-bottom:1px solid var(--border);
+    box-shadow:0 2px 8px rgba(15,23,42,.05);
+    position:relative; z-index:100;
+  }
+  header h1{
+    font-size:clamp(1.3rem, 2.4vw, 2rem); margin:0; white-space:nowrap;
+    font-weight:800; letter-spacing:-.01em;
+  }
+  header .spacer{flex:1}
+
+  .chip{
+    display:flex; align-items:center; gap:6px; font-size:.85rem;
+    background:#f1f5f9; border:1px solid var(--border); border-radius:999px;
+    padding:5px 12px; white-space:nowrap;
+  }
+  .chip b{font-size:.95rem}
+  .chip.ok b{color:var(--ok)} .chip.ko b{color:var(--ko)}
+  .chip.pct b{color:var(--accent)}
+
+  button{
+    font:inherit; cursor:pointer; border-radius:10px; border:none;
+    padding:9px 14px; font-weight:600; transition:.15s;
+    background:var(--accent); color:#fff;
+  }
+  button:hover{filter:brightness(1.07)}
+  button.secondary{background:#e2e8f0; color:var(--ink)}
+  button.ghost{background:transparent; border:1px solid var(--border); color:var(--ink)}
+  button.warn{background:#f59e0b; color:#fff}
+  button:disabled{opacity:.45; cursor:not-allowed}
+
+  .help-btn{
+    display:flex; align-items:center; gap:6px;
+    background:#fef3c7; color:#92400e; border-radius:10px;
+    padding:9px 14px; font-weight:700; font-size:.9rem;
+    border:1px solid #fde68a; cursor:pointer; user-select:none;
+  }
+  .help-btn:hover{background:#fde68a}
+
+  .rollup-btn{
+    display:flex; align-items:center; gap:8px;
+    background:#ffe4e6; color:#9f1239; border-radius:10px;
+    padding:9px 14px; font-weight:600; font-size:.9rem;
+    border:none; cursor:pointer; user-select:none;
+  }
+  .rollup-btn .arrow{font-size:.8rem; transition:.2s}
+  .rollup-btn[aria-expanded="true"] .arrow{transform:rotate(180deg)}
+
+  .rollup-panel{
+    display:none;
+    position:fixed;
+    top:70px; right:16px;
+    width:410px;
+    max-width:calc(100vw - 32px);
+    max-height:calc(100vh - 90px);
+    overflow-y:auto;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 16px 48px rgba(15,23,42,.25);
+    padding:16px;
+    z-index:9999;
+  }
+  .rollup-panel.open{display:block}
+
+  .rollup-panel h3{margin:0 0 10px; font-size:.9rem; color:var(--accent)}
+  .rollup-panel label{display:block; font-size:.8rem; color:var(--muted); margin:8px 0 4px}
+  .rollup-panel input,.rollup-panel select{
+    width:100%; font:inherit; border-radius:10px; border:1px solid var(--border);
+    padding:8px 10px; background:#fff; color:var(--ink);
+  }
+  .rollup-panel input:focus,.rollup-panel select:focus{
+    outline:2px solid #fecdd3; border-color:var(--accent);
+  }
+  .rollup-panel .row{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+  .rollup-panel .row > *{flex:1 1 100px}
+  .hint{font-size:.75rem; color:var(--muted); margin-top:6px}
+  .unitat-info{
+    font-size:.78rem; color:#9f1239; background:#fff1f2;
+    border:1px solid #fecdd3; border-radius:8px;
+    padding:6px 10px; margin-top:6px; line-height:1.4;
+  }
+  .criteri-info{
+    font-size:.78rem; color:#1e40af; background:#eff6ff;
+    border:1px solid #bfdbfe; border-radius:8px;
+    padding:6px 10px; margin-top:6px; line-height:1.4;
+  }
+  .warnbox{
+    background:#fffbeb; border:1px solid #fde68a; color:#92400e;
+    border-radius:10px; padding:8px 10px; font-size:.8rem; margin-top:10px;
+  }
+  .session-info{font-size:.78rem; color:var(--muted); margin-top:8px; line-height:1.4}
+
+  .alumnes-row{
+    display:flex; gap:8px; margin-top:8px; align-items:center;
+  }
+  .alumnes-row select{flex:1}
+  .alumnes-row button{flex:0 0 auto; padding:8px 12px; font-size:.8rem}
+
+  main{
+    flex:1; display:flex; align-items:stretch; justify-content:center;
+    padding:20px; min-height:0; gap:20px;
+  }
+
+  .listbox{
+    width:300px; flex:0 0 300px;
+    display:flex; flex-direction:column;
+    background:#fff; border:2px solid var(--border); border-radius:24px;
+    box-shadow:0 8px 40px rgba(15,23,42,.08);
+    padding:16px; overflow:hidden;
+  }
+  .listbox h2{
+    margin:0 0 10px; font-size:.95rem; color:var(--accent);
+    display:flex; align-items:center; gap:8px;
+  }
+  .listbox h2 .count{
+    font-size:.75rem; font-weight:600; color:var(--muted);
+    background:#f1f5f9; border-radius:999px; padding:2px 8px;
+  }
+  .list{
+    flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px;
+    padding-right:4px;
+  }
+  .list-item{
+    display:flex; align-items:center; gap:8px;
+    padding:8px 10px; border-radius:10px; border:1px solid var(--border);
+    background:#f8fafc; font-size:.85rem; line-height:1.25;
+  }
+  .list-item .num{
+    flex:0 0 26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.75rem; font-weight:700; background:#e2e8f0; color:var(--muted);
+  }
+  .list-item .txt{flex:1; word-break:break-word}
+  .list-item .ic{font-size:1rem}
+
+  .list-item.pendent{opacity:.75}
+  .list-item.en-curs{
+    border-color:var(--accent); background:#fff1f2;
+    box-shadow:0 0 0 2px #fecdd3 inset;
+  }
+  .list-item.en-curs .num{background:var(--accent); color:#fff}
+  .list-item.correcte{border-color:#86efac; background:#f0fdf4;}
+  .list-item.correcte .num{background:var(--ok); color:#fff}
+  .list-item.correcte .ic{color:var(--ok)}
+  .list-item.incorrecte{border-color:#fca5a5; background:#fef2f2;}
+  .list-item.incorrecte .num{background:var(--ko); color:#fff}
+  .list-item.incorrecte .ic{color:var(--ko)}
+
+  .list-empty{
+    color:var(--muted); font-size:.82rem; text-align:center; padding:20px 8px;
+  }
+
+  .list-actions{
+    margin-top:10px; display:flex; flex-direction:column; gap:6px;
+  }
+  .list-actions button{font-size:.82rem; padding:8px 10px}
+
+  .workbox{
+    flex:1; min-width:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:#fff; border:2px solid var(--border); border-radius:24px;
+    box-shadow:0 8px 40px rgba(15,23,42,.08);
+    padding:30px; gap:18px; position:relative;
+  }
+  .op-badge{
+    position:absolute; top:18px; left:22px;
+    font-size:.85rem; font-weight:700; padding:4px 12px; border-radius:999px;
+    background:#ffe4e6; color:#9f1239;
+  }
+  .progress-badge{
+    position:absolute; top:18px; right:22px;
+    font-size:.85rem; font-weight:700; padding:4px 12px; border-radius:999px;
+    background:#f1f5f9; color:var(--muted);
+  }
+
+  .question{
+    font-size:clamp(2.4rem, 7vw, 5.5rem); font-weight:800; letter-spacing:.02em;
+    text-align:center; line-height:1.15; color:var(--ink);
+    padding:10px 20px;
+  }
+
+  .ordenar-area{
+    display:flex; flex-direction:column; align-items:center;
+    gap:16px; width:100%; max-width:900px;
+  }
+  .nombres{
+    display:flex; gap:clamp(8px, 2vw, 18px); flex-wrap:wrap;
+    justify-content:center; align-items:center; width:100%;
+  }
+  .fitxa{
+    font-size:clamp(1.8rem, 5vw, 3.6rem); font-weight:800;
+    padding:clamp(10px, 2vw, 20px) clamp(16px, 3vw, 32px);
+    border-radius:16px; border:3px solid var(--border);
+    background:#f8fafc; color:var(--ink);
+    cursor:pointer; user-select:none; transition:.15s;
+    min-width:clamp(70px, 12vw, 140px); text-align:center;
+  }
+  .fitxa:hover{
+    border-color:var(--accent); background:#fff1f2;
+  }
+  .fitxa.seleccionada{
+    border-color:var(--accent); background:#ffe4e6; color:#9f1239;
+    box-shadow:0 0 0 4px #fecdd3;
+  }
+  .fitxa.locada-bona{
+    border-color:#86efac; background:#f0fdf4;
+  }
+  .fitxa.locada-mala{
+    border-color:#fca5a5; background:#fef2f2;
+  }
+
+  .ordenar-buttons{
+    display:flex; gap:12px; flex-wrap:wrap; justify-content:center;
+  }
+  .ordenar-buttons button{
+    font-size:clamp(1rem, 2vw, 1.3rem); padding:14px 28px; border-radius:16px;
+  }
+
+  .feedback{
+    min-height:2rem; font-size:clamp(1.2rem, 3vw, 2rem); font-weight:700;
+    text-align:center;
+  }
+  .feedback.ok{color:var(--ok)} .feedback.ko{color:var(--ko)}
+  .hint-big{font-size:clamp(.85rem, 1.6vw, 1.05rem); color:var(--muted); text-align:center}
+
+  .start-btn{
+    font-size:clamp(1.2rem, 3vw, 2rem);
+    padding:18px 48px;
+    border-radius:18px;
+    box-shadow:0 6px 20px rgba(225,29,72,.35);
+  }
+
+  .print-btn{
+    position:absolute; bottom:18px; right:22px;
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    font-size:.85rem; padding:8px 14px; border-radius:10px;
+  }
+  .print-btn:hover{background:#e2e8f0}
+
+  .resultats-big{
+    position:absolute; bottom:18px; left:22px;
+    display:flex; gap:14px; align-items:center;
+    font-size:clamp(1rem, 2vw, 1.4rem); font-weight:800;
+  }
+  .resultats-big .r-ok{color:var(--ok)}
+  .resultats-big .r-ko{color:var(--ko)}
+  .resultats-big .r-pct{color:var(--accent)}
+  .resultats-big .r-label{font-size:.75rem; font-weight:600; color:var(--muted); display:block; text-align:center}
+
+  .modal-backdrop{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(15,23,42,.55);
+    z-index:10000;
+    align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal{
+    background:#fff;
+    border-radius:18px;
+    max-width:720px; width:100%;
+    max-height:88vh;
+    overflow-y:auto;
+    box-shadow:0 24px 64px rgba(15,23,42,.4);
+    padding:24px 26px;
+    position:relative;
+  }
+  .modal h2{
+    margin:0 0 12px; font-size:1.3rem; color:var(--accent);
+    padding-right:40px;
+  }
+  .modal h3{margin:18px 0 6px; font-size:1rem; color:var(--ink)}
+  .modal p, .modal li{font-size:.92rem; line-height:1.5; color:var(--ink)}
+  .modal ul{margin:6px 0 10px; padding-left:22px}
+  .modal code{
+    background:#f1f5f9; border:1px solid var(--border); border-radius:6px;
+    padding:1px 6px; font-size:.85em;
+  }
+  .modal-close{
+    position:absolute; top:14px; right:14px;
+    width:36px; height:36px; border-radius:50%;
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    font-size:1.1rem; font-weight:700; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; padding:0;
+  }
+  .modal-close:hover{background:#e2e8f0}
+  .modal-footer{
+    margin-top:20px; display:flex; justify-content:flex-end;
+  }
+  .modal-footer button{padding:10px 22px}
+
+  @media (max-width:900px){
+    main{flex-direction:column; gap:14px}
+    .listbox{width:100%; flex:0 0 auto; max-height:260px}
+    .resultats-big{position:static; margin-top:8px}
+    .print-btn{position:static; margin-top:8px}
+  }
+  @media (max-width:640px){
+    .chip{font-size:.75rem; padding:4px 9px}
+    .workbox{padding:18px; border-radius:18px}
+    .rollup-panel{width:340px; top:60px; right:8px}
+    .modal{padding:18px 16px}
+    .modal h2{font-size:1.1rem}
+    .fitxa{font-size:1.6rem; padding:10px 16px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ordenar nombres</h1>
+  <div class="spacer"></div>
+
+  <div class="chip ok">✔ <b id="stOk">0</b></div>
+  <div class="chip ko">✘ <b id="stKo">0</b></div>
+  <div class="chip pct">% <b id="stPct">—</b></div>
+  <div class="chip" id="chipSessio">Sense sessió</div>
+
+  <button class="help-btn" id="btnAjuda" type="button">? Ajuda</button>
+
+  <button class="rollup-btn" id="rollupBtn" aria-expanded="false" type="button">
+    ⚙ Configuració <span class="arrow">▾</span>
+  </button>
+</header>
+
+<div class="modal-backdrop" id="modalAjuda" role="dialog" aria-modal="true" aria-labelledby="ajudaTitol">
+  <div class="modal">
+    <button class="modal-close" id="btnTancarAjuda" type="button" aria-label="Tancar ajuda">✕</button>
+    <h2 id="ajudaTitol">Com funciona el programa</h2>
+
+    <p>
+      Aquest programa serveix per practicar l'<b>ordenació de nombres</b> de més petit a més gran
+      o de més gran a més petit. Els nombres poden tenir fins a 7 xifres (milions).
+    </p>
+
+    <h3>1. Com es juga</h3>
+    <ul>
+      <li>Cada exercici mostra una sèrie de nombres desordenats.</li>
+      <li>Fes <b>clic damunt d'un nombre</b> per seleccionar-lo i després <b>clic damunt d'un altre</b> per intercanviar-los de posició.</li>
+      <li>Quan els tinguis tots ordenats, prem <code>Comprovar</code>.</li>
+      <li>El programa et dirà si és correcte o incorrecte i marcarà els nombres ben col·locats.</li>
+      <li>Prem <code>Següent</code> per passar a l'exercici següent.</li>
+    </ul>
+
+    <h3>2. Configurar la sessió</h3>
+    <p>Prem el botó <code>⚙ Configuració</code> a la part superior dreta. Dins trobaràs:</p>
+    <ul>
+      <li><b>Nom i curs</b> de l'alumne/a.</li>
+      <li><b>Criteri d'ordenació</b>:
+        <ul>
+          <li><b>Per valor complet</b>: ordena els nombres com a nombres enters (el que es fa servir normalment).</li>
+          <li><b>Per la xifra de la unitat</b>: ordena només per la xifra de la unitat triada (unitats, desenes, centenes...), amb desempat pel valor complet.</li>
+        </ul>
+      </li>
+      <li><b>Ordenar per</b>: unitats, desenes, centenes, unitats de miler, desenes de miler, centenes de miler o milions.</li>
+      <li><b>Xifra inicial</b>: el nombre mínim de xifres que tindran els nombres (es coordina automàticament amb la unitat triada).</li>
+      <li><b>Ordre</b>: de més petit a més gran (&lt; a &gt;) o de més gran a més petit (&gt; a &lt;).</li>
+      <li><b>Nombre de nombres per exercici</b>: 4, 5 o 6.</li>
+      <li><b>Nombre d'exercicis</b> de la sessió (1–50).</li>
+    </ul>
+
+    <h3>3. Diferència entre els dos criteris</h3>
+    <p>Amb la sèrie <code>700 · 5890 · 891 · 10345</code> i ordre de gran a petit:</p>
+    <ul>
+      <li><b>Per valor complet</b>: 10345 · 5890 · 891 · 700 (mira el nombre sencer).</li>
+      <li><b>Per la xifra de les centenes</b>: 5890 · 891 · 700 · 10345
+        (mira només la xifra de les centenes: 8, 8, 7, 3; en l'empat 8-8 desempata pel valor complet).</li>
+    </ul>
+
+    <h3>4. Generar la sessió</h3>
+    <p>
+      Un cop configurat, prem <code>Generar sessió</code>. Es crearan tots els exercicis
+      seguits i apareixeran a la llista de l'esquerra.
+    </p>
+
+    <h3>5. Repetir només els incorrectes</h3>
+    <p>
+      Quan hagis acabat, el botó <code>↻ Repetir només els incorrectes</code> (a sota de la llista)
+      et permetrà tornar a fer només els exercicis que has fallat.
+    </p>
+
+    <h3>6. Nova sessió amb exercicis nous</h3>
+    <p>
+      El botó <code>✚ Nova sessió amb exercicis nous</code> genera una sessió completa nova
+      (amb el mateix nombre d'exercicis configurat) però amb nombres diferents.
+      Només agafa la configuració.
+    </p>
+
+    <h3>7. Guardar i recuperar</h3>
+    <ul>
+      <li><code>Guardar</code>: desa la sessió de l'alumne/a en aquest ordinador (navegador).</li>
+      <li><code>Recuperar</code>: torna a carregar la sessió desada de l'alumne/a.</li>
+      <li>Al desplegable <b>Alumnes guardats</b> pots triar qualsevol alumne que hagi fet servir aquest ordinador.</li>
+      <li><code>Nova</code>: esborra la sessió actual i en comença una de nova.</li>
+    </ul>
+
+    <h3>8. Imprimir resultats</h3>
+    <p>
+      El botó <code>🖨 Imprimir resultats</code> obre un informe amb el nom, curs, data,
+      resum i una taula amb tots els exercicis i el seu estat.
+    </p>
+
+    <h3>Nomenclatura de les unitats</h3>
+    <ul>
+      <li><b>Unitats</b>: 1 xifra (1–9).</li>
+      <li><b>Desenes</b>: 2 xifres (10–99).</li>
+      <li><b>Centenes</b>: 3 xifres (100–999).</li>
+      <li><b>Unitats de miler</b>: 4 xifres (1.000–9.999).</li>
+      <li><b>Desenes de miler</b>: 5 xifres (10.000–99.999).</li>
+      <li><b>Centenes de miler</b>: 6 xifres (100.000–999.999).</li>
+      <li><b>Milions</b>: 7 xifres (1.000.000–9.999.999).</li>
+    </ul>
+
+    <h3>Consells</h3>
+    <ul>
+      <li>Per comparar nombres pel valor complet, mira primer el nombre de xifres: el que en té més és més gran.</li>
+      <li>Si tenen el mateix nombre de xifres, compara xifra a xifra començant per l'esquerra.</li>
+      <li>Per ordenar per la xifra d'una unitat, mira només aquesta xifra de cada nombre.</li>
+      <li>Si dues xifres coincideixen, desempata pel valor complet del nombre.</li>
+    </ul>
+
+    <div class="modal-footer">
+      <button id="btnTancarAjuda2" type="button">Tancar</button>
+    </div>
+  </div>
+</div>
+
+<div class="rollup-panel" id="rollupPanel" role="dialog" aria-label="Configuració">
+  <h3>Sessió</h3>
+  <label for="nom">Nom de l'alumne/a</label>
+  <input id="nom" placeholder="Escriu el teu nom">
+  <label for="curs">Curs</label>
+  <select id="curs">
+    <option value="">— Selecciona —</option>
+    <option>5è Primària</option>
+    <option>6è Primària</option>
+    <option>1r ESO</option>
+    <option>2n ESO</option>
+    <option>3r ESO</option>
+    <option>4t ESO</option>
+  </select>
+
+  <label for="alumnesGuardats">Alumnes guardats en aquest ordinador</label>
+  <div class="alumnes-row">
+    <select id="alumnesGuardats">
+      <option value="">— Cap alumne guardat —</option>
+    </select>
+    <button id="btnCarregarAlumne" class="secondary" type="button">Carregar</button>
+  </div>
+  <div class="hint">Es desa automàticament una sessió per cada alumne en aquest navegador.</div>
+
+  <div class="row">
+    <button id="btnGuardar" class="secondary" type="button">Guardar</button>
+    <button id="btnRecuperar" class="ghost" type="button">Recuperar</button>
+    <button id="btnNova" class="ghost" type="button">Nova</button>
+  </div>
+  <div class="session-info" id="sessionInfo"></div>
+  <div class="warnbox" id="warnBox" style="display:none">
+    No hi ha cap sessió guardada en aquest navegador.
+  </div>
+
+  <h3 style="margin-top:16px">Activitat</h3>
+
+  <label for="criteri">Criteri d'ordenació</label>
+  <select id="criteri">
+    <option value="valor" selected>Per valor complet (nombre sencer)</option>
+    <option value="xifra">Per la xifra de la unitat (desempat pel valor complet)</option>
+  </select>
+  <div class="criteri-info" id="criteriInfo"></div>
+
+  <label for="unitat">Ordenar per</label>
+  <select id="unitat">
+    <option value="1">Unitats (1 xifra · 1–9)</option>
+    <option value="2">Desenes (2 xifres · 10–99)</option>
+    <option value="3" selected>Centenes (3 xifres · 100–999)</option>
+    <option value="4">Unitats de miler (4 xifres · 1.000–9.999)</option>
+    <option value="5">Desenes de miler (5 xifres · 10.000–99.999)</option>
+    <option value="6">Centenes de miler (6 xifres · 100.000–999.999)</option>
+    <option value="7">Milions (7 xifres · 1.000.000–9.999.999)</option>
+  </select>
+  <div class="unitat-info" id="unitatInfo"></div>
+
+  <label for="xifraInicial">Xifra inicial (mínim de xifres)</label>
+  <input id="xifraInicial" type="number" min="1" max="7" value="3">
+  <div class="hint" id="xifraHint">Es coordina amb el tipus d'unitat.</div>
+
+  <label for="ordre">Ordre</label>
+  <select id="ordre">
+    <option value="asc" selected>De més petit a més gran (&lt; a &gt;)</option>
+    <option value="desc">De més gran a més petit (&gt; a &lt;)</option>
+  </select>
+
+  <label for="numNombres">Nombre de nombres per exercici</label>
+  <select id="numNombres">
+    <option value="4" selected>4 nombres</option>
+    <option value="5">5 nombres</option>
+    <option value="6">6 nombres</option>
+  </select>
+
+  <label for="numExercicis">Nombre d'exercicis de la sessió</label>
+  <input id="numExercicis" type="number" min="1" max="50" value="10">
+  <div class="hint">Es generaran tots els exercicis seguits amb la configuració de dalt.</div>
+  <div class="row">
+    <button id="btnGenerarSessio" type="button">Generar sessió</button>
+  </div>
+</div>
+
+<main>
+  <aside class="listbox">
+    <h2>Exercicis <span class="count" id="listCount">0</span></h2>
+    <div class="list" id="list"></div>
+    <div class="list-actions">
+      <button id="btnRepetirIncorrectes" class="warn" type="button" disabled>
+        ↻ Repetir només els incorrectes (<span id="numIncorrectes">0</span>)
+      </button>
+      <button id="btnNovaAmbConfig" class="secondary" type="button" disabled>
+        ✚ Nova sessió amb exercicis nous
+      </button>
+    </div>
+  </aside>
+
+  <div class="workbox">
+    <div class="op-badge" id="opBadge">—</div>
+    <div class="progress-badge" id="progressBadge" style="display:none">—</div>
+
+    <div class="question" id="question">A punt per començar</div>
+
+    <button id="btnComencar" class="start-btn" type="button">▶ Començar</button>
+
+    <div id="joc" style="display:none; width:100%; flex-direction:column; align-items:center; gap:18px;">
+      <div class="ordenar-area">
+        <div class="nombres" id="nombres"></div>
+        <div class="ordenar-buttons">
+          <button id="btnComprovar" type="button">Comprovar</button>
+          <button id="btnSeguent" type="button" class="secondary">Següent</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="hint-big" id="hint"></div>
+
+    <div class="resultats-big" id="resultatsBig">
+      <div><span class="r-ok" id="rbOk">0</span><span class="r-label">✔ correctes</span></div>
+      <div><span class="r-ko" id="rbKo">0</span><span class="r-label">✘ incorrectes</span></div>
+      <div><span class="r-pct" id="rbPct">—</span><span class="r-label">% encerts</span></div>
+    </div>
+
+    <button class="print-btn" id="btnImprimir" type="button">🖨 Imprimir resultats</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var INDEX_KEY = "ordenar_index_v3";
+  var PREFIX = "ordenar_sessio_v3_";
+
+  var NOMS_UNITAT = {
+    1: "unitats",
+    2: "desenes",
+    3: "centenes",
+    4: "unitats de miler",
+    5: "desenes de miler",
+    6: "centenes de miler",
+    7: "milions"
+  };
+
+  var estat = {
+    nom: "", curs: "",
+    criteri: "valor",
+    unitat: 3, xifraInicial: 3, ordre: "asc", numNombres: 4,
+    ok: 0, ko: 0, log: [],
+    activa: false,
+    exercicis: [],
+    indexActual: -1,
+    mode: "normal",
+    numExercicis: 10
+  };
+
+  function $(id){ return document.getElementById(id); }
+
+  var dom = {
+    nom: $("nom"), curs: $("curs"),
+    alumnesGuardats: $("alumnesGuardats"), btnCarregarAlumne: $("btnCarregarAlumne"),
+    criteri: $("criteri"), criteriInfo: $("criteriInfo"),
+    unitat: $("unitat"), unitatInfo: $("unitatInfo"),
+    xifraInicial: $("xifraInicial"), xifraHint: $("xifraHint"),
+    ordre: $("ordre"), numNombres: $("numNombres"),
+    numExercicis: $("numExercicis"), btnGenerarSessio: $("btnGenerarSessio"),
+    rollupBtn: $("rollupBtn"), rollupPanel: $("rollupPanel"),
+    btnAjuda: $("btnAjuda"),
+    modalAjuda: $("modalAjuda"),
+    btnTancarAjuda: $("btnTancarAjuda"),
+    btnTancarAjuda2: $("btnTancarAjuda2"),
+    btnGuardar: $("btnGuardar"), btnRecuperar: $("btnRecuperar"), btnNova: $("btnNova"),
+    sessionInfo: $("sessionInfo"), warnBox: $("warnBox"),
+    btnComencar: $("btnComencar"),
+    question: $("question"),
+    joc: $("joc"),
+    nombres: $("nombres"),
+    btnComprovar: $("btnComprovar"), btnSeguent: $("btnSeguent"),
+    feedback: $("feedback"), hint: $("hint"),
+    list: $("list"), listCount: $("listCount"),
+    stOk: $("stOk"), stKo: $("stKo"), stPct: $("stPct"), chipSessio: $("chipSessio"),
+    opBadge: $("opBadge"), progressBadge: $("progressBadge"),
+    rbOk: $("rbOk"), rbKo: $("rbKo"), rbPct: $("rbPct"),
+    btnImprimir: $("btnImprimir"),
+    btnRepetirIncorrectes: $("btnRepetirIncorrectes"),
+    numIncorrectes: $("numIncorrectes"),
+    btnNovaAmbConfig: $("btnNovaAmbConfig")
+  };
+
+  function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function formatNum(n){ return String(n); }
+
+  function nomUnitat(xifres){
+    return NOMS_UNITAT[xifres] || (xifres + " xifres");
+  }
+
+  function actualitzarEstadistiques(){
+    dom.stOk.textContent = estat.ok;
+    dom.stKo.textContent = estat.ko;
+    var total = estat.ok + estat.ko;
+    var pct = total ? Math.round((estat.ok/total)*100)+"%" : "—";
+    dom.stPct.textContent = pct;
+    dom.rbOk.textContent = estat.ok;
+    dom.rbKo.textContent = estat.ko;
+    dom.rbPct.textContent = pct;
+    dom.chipSessio.textContent = estat.nom
+      ? (estat.nom + (estat.curs ? " · "+estat.curs : ""))
+      : "Sense sessió";
+  }
+
+  function mostrarSessio(){
+    dom.sessionInfo.textContent = estat.nom
+      ? ("Sessió: "+estat.nom+" · "+(estat.curs||"sense curs")+" · "+estat.ok+" ✔ / "+estat.ko+" ✘")
+      : "Encara no has guardat cap sessió.";
+  }
+
+  function mostrarPantallaInici(){
+    dom.question.textContent = "A punt per començar";
+    dom.question.style.display = "";
+    dom.opBadge.textContent = "—";
+    dom.progressBadge.style.display = "none";
+    dom.btnComencar.style.display = "";
+    dom.joc.style.display = "none";
+    dom.feedback.textContent = "";
+    dom.feedback.className = "feedback";
+    dom.hint.textContent = "";
+  }
+
+  function mostrarPantallaActivitat(){
+    dom.btnComencar.style.display = "none";
+    dom.question.style.display = "none";
+    dom.joc.style.display = "flex";
+    dom.progressBadge.style.display = "";
+  }
+
+  /* ------------------------------------------------------------
+     COORDINACIÓ ENTRE UNITAT I XIFRA INICIAL
+     ------------------------------------------------------------ */
+  function coordinarXifres(){
+    var u = Number(dom.unitat.value);
+    var x = parseInt(dom.xifraInicial.value, 10);
+    if (isNaN(x) || x < 1) x = 1;
+    if (x > 7) x = 7;
+    if (x < u) x = u;
+    dom.xifraInicial.value = x;
+
+    var nom = nomUnitat(u);
+    var min = Math.pow(10, u - 1);
+    var max = Math.pow(10, u) - 1;
+    dom.unitatInfo.textContent =
+      "Ordenar per " + nom + " · " + u + " xifra" + (u > 1 ? "es" : "") +
+      " · rang " + min + "–" + max + ".";
+
+    dom.xifraHint.textContent =
+      "Mínim " + x + " xifres (coordinat amb " + nom + ").";
+
+    actualitzarCriteriInfo();
+    return x;
+  }
+
+  function actualitzarCriteriInfo(){
+    var criteri = dom.criteri.value;
+    var nom = nomUnitat(Number(dom.unitat.value));
+    if (criteri === "xifra"){
+      dom.criteriInfo.textContent =
+        "S'ordenarà per la xifra de les " + nom +
+        ". Si dues xifres coincideixen, es desempata pel valor complet del nombre.";
+    } else {
+      dom.criteriInfo.textContent =
+        "S'ordenarà pel valor complet del nombre (com si fossin nombres enters).";
+    }
+  }
+
+  /* ------------------------------------------------------------
+     GENERACIÓ DE NOMBRES
+     ------------------------------------------------------------ */
+  function generarNombreAmbXifres(xifres){
+    var min = Math.pow(10, xifres - 1);
+    var max = Math.pow(10, xifres) - 1;
+    return randInt(min, max);
+  }
+
+  function generarPreguntaAmb(config){
+    var nums = [];
+    var intents = 0;
+    while (nums.length < config.numNombres && intents < 200){
+      var xifres = randInt(config.unitat, config.xifraInicial);
+      var n = generarNombreAmbXifres(xifres);
+      if (nums.indexOf(n) === -1) nums.push(n);
+      intents++;
+    }
+    while (nums.length < config.numNombres){
+      var n2 = generarNombreAmbXifres(config.xifraInicial);
+      if (nums.indexOf(n2) === -1) nums.push(n2);
+    }
+
+    var original = nums.slice();
+    var solucio = ordenar(nums, config);
+
+    return { original: original, solucio: solucio };
+  }
+
+  /* ------------------------------------------------------------
+     ORDENACIÓ SEGONS CRITERI
+     ------------------------------------------------------------
+     criteri = "valor" → ordena pel valor complet
+     criteri = "xifra" → ordena per la xifra de la unitat indicada
+                         (desempat pel valor complet)
+     ------------------------------------------------------------ */
+  function ordenar(nums, config){
+    var ordre = config.ordre;
+    var criteri = config.criteri;
+    var divisor = Math.pow(10, config.unitat - 1);
+
+    return nums.slice().sort(function(a, b){
+      if (criteri === "xifra"){
+        var xa = Math.floor(a / divisor) % 10;
+        var xb = Math.floor(b / divisor) % 10;
+        if (xa !== xb){
+          return ordre === "asc" ? xa - xb : xb - xa;
+        }
+        // Desempat pel valor complet
+        return ordre === "asc" ? a - b : b - a;
+      }
+      // Per valor complet
+      return ordre === "asc" ? a - b : b - a;
+    });
+  }
+
+  function llegirConfig(){
+    var u = Number(dom.unitat.value);
+    var x = parseInt(dom.xifraInicial.value, 10);
+    if (isNaN(x) || x < 1) x = 1;
+    if (x > 7) x = 7;
+    if (x < u) x = u;
+    dom.xifraInicial.value = x;
+
+    return {
+      criteri: dom.criteri.value,
+      unitat: u,
+      xifraInicial: x,
+      ordre: dom.ordre.value,
+      numNombres: Number(dom.numNombres.value)
+    };
+  }
+
+  function generarSessio(){
+    var n = parseInt(dom.numExercicis.value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    dom.numExercicis.value = n;
+
+    var config = llegirConfig();
+
+    estat.exercicis = [];
+    for (var i = 0; i < n; i++){
+      var p = generarPreguntaAmb(config);
+      estat.exercicis.push({
+        original: p.original,
+        solucio: p.solucio,
+        actual: p.original.slice(),
+        estat: "pendent"
+      });
+    }
+
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.mode = "normal";
+    estat.numExercicis = n;
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Sessió generada: " + n + " exercicis";
+    dom.question.style.display = "";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar";
+    tancarRollup();
+  }
+
+  function novaSessioAmbConfig(){
+    var n = parseInt(dom.numExercicis.value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    dom.numExercicis.value = n;
+
+    var config = llegirConfig();
+
+    estat.exercicis = [];
+    for (var i = 0; i < n; i++){
+      var p = generarPreguntaAmb(config);
+      estat.exercicis.push({
+        original: p.original,
+        solucio: p.solucio,
+        actual: p.original.slice(),
+        estat: "pendent"
+      });
+    }
+
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.activa = false;
+    estat.mode = "normal";
+    estat.numExercicis = n;
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Nova sessió generada: " + n + " exercicis nous";
+    dom.question.style.display = "";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar";
+  }
+
+  function repetirIncorrectes(){
+    var incorrectes = [];
+    for (var i = 0; i < estat.exercicis.length; i++){
+      if (estat.exercicis[i].estat === "incorrecte"){
+        incorrectes.push({
+          original: estat.exercicis[i].original.slice(),
+          solucio: estat.exercicis[i].solucio.slice(),
+          actual: estat.exercicis[i].original.slice(),
+          estat: "pendent"
+        });
+      }
+    }
+    if (!incorrectes.length) return;
+
+    estat.exercicis = incorrectes;
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.activa = false;
+    estat.mode = "repas";
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Repàs: " + incorrectes.length + " exercicis incorrectes";
+    dom.question.style.display = "";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar repàs";
+  }
+
+  /* ------------------------------------------------------------
+     LLISTA
+     ------------------------------------------------------------ */
+  function textExercici(ex){
+    return ex.original.map(formatNum).join(" · ");
+  }
+
+  function renderLlista(){
+    dom.listCount.textContent = estat.exercicis.length;
+    if (!estat.exercicis.length){
+      dom.list.innerHTML = '<div class="list-empty">No hi ha cap sessió generada.<br>Obre «Configuració» i prem «Generar sessió».</div>';
+    } else {
+      var html = "";
+      for (var i = 0; i < estat.exercicis.length; i++){
+        var ex = estat.exercicis[i];
+        var ic = "";
+        if (ex.estat === "correcte") ic = "✔";
+        else if (ex.estat === "incorrecte") ic = "✘";
+        else if (ex.estat === "en-curs") ic = "▶";
+        else ic = "·";
+
+        html += '<div class="list-item '+ex.estat+'" data-index="'+i+'">'
+              +   '<span class="num">'+(i+1)+'</span>'
+              +   '<span class="txt">'+textExercici(ex)+'</span>'
+              +   '<span class="ic">'+ic+'</span>'
+              + '</div>';
+      }
+      dom.list.innerHTML = html;
+
+      if (estat.indexActual >= 0){
+        var el = dom.list.querySelector('.list-item[data-index="'+estat.indexActual+'"]');
+        if (el && el.scrollIntoView){
+          el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+    }
+
+    var numInc = 0;
+    for (var j = 0; j < estat.exercicis.length; j++){
+      if (estat.exercicis[j].estat === "incorrecte") numInc++;
+    }
+    dom.numIncorrectes.textContent = numInc;
+    dom.btnRepetirIncorrectes.disabled = (numInc === 0);
+    dom.btnNovaAmbConfig.disabled = (estat.exercicis.length === 0);
+  }
+
+  /* ------------------------------------------------------------
+     NAVEGACIÓ
+     ------------------------------------------------------------ */
+  function comencarActivitat(){
+    estat.nom = dom.nom.value.trim();
+    estat.curs = dom.curs.value;
+
+    if (!estat.exercicis.length){
+      dom.numExercicis.value = 10;
+      generarSessio();
+    }
+
+    estat.activa = true;
+    mostrarPantallaActivitat();
+    anarAExercici(0);
+    actualitzarEstadistiques();
+    mostrarSessio();
+    tancarRollup();
+  }
+
+  function anarAExercici(index){
+    if (index < 0) index = 0;
+    if (index >= estat.exercicis.length) index = estat.exercicis.length - 1;
+
+    if (estat.indexActual >= 0 && estat.indexActual < estat.exercicis.length){
+      var ant = estat.exercicis[estat.indexActual];
+      if (ant.estat === "en-curs") ant.estat = "pendent";
+    }
+
+    estat.indexActual = index;
+    var ex = estat.exercicis[index];
+    ex.estat = "en-curs";
+    ex.actual = ex.original.slice();
+
+    dom.progressBadge.textContent = "Exercici " + (index+1) + " / " + estat.exercicis.length;
+
+    var nomU = nomUnitat(Number(dom.unitat.value));
+    var criteri = dom.criteri.value;
+    var ordreTxt = estat.ordre === "asc" ? "De petit a gran" : "De gran a petit";
+    if (criteri === "xifra"){
+      dom.opBadge.textContent = ordreTxt + " · xifra de les " + nomU;
+    } else {
+      dom.opBadge.textContent = ordreTxt + " · per " + nomU;
+    }
+
+    dom.feedback.textContent = "";
+    dom.feedback.className = "feedback";
+    dom.hint.textContent = "Fes clic en un nombre i després en un altre per intercanviar-los.";
+    dom.btnComprovar.disabled = false;
+    dom.btnSeguent.disabled = true;
+
+    renderNombres(ex);
+    renderLlista();
+  }
+
+  /* ------------------------------------------------------------
+     INTERCANVI DE FITXES
+     ------------------------------------------------------------ */
+  var seleccionada = -1;
+
+  function renderNombres(ex){
+    dom.nombres.innerHTML = "";
+    for (var i = 0; i < ex.actual.length; i++){
+      var div = document.createElement("div");
+      div.className = "fitxa";
+      div.setAttribute("data-index", i);
+      div.textContent = formatNum(ex.actual[i]);
+
+      if (ex.estat === "correcte"){
+        div.classList.add("locada-bona");
+      } else if (ex.estat === "incorrecte"){
+        if (ex.actual[i] === ex.solucio[i]) div.classList.add("locada-bona");
+        else div.classList.add("locada-mala");
+      } else if (seleccionada === i){
+        div.classList.add("seleccionada");
+      }
+
+      (function(idx, el){
+        el.addEventListener("click", function(){
+          if (!estat.activa) return;
+          if (ex.estat === "correcte" || ex.estat === "incorrecte") return;
+
+          if (seleccionada === -1){
+            seleccionada = idx;
+            renderNombres(ex);
+          } else if (seleccionada === idx){
+            seleccionada = -1;
+            renderNombres(ex);
+          } else {
+            var tmp = ex.actual[seleccionada];
+            ex.actual[seleccionada] = ex.actual[idx];
+            ex.actual[idx] = tmp;
+            seleccionada = -1;
+            renderNombres(ex);
+          }
+        });
+      })(i, div);
+
+      dom.nombres.appendChild(div);
+    }
+  }
+
+  function comprovar(){
+    var ex = estat.exercicis[estat.indexActual];
+    if (!ex) return;
+
+    var ok = true;
+    for (var i = 0; i < ex.solucio.length; i++){
+      if (ex.actual[i] !== ex.solucio[i]) ok = false;
+    }
+
+    if (ok){
+      estat.ok++;
+      ex.estat = "correcte";
+      dom.feedback.textContent = "✔ Correcte!";
+      dom.feedback.className = "feedback ok";
+      estat.log.push({ ok:true, text: textExercici(ex) + " → " + ex.solucio.join(" · ") });
+    } else {
+      estat.ko++;
+      ex.estat = "incorrecte";
+      dom.feedback.textContent = "✘ Incorrecte. La resposta és: " + ex.solucio.join(" · ");
+      dom.feedback.className = "feedback ko";
+      estat.log.push({ ok:false, text: textExercici(ex) + " → " + ex.solucio.join(" · ") });
+    }
+
+    seleccionada = -1;
+    dom.btnComprovar.disabled = true;
+    dom.btnSeguent.disabled = false;
+    renderNombres(ex);
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+  }
+
+  function seguent(){
+    if (!estat.activa) return;
+    if (estat.indexActual + 1 < estat.exercicis.length){
+      anarAExercici(estat.indexActual + 1);
+    } else {
+      dom.feedback.textContent = "Sessió acabada! ✔ "+estat.ok+" · ✘ "+estat.ko;
+      dom.feedback.className = "feedback ok";
+      dom.btnComprovar.disabled = true;
+      dom.btnSeguent.disabled = true;
+      dom.hint.textContent = "Pots repetir els incorrectes, generar una sessió nova o imprimir els resultats.";
+      estat.activa = false;
+      dom.btnComencar.style.display = "";
+      dom.btnComencar.textContent = "▶ Nova sessió";
+      dom.joc.style.display = "none";
+      dom.question.style.display = "";
+      dom.question.textContent = "Sessió acabada";
+      dom.progressBadge.style.display = "none";
+      renderLlista();
+    }
+  }
+
+  /* ------------------------------------------------------------
+     GUARDAR / RECUPERAR PER ALUMNE
+     ------------------------------------------------------------ */
+  function llegirIndex(){
+    try {
+      var raw = localStorage.getItem(INDEX_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+
+  function desarIndex(arr){
+    try { localStorage.setItem(INDEX_KEY, JSON.stringify(arr)); } catch(e){}
+  }
+
+  function refrescarSelectorAlumnes(){
+    var alumnes = llegirIndex();
+    var sel = dom.alumnesGuardats;
+    var actual = sel.value;
+    sel.innerHTML = '<option value="">— Cap alumne guardat —</option>';
+    for (var i = 0; i < alumnes.length; i++){
+      var opt = document.createElement("option");
+      opt.value = alumnes[i];
+      opt.textContent = alumnes[i];
+      sel.appendChild(opt);
+    }
+    if (actual && alumnes.indexOf(actual) !== -1) sel.value = actual;
+  }
+
+  function guardarSessio(){
+    estat.nom = dom.nom.value.trim();
+    estat.curs = dom.curs.value;
+    estat.criteri = dom.criteri.value;
+    estat.unitat = Number(dom.unitat.value);
+    estat.xifraInicial = parseInt(dom.xifraInicial.value, 10) || 3;
+    estat.ordre = dom.ordre.value;
+    estat.numNombres = Number(dom.numNombres.value);
+    estat.numExercicis = parseInt(dom.numExercicis.value, 10) || 10;
+
+    if (!estat.nom){
+      dom.feedback.textContent = "Escriu el nom de l'alumne/a abans de guardar.";
+      dom.feedback.className = "feedback ko";
+      return;
+    }
+
+    var key = PREFIX + estat.nom;
+    try { localStorage.setItem(key, JSON.stringify(estat)); } catch(e){}
+
+    var alumnes = llegirIndex();
+    if (alumnes.indexOf(estat.nom) === -1){
+      alumnes.push(estat.nom);
+      alumnes.sort();
+      desarIndex(alumnes);
+    }
+    refrescarSelectorAlumnes();
+    dom.alumnesGuardats.value = estat.nom;
+
+    dom.warnBox.style.display = "none";
+    mostrarSessio();
+    actualitzarEstadistiques();
+    dom.feedback.textContent = "Sessió guardada per a " + estat.nom + ".";
+    dom.feedback.className = "feedback ok";
+    setTimeout(function(){
+      if (dom.feedback.textContent.indexOf("Sessió guardada") === 0){
+        dom.feedback.textContent = "";
+        dom.feedback.className = "feedback";
+      }
+    }, 1800);
+  }
+
+  function carregarAlumne(nom){
+    if (!nom) return;
+    var raw = null;
+    try { raw = localStorage.getItem(PREFIX + nom); } catch(e){}
+    if (!raw){
+      dom.warnBox.style.display = "block";
+      return;
+    }
+    try {
+      var dades = JSON.parse(raw);
+      Object.assign(estat, dades);
+      dom.nom.value = estat.nom || "";
+      dom.curs.value = estat.curs || "";
+      dom.criteri.value = estat.criteri || "valor";
+      dom.unitat.value = estat.unitat || 3;
+      dom.xifraInicial.value = estat.xifraInicial || 3;
+      dom.ordre.value = estat.ordre || "asc";
+      dom.numNombres.value = estat.numNombres || 4;
+      if (estat.numExercicis) dom.numExercicis.value = estat.numExercicis;
+      coordinarXifres();
+      dom.warnBox.style.display = "none";
+      actualitzarEstadistiques();
+      mostrarSessio();
+      renderLlista();
+      dom.feedback.textContent = "Sessió de " + nom + " recuperada.";
+      dom.feedback.className = "feedback ok";
+      setTimeout(function(){
+        if (dom.feedback.textContent.indexOf("Sessió de") === 0){
+          dom.feedback.textContent = "";
+          dom.feedback.className = "feedback";
+        }
+      }, 1800);
+    } catch(e){ dom.warnBox.style.display = "block"; }
+  }
+
+  function recuperarSessio(){
+    var nom = dom.nom.value.trim() || dom.alumnesGuardats.value;
+    if (!nom){
+      dom.warnBox.style.display = "block";
+      return;
+    }
+    carregarAlumne(nom);
+  }
+
+  function novaSessio(){
+    if (!confirm("Vols crear una sessió nova? Es perdrà el progrés actual no guardat.")) return;
+
+    estat.nom=""; estat.curs="";
+    estat.ok=0; estat.ko=0; estat.log=[];
+    estat.activa=false;
+    estat.exercicis=[]; estat.indexActual=-1;
+    estat.mode="normal";
+
+    dom.nom.value=""; dom.curs.value="";
+    dom.criteri.value="valor";
+    dom.unitat.value="3";
+    dom.xifraInicial.value="3";
+    dom.ordre.value="asc";
+    dom.numNombres.value="4";
+    coordinarXifres();
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.warnBox.style.display = "none";
+  }
+
+  /* ------------------------------------------------------------
+     IMPRIMIR RESULTATS
+     ------------------------------------------------------------ */
+  function imprimirResultats(){
+    var nom = estat.nom || dom.nom.value.trim() || "(sense nom)";
+    var curs = estat.curs || dom.curs.value || "(sense curs)";
+    var total = estat.exercicis.length;
+    var fets = estat.ok + estat.ko;
+    var pct = fets ? Math.round((estat.ok/fets)*100)+"%" : "—";
+    var data = new Date().toLocaleString("ca-ES");
+    var tipus = estat.mode === "repas" ? "Repàs d'incorrectes" : "Sessió normal";
+    var ordreTxt = estat.ordre === "asc" ? "de petit a gran" : "de gran a petit";
+    var nomU = nomUnitat(Number(dom.unitat.value));
+    var criteri = dom.criteri.value;
+    var criteriTxt = criteri === "xifra"
+      ? "per la xifra de les " + nomU
+      : "per valor complet";
+
+    var files = "";
+    for (var i = 0; i < estat.exercicis.length; i++){
+      var ex = estat.exercicis[i];
+      var estatTxt = "";
+      if (ex.estat === "correcte") estatTxt = "✔ Correcte";
+      else if (ex.estat === "incorrecte") estatTxt = "✘ Incorrecte";
+      else if (ex.estat === "en-curs") estatTxt = "▶ En curs";
+      else estatTxt = "· Pendent";
+
+      files += "<tr>"
+            +  "<td>" + (i+1) + "</td>"
+            +  "<td>" + ex.original.join(" · ") + "</td>"
+            +  "<td>" + ex.solucio.join(" · ") + "</td>"
+            +  "<td>" + estatTxt + "</td>"
+            + "</tr>";
+    }
+
+    var html =
+      "<!DOCTYPE html><html lang='ca'><head><meta charset='UTF-8'>"
+      + "<title>Resultats - " + nom + "</title>"
+      + "<style>"
+      + "body{font-family:system-ui,Arial,sans-serif;padding:24px;color:#1e293b}"
+      + "h1{font-size:1.4rem;margin:0 0 4px}"
+      + ".meta{color:#64748b;font-size:.9rem;margin-bottom:16px}"
+      + ".resum{display:flex;gap:18px;margin:12px 0 20px;font-weight:700}"
+      + ".resum .ok{color:#16a34a}.resum .ko{color:#dc2626}.resum .pct{color:#e11d48}"
+      + "table{border-collapse:collapse;width:100%;font-size:.9rem}"
+      + "th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}"
+      + "th{background:#f1f5f9}"
+      + "tr:nth-child(even){background:#f8fafc}"
+      + "</style></head><body>"
+      + "<h1>Resultats de la sessió · Ordenar nombres</h1>"
+      + "<div class='meta'>Alumne/a: <b>" + nom + "</b> · Curs: <b>" + curs + "</b> · Data: " + data
+      + " · Tipus: " + tipus + " · Criteri: " + criteriTxt + " · Ordre: " + ordreTxt + " · Unitat: " + nomU + "</div>"
+      + "<div class='resum'>"
+      +   "<span class='ok'>✔ " + estat.ok + " correctes</span>"
+      +   "<span class='ko'>✘ " + estat.ko + " incorrectes</span>"
+      +   "<span class='pct'>" + pct + " encerts</span>"
+      +   "<span>Total: " + total + " exercicis</span>"
+      + "</div>"
+      + "<table><thead><tr><th>#</th><th>Nombres donats</th><th>Ordenació correcta</th><th>Estat</th></tr></thead>"
+      + "<tbody>" + files + "</tbody></table>"
+      + "</body></html>";
+
+    var win = window.open("", "_blank");
+    if (!win){
+      alert("El navegador ha bloquejat la finestra d'impressió. Permet les finestres emergents per a aquesta pàgina.");
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(function(){ win.print(); }, 400);
+  }
+
+  /* ---------- MODAL D'AJUDA ---------- */
+  function obrirAjuda(){
+    dom.modalAjuda.classList.add("open");
+  }
+  function tancarAjuda(){
+    dom.modalAjuda.classList.remove("open");
+  }
+  dom.btnAjuda.addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    obrirAjuda();
+  });
+  dom.btnTancarAjuda.addEventListener("click", tancarAjuda);
+  dom.btnTancarAjuda2.addEventListener("click", tancarAjuda);
+  dom.modalAjuda.addEventListener("click", function(e){
+    if (e.target === dom.modalAjuda) tancarAjuda();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dom.modalAjuda.classList.contains("open")) tancarAjuda();
+  });
+
+  /* ---------- ROLLUP ---------- */
+  function obrirRollup(){
+    dom.rollupPanel.classList.add("open");
+    dom.rollupBtn.setAttribute("aria-expanded","true");
+  }
+  function tancarRollup(){
+    dom.rollupPanel.classList.remove("open");
+    dom.rollupBtn.setAttribute("aria-expanded","false");
+  }
+  function toggleRollup(){
+    if (dom.rollupPanel.classList.contains("open")) tancarRollup();
+    else obrirRollup();
+  }
+
+  dom.rollupBtn.addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    toggleRollup();
+  });
+  dom.rollupPanel.addEventListener("click", function(e){ e.stopPropagation(); });
+  document.addEventListener("click", function(e){
+    if (!dom.rollupPanel.classList.contains("open")) return;
+    if (dom.rollupPanel.contains(e.target) || dom.rollupBtn.contains(e.target)) return;
+    tancarRollup();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dom.rollupPanel.classList.contains("open")) tancarRollup();
+  });
+
+  /* ---------- ESDEVENIMENTS ---------- */
+  dom.btnGuardar.addEventListener("click", guardarSessio);
+  dom.btnRecuperar.addEventListener("click", recuperarSessio);
+  dom.btnNova.addEventListener("click", novaSessio);
+  dom.btnGenerarSessio.addEventListener("click", generarSessio);
+  dom.btnComencar.addEventListener("click", comencarActivitat);
+  dom.btnComprovar.addEventListener("click", comprovar);
+  dom.btnSeguent.addEventListener("click", seguent);
+  dom.btnImprimir.addEventListener("click", imprimirResultats);
+  dom.btnRepetirIncorrectes.addEventListener("click", repetirIncorrectes);
+  dom.btnNovaAmbConfig.addEventListener("click", novaSessioAmbConfig);
+  dom.btnCarregarAlumne.addEventListener("click", function(){
+    carregarAlumne(dom.alumnesGuardats.value);
+  });
+  dom.alumnesGuardats.addEventListener("change", function(){
+    if (dom.alumnesGuardats.value) dom.nom.value = dom.alumnesGuardats.value;
+  });
+
+  dom.unitat.addEventListener("change", coordinarXifres);
+  dom.xifraInicial.addEventListener("change", coordinarXifres);
+  dom.criteri.addEventListener("change", actualitzarCriteriInfo);
+
+  /* ---------- INICIALITZACIÓ ---------- */
+  actualitzarEstadistiques();
+  mostrarSessio();
+  dom.warnBox.style.display = "none";
+  refrescarSelectorAlumnes();
+  coordinarXifres();
+  actualitzarCriteriInfo();
+  renderLlista();
+  mostrarPantallaInici();
+})();
+</script>
+</body>
+</html>
