@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora científica</title>
+<style>
+  :root{
+    --bg:#eef2f7; --card:#ffffff; --ink:#1e293b; --muted:#64748b;
+    --accent:#0ea5e9; --ok:#16a34a; --ko:#dc2626;
+    --border:#e2e8f0; --radius:16px;
+    --key-bg:#f8fafc; --key-bg-hover:#e2e8f0;
+    --op-bg:#e0f2fe; --op-bg-hover:#bae6fd; --op-ink:#0369a1;
+    --eq-bg:#0ea5e9; --eq-ink:#fff;
+    --clr-bg:#fee2e2; --clr-bg-hover:#fecaca; --clr-ink:#991b1b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100vh; padding:20px;
+    transition:background .3s;
+  }
+
+  .calculadora{
+    width:100%; max-width:420px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:24px;
+    box-shadow:0 20px 60px rgba(15,23,42,.15);
+    padding:18px;
+    display:flex; flex-direction:column; gap:14px;
+    transition:background .3s, border-color .3s;
+  }
+
+  .capcalera{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 4px;
+  }
+  .capcalera h1{
+    margin:0; font-size:1.1rem; font-weight:800; color:var(--accent);
+  }
+  .capcalera .accions{
+    display:flex; gap:6px;
+  }
+  .capcalera button{
+    background:var(--key-bg); color:var(--ink); border:1px solid var(--border);
+    border-radius:10px; padding:6px 10px; font-size:.8rem; font-weight:600;
+    cursor:pointer; transition:.15s;
+  }
+  .capcalera button:hover{background:var(--key-bg-hover)}
+
+  .pantalla{
+    background:#0f172a; color:#e2e8f0;
+    border-radius:16px; padding:16px 18px;
+    display:flex; flex-direction:column; align-items:flex-end; justify-content:center;
+    min-height:110px; gap:6px;
+    overflow:hidden;
+  }
+  .pantalla .expressio{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.85rem; color:#94a3b8;
+    min-height:1.2em; max-width:100%;
+    overflow-x:auto; white-space:nowrap;
+    text-align:right; width:100%;
+  }
+  .pantalla .resultat{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:2.2rem; font-weight:800; color:#e2e8f0;
+    max-width:100%; overflow-x:auto; white-space:nowrap;
+    text-align:right; width:100%; line-height:1.1;
+  }
+  .pantalla .resultat.error{color:#fca5a5}
+
+  .tecles{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;
+  }
+  .tecles button{
+    font:inherit; font-size:1.25rem; font-weight:700;
+    padding:16px 6px; border-radius:14px;
+    background:var(--key-bg); color:var(--ink);
+    border:1px solid var(--border);
+    cursor:pointer; transition:.1s;
+    user-select:none;
+  }
+  .tecles button:hover{background:var(--key-bg-hover)}
+  .tecles button:active{transform:scale(.97)}
+  .tecles button.op{
+    background:var(--op-bg); color:var(--op-ink); border-color:transparent;
+  }
+  .tecles button.op:hover{background:var(--op-bg-hover)}
+  .tecles button.eq{
+    background:var(--eq-bg); color:var(--eq-ink); border-color:transparent;
+  }
+  .tecles button.eq:hover{filter:brightness(1.07)}
+  .tecles button.clr{
+    background:var(--clr-bg); color:var(--clr-ink); border-color:transparent;
+  }
+  .tecles button.clr:hover{background:var(--clr-bg-hover)}
+  .tecles button.wide{grid-column:span 2}
+
+  .historial{
+    border-top:1px solid var(--border);
+    padding-top:12px;
+  }
+  .historial-cap{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:8px;
+  }
+  .historial-cap span{
+    font-size:.85rem; color:var(--muted); font-weight:700;
+  }
+  .historial-cap button{
+    background:var(--clr-bg); color:var(--clr-ink);
+    border:1px solid transparent; border-radius:8px;
+    padding:6px 10px; font-size:.78rem; font-weight:700;
+    cursor:pointer; transition:.15s;
+  }
+  .historial-cap button:hover{background:var(--clr-bg-hover)}
+  .historial .llista{
+    max-height:150px; overflow-y:auto;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .historial .item{
+    background:var(--key-bg); border:1px solid var(--border);
+    border-radius:10px; padding:8px 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.85rem; cursor:pointer; transition:.15s;
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+  }
+  .historial .item:hover{background:var(--key-bg-hover)}
+  .historial .item .expr{color:var(--muted); word-break:break-all}
+  .historial .item .res{color:var(--accent); font-weight:700; white-space:nowrap}
+  .historial .buit{
+    color:var(--muted); font-size:.82rem; text-align:center; padding:12px;
+  }
+
+  .nota{
+    font-size:.72rem; color:var(--muted); text-align:center;
+    line-height:1.4;
+  }
+
+  /* ---------- MODE FOSC ---------- */
+  body.fosc{
+    --bg:#0f172a; --card:#1e293b; --ink:#e2e8f0; --muted:#94a3b8;
+    --border:#334155;
+    --key-bg:#334155; --key-bg-hover:#475569;
+    --op-bg:#0c4a6e; --op-bg-hover:#075985; --op-ink:#7dd3fc;
+    --eq-bg:#0ea5e9; --eq-ink:#fff;
+    --clr-bg:#7f1d1d; --clr-bg-hover:#991b1b; --clr-ink:#fecaca;
+  }
+  body.fosc .pantalla{background:#020617}
+  body.fosc .pantalla .expressio{color:#64748b}
+
+  @media (max-width:480px){
+    body{padding:10px}
+    .calculadora{padding:14px; border-radius:18px}
+    .pantalla{min-height:90px; padding:12px 14px}
+    .pantalla .resultat{font-size:1.7rem}
+    .tecles{gap:6px}
+    .tecles button{font-size:1.05rem; padding:13px 4px; border-radius:12px}
+  }
+</style>
+</head>
+<body>
+
+<div class="calculadora">
+  <div class="capcalera">
+    <h1>🧮 Calculadora</h1>
+    <div class="accions">
+      <button id="btnHistorial" type="button" title="Mostrar/amagar historial">Historial</button>
+      <button id="btnFosc" type="button" title="Canviar de tema">🌙</button>
+    </div>
+  </div>
+
+  <div class="pantalla">
+    <div class="expressio" id="expressio"></div>
+    <div class="resultat" id="resultat">0</div>
+  </div>
+
+  <div class="tecles" id="tecles">
+    <button type="button" data-key="C" class="clr">C</button>
+    <button type="button" data-key="←" class="clr">←</button>
+    <button type="button" data-key="(" class="op">(</button>
+    <button type="button" data-key=")" class="op">)</button>
+
+    <button type="button" data-key="^" class="op">^</button>
+    <button type="button" data-key="√" class="op">√</button>
+    <button type="button" data-key="%" class="op">%</button>
+    <button type="button" data-key="/" class="op">÷</button>
+
+    <button type="button" data-key="7">7</button>
+    <button type="button" data-key="8">8</button>
+    <button type="button" data-key="9">9</button>
+    <button type="button" data-key="*" class="op">×</button>
+
+    <button type="button" data-key="4">4</button>
+    <button type="button" data-key="5">5</button>
+    <button type="button" data-key="6">6</button>
+    <button type="button" data-key="-" class="op">−</button>
+
+    <button type="button" data-key="1">1</button>
+    <button type="button" data-key="2">2</button>
+    <button type="button" data-key="3">3</button>
+    <button type="button" data-key="+" class="op">+</button>
+
+    <button type="button" data-key="0">0</button>
+    <button type="button" data-key=".">.</button>
+    <button type="button" data-key="=" class="eq wide">=</button>
+  </div>
+
+  <div class="historial" id="historial">
+    <div class="historial-cap">
+      <span>Historial</span>
+      <button id="btnEsborrarHistorial" type="button" title="Esborrar tot l'historial">🗑 Esborrar</button>
+    </div>
+    <div class="llista" id="llistaHistorial">
+      <div class="buit">Encara no hi ha càlculs.</div>
+    </div>
+  </div>
+
+  <div class="nota">
+    També pots escriure amb el teclat: 0–9, + − × ÷ ^ ( ) . i Enter.
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     ESTAT
+     ============================================================ */
+  var expressio = "";
+  var historial = [];
+  var fosc = false;
+
+  try {
+    var h = localStorage.getItem("calc_historial_v1");
+    if (h) historial = JSON.parse(h) || [];
+    var f = localStorage.getItem("calc_fosc_v1");
+    if (f === "1") fosc = true;
+  } catch(e){}
+
+  /* ============================================================
+     DOM
+     ============================================================ */
+  var $ = function(id){ return document.getElementById(id); };
+  var dom = {
+    expressio: $("expressio"),
+    resultat: $("resultat"),
+    tecles: $("tecles"),
+    historial: $("historial"),
+    llistaHistorial: $("llistaHistorial"),
+    btnHistorial: $("btnHistorial"),
+    btnFosc: $("btnFosc"),
+    btnEsborrarHistorial: $("btnEsborrarHistorial")
+  };
+
+  /* ============================================================
+     FORMAT DE NOMBRES
+     ============================================================ */
+  function formatNum(n){
+    if (n === null || n === undefined || isNaN(n)) return "";
+    if (!isFinite(n)) return "Error";
+    var negatiu = n < 0;
+    var valor = Math.abs(n);
+    var text = valor.toFixed(6).replace(/0+$/,"").replace(/\.$/,"");
+    var parts = text.split(".");
+    var entera = parts[0];
+    var decimal = parts[1] || "";
+    entera = entera.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    var resultat = entera;
+    if (decimal) resultat += "," + decimal;
+    if (negatiu) resultat = "-" + resultat;
+    return resultat;
+  }
+
+  /* ============================================================
+     AVALUADOR D'EXPRESSIONS
+     ============================================================ */
+  function avaluar(expr){
+    var s = String(expr).replace(/,/g, ".").replace(/\s+/g, "");
+    s = s.replace(/√/g, "sqrt");
+    s = s.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+    var pos = 0;
+
+    function veure(){ return s.charAt(pos); }
+    function menjar(c){ if (s.charAt(pos) === c) pos++; }
+
+    function parseExpressio(){
+      var valor = parseTerme();
+      while (veure() === "+" || veure() === "-"){
+        var op = veure(); pos++;
+        var dreta = parseTerme();
+        valor = op === "+" ? valor + dreta : valor - dreta;
+      }
+      return valor;
+    }
+
+    function parseTerme(){
+      var valor = parseFactor();
+      while (veure() === "*" || veure() === "/"){
+        var op = veure(); pos++;
+        var dreta = parseFactor();
+        if (op === "/" && dreta === 0) throw new Error("Divisió per zero");
+        valor = op === "*" ? valor * dreta : valor / dreta;
+      }
+      return valor;
+    }
+
+    function parseFactor(){
+      var valor = parsePrimari();
+      if (veure() === "^"){
+        pos++;
+        var exp = parseFactor();
+        valor = Math.pow(valor, exp);
+      }
+      if (veure() === "%"){
+        pos++;
+        valor = valor / 100;
+      }
+      return valor;
+    }
+
+    function parsePrimari(){
+      if (veure() === "("){
+        pos++;
+        var valor = parseExpressio();
+        menjar(")");
+        return valor;
+      }
+      if (s.substr(pos, 4) === "sqrt"){
+        pos += 4;
+        var arg = parsePrimari();
+        if (arg < 0) throw new Error("Arrel negativa");
+        return Math.sqrt(arg);
+      }
+      var inici = pos;
+      while (/[0-9.]/.test(veure())) pos++;
+      if (inici === pos) throw new Error("Nombre esperat");
+      var num = Number(s.substring(inici, pos));
+      if (isNaN(num)) throw new Error("Nombre no vàlid");
+      return num;
+    }
+
+    var resultat = parseExpressio();
+    if (pos < s.length) throw new Error("Caràcters sobrants");
+    return resultat;
+  }
+
+  /* ============================================================
+     RENDER
+     ============================================================ */
+  function render(){
+    dom.expressio.textContent = expressio || " ";
+    dom.resultat.textContent = expressio || "0";
+    dom.resultat.classList.remove("error");
+  }
+
+  function mostrarError(missatge){
+    dom.expressio.textContent = expressio;
+    dom.resultat.textContent = missatge || "Error";
+    dom.resultat.classList.add("error");
+  }
+
+  function renderHistorial(){
+    if (!historial.length){
+      dom.llistaHistorial.innerHTML = '<div class="buit">Encara no hi ha càlculs.</div>';
+      return;
+    }
+    var html = "";
+    for (var i = historial.length - 1; i >= 0; i--){
+      var h = historial[i];
+      html += '<div class="item" data-index="'+i+'">'
+            +   '<span class="expr">'+h.expr+' =</span>'
+            +   '<span class="res">'+h.res+'</span>'
+            + '</div>';
+    }
+    dom.llistaHistorial.innerHTML = html;
+  }
+
+  /* ============================================================
+     ACCIONS
+     ============================================================ */
+  function escriure(key){
+    if (key === "C"){
+      expressio = "";
+      render();
+      return;
+    }
+    if (key === "←"){
+      expressio = expressio.slice(0, -1);
+      render();
+      return;
+    }
+    if (key === "="){
+      calcular();
+      return;
+    }
+    var ultim = expressio.charAt(expressio.length - 1);
+    var operadors = "+-*/^%";
+    if (operadors.indexOf(key) !== -1 && operadors.indexOf(ultim) !== -1){
+      expressio = expressio.slice(0, -1) + key;
+      render();
+      return;
+    }
+    if (key === "." && ultim === "."){
+      return;
+    }
+    expressio += key;
+    render();
+  }
+
+  function calcular(){
+    if (!expressio.trim()) return;
+    try {
+      var resultat = avaluar(expressio);
+      if (typeof resultat !== "number" || !isFinite(resultat)){
+        mostrarError("Error");
+        return;
+      }
+      var text = formatNum(resultat);
+      historial.push({ expr: expressio, res: text });
+      if (historial.length > 50) historial.shift();
+      try { localStorage.setItem("calc_historial_v1", JSON.stringify(historial)); } catch(e){}
+      dom.expressio.textContent = expressio + " =";
+      dom.resultat.textContent = text;
+      dom.resultat.classList.remove("error");
+      expressio = text.replace(/\./g, "").replace(",", ".");
+      renderHistorial();
+    } catch(e){
+      mostrarError("Error");
+    }
+  }
+
+  function carregarHistorial(index){
+    var h = historial[index];
+    if (!h) return;
+    expressio = h.res.replace(/\./g, "").replace(",", ".");
+    render();
+  }
+
+  /* ============================================================
+     ESDEVENIMENTS
+     ============================================================ */
+  dom.tecles.addEventListener("click", function(e){
+    var target = e.target;
+    if (target.tagName === "BUTTON" && target.getAttribute("data-key")){
+      escriure(target.getAttribute("data-key"));
+    }
+  });
+
+  dom.llistaHistorial.addEventListener("click", function(e){
+    var item = e.target.closest(".item");
+    if (!item) return;
+    var idx = Number(item.getAttribute("data-index"));
+    carregarHistorial(idx);
+  });
+
+  dom.btnHistorial.addEventListener("click", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    dom.historial.style.display = dom.historial.style.display === "none" ? "" : "none";
+  });
+
+  dom.btnEsborrarHistorial.addEventListener("click", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    historial = [];
+    try { localStorage.removeItem("calc_historial_v1"); } catch(err){}
+    renderHistorial();
+    var original = dom.btnEsborrarHistorial.textContent;
+    dom.btnEsborrarHistorial.textContent = "✔ Esborrat";
+    setTimeout(function(){
+      dom.btnEsborrarHistorial.textContent = original;
+    }, 1200);
+  });
+
+  dom.btnFosc.addEventListener("click", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    fosc = !fosc;
+    document.body.classList.toggle("fosc", fosc);
+    dom.btnFosc.textContent = fosc ? "☀️" : "🌙";
+    try { localStorage.setItem("calc_fosc_v1", fosc ? "1" : "0"); } catch(err){}
+  });
+
+  /* Suport de teclat */
+  document.addEventListener("keydown", function(e){
+    var key = e.key;
+    if (/^[0-9]$/.test(key)){
+      escriure(key);
+      e.preventDefault();
+    } else if (key === "+" || key === "-" || key === "*" || key === "/" || key === "^" || key === "%"){
+      escriure(key);
+      e.preventDefault();
+    } else if (key === "(" || key === ")"){
+      escriure(key);
+      e.preventDefault();
+    } else if (key === "." || key === ","){
+      escriure(".");
+      e.preventDefault();
+    } else if (key === "Enter" || key === "="){
+      calcular();
+      e.preventDefault();
+    } else if (key === "Backspace"){
+      expressio = expressio.slice(0, -1);
+      render();
+      e.preventDefault();
+    } else if (key === "Escape" || key === "Delete"){
+      expressio = "";
+      render();
+      e.preventDefault();
+    }
+  });
+
+  /* ============================================================
+     INICIALITZACIÓ
+     ============================================================ */
+  if (fosc){
+    document.body.classList.add("fosc");
+    dom.btnFosc.textContent = "☀️";
+  }
+  render();
+  renderHistorial();
+})();
+</script>
+</body>
+</html>
