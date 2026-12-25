@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taula de posicions i descomposició</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --ink:#1e293b; --muted:#64748b;
+    --accent:#4f46e5; --ok:#16a34a; --ko:#dc2626;
+    --border:#e2e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink);
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+
+  header{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:14px 18px; background:#fff; border-bottom:1px solid var(--border);
+    box-shadow:0 2px 8px rgba(15,23,42,.05);
+    position:relative; z-index:100;
+  }
+  header h1{
+    font-size:clamp(1.3rem, 2.4vw, 2rem); margin:0; white-space:nowrap;
+    font-weight:800; letter-spacing:-.01em;
+  }
+  header .spacer{flex:1}
+
+  .chip{
+    display:flex; align-items:center; gap:6px; font-size:.85rem;
+    background:#f1f5f9; border:1px solid var(--border); border-radius:999px;
+    padding:5px 12px; white-space:nowrap;
+  }
+  .chip b{font-size:.95rem}
+  .chip.ok b{color:var(--ok)} .chip.ko b{color:var(--ko)}
+  .chip.pct b{color:var(--accent)}
+  .chip.temps b{color:#0f766e}
+
+  button{
+    font:inherit; cursor:pointer; border-radius:10px; border:none;
+    padding:9px 14px; font-weight:600; transition:.15s;
+    background:var(--accent); color:#fff;
+  }
+  button:hover{filter:brightness(1.07)}
+  button.secondary{background:#e2e8f0; color:var(--ink)}
+  button.ghost{background:transparent; border:1px solid var(--border); color:var(--ink)}
+  button.warn{background:#f59e0b; color:#fff}
+  button:disabled{opacity:.45; cursor:not-allowed}
+
+  .help-btn{
+    display:flex; align-items:center; gap:6px;
+    background:#fef3c7; color:#92400e; border-radius:10px;
+    padding:9px 14px; font-weight:700; font-size:.9rem;
+    border:1px solid #fde68a; cursor:pointer; user-select:none;
+  }
+  .help-btn:hover{background:#fde68a}
+
+  .rollup-btn{
+    display:flex; align-items:center; gap:8px;
+    background:#e0e7ff; color:#3730a3; border-radius:10px;
+    padding:9px 14px; font-weight:600; font-size:.9rem;
+    border:none; cursor:pointer; user-select:none;
+  }
+  .rollup-btn .arrow{font-size:.8rem; transition:.2s}
+  .rollup-btn[aria-expanded="true"] .arrow{transform:rotate(180deg)}
+
+  .rollup-panel{
+    display:none;
+    position:fixed;
+    top:70px; right:16px;
+    width:410px;
+    max-width:calc(100vw - 32px);
+    max-height:calc(100vh - 90px);
+    overflow-y:auto;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 16px 48px rgba(15,23,42,.25);
+    padding:16px;
+    z-index:9999;
+  }
+  .rollup-panel.open{display:block}
+
+  .rollup-panel h3{margin:0 0 10px; font-size:.9rem; color:var(--accent)}
+  .rollup-panel label{display:block; font-size:.8rem; color:var(--muted); margin:8px 0 4px}
+  .rollup-panel input,.rollup-panel select{
+    width:100%; font:inherit; border-radius:10px; border:1px solid var(--border);
+    padding:8px 10px; background:#fff; color:var(--ink);
+  }
+  .rollup-panel input:focus,.rollup-panel select:focus{
+    outline:2px solid #c7d2fe; border-color:var(--accent);
+  }
+  .rollup-panel .row{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+  .rollup-panel .row > *{flex:1 1 100px}
+  .hint{font-size:.75rem; color:var(--muted); margin-top:6px}
+  .warnbox{
+    background:#fffbeb; border:1px solid #fde68a; color:#92400e;
+    border-radius:10px; padding:8px 10px; font-size:.8rem; margin-top:10px;
+  }
+  .session-info{font-size:.78rem; color:var(--muted); margin-top:8px; line-height:1.4}
+
+  .alumnes-row{
+    display:flex; gap:8px; margin-top:8px; align-items:center;
+  }
+  .alumnes-row select{flex:1}
+  .alumnes-row button{flex:0 0 auto; padding:8px 12px; font-size:.8rem}
+
+  main{
+    flex:1; display:flex; align-items:stretch; justify-content:center;
+    padding:20px; min-height:0; gap:20px;
+  }
+
+  .listbox{
+    width:300px; flex:0 0 300px;
+    display:flex; flex-direction:column;
+    background:#fff; border:2px solid var(--border); border-radius:24px;
+    box-shadow:0 8px 40px rgba(15,23,42,.08);
+    padding:16px; overflow:hidden;
+  }
+  .listbox h2{
+    margin:0 0 10px; font-size:.95rem; color:var(--accent);
+    display:flex; align-items:center; gap:8px;
+  }
+  .listbox h2 .count{
+    font-size:.75rem; font-weight:600; color:var(--muted);
+    background:#f1f5f9; border-radius:999px; padding:2px 8px;
+  }
+  .list{
+    flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px;
+    padding-right:4px;
+  }
+  .list-item{
+    display:flex; align-items:center; gap:8px;
+    padding:8px 10px; border-radius:10px; border:1px solid var(--border);
+    background:#f8fafc; font-size:.85rem; line-height:1.25;
+  }
+  .list-item .num{
+    flex:0 0 26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.75rem; font-weight:700; background:#e2e8f0; color:var(--muted);
+  }
+  .list-item .txt{flex:1; word-break:break-word}
+  .list-item .ic{font-size:1rem}
+
+  .list-item.pendent{opacity:.75}
+  .list-item.en-curs{
+    border-color:var(--accent); background:#eef2ff;
+    box-shadow:0 0 0 2px #c7d2fe inset;
+  }
+  .list-item.en-curs .num{background:var(--accent); color:#fff}
+  .list-item.correcte{border-color:#86efac; background:#f0fdf4;}
+  .list-item.correcte .num{background:var(--ok); color:#fff}
+  .list-item.correcte .ic{color:var(--ok)}
+  .list-item.incorrecte{border-color:#fca5a5; background:#fef2f2;}
+  .list-item.incorrecte .num{background:var(--ko); color:#fff}
+  .list-item.incorrecte .ic{color:var(--ko)}
+
+  .list-empty{
+    color:var(--muted); font-size:.82rem; text-align:center; padding:20px 8px;
+  }
+
+  .list-actions{
+    margin-top:10px; display:flex; flex-direction:column; gap:6px;
+  }
+  .list-actions button{font-size:.82rem; padding:8px 10px}
+
+  .workbox{
+    flex:1; min-width:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:#fff; border:2px solid var(--border); border-radius:24px;
+    box-shadow:0 8px 40px rgba(15,23,42,.08);
+    padding:24px; gap:14px; position:relative;
+    overflow-y:auto;
+  }
+  .op-badge{
+    position:absolute; top:18px; left:22px;
+    font-size:.85rem; font-weight:700; padding:4px 12px; border-radius:999px;
+    background:#e0e7ff; color:#3730a3;
+  }
+  .progress-badge{
+    position:absolute; top:18px; right:22px;
+    font-size:.85rem; font-weight:700; padding:4px 12px; border-radius:999px;
+    background:#f1f5f9; color:var(--muted);
+  }
+
+  .nombre-objectiu{
+    text-align:center;
+    padding:8px 20px;
+  }
+  .nombre-objectiu .etiqueta{
+    font-size:clamp(.75rem, 1.5vw, .95rem);
+    color:var(--muted); font-weight:600; margin-bottom:4px;
+  }
+  .nombre-objectiu .valor{
+    font-size:clamp(2.4rem, 6vw, 4.5rem);
+    font-weight:800; color:var(--accent);
+    letter-spacing:.05em; line-height:1.1;
+  }
+
+  /* ---------- DESCOMPOSICIÓ COM A ENUNCIAT ---------- */
+  .descomposicio-enunciat{
+    text-align:center;
+    padding:10px 20px;
+    font-size:clamp(1rem, 2.2vw, 1.5rem);
+    font-weight:700;
+    color:var(--accent);
+    line-height:1.4;
+    max-width:900px;
+  }
+  .descomposicio-enunciat .unitat-enun{
+    color:#9f1239; font-weight:800;
+  }
+
+  /* ---------- TAULA DE POSICIONS ---------- */
+  .taula-posicions{
+    display:flex; flex-direction:column; align-items:center;
+    gap:6px; width:100%; max-width:1000px;
+  }
+  .fila-posicions{
+    display:flex; align-items:stretch; justify-content:center;
+    gap:3px; flex-wrap:nowrap; width:100%;
+  }
+  .cel·la-capcalera{
+    flex:1 1 0; min-width:0;
+    font-size:clamp(.55rem, 1.3vw, .85rem); font-weight:800;
+    color:#3730a3; text-align:center; padding:4px 2px;
+    background:#e0e7ff; border-radius:6px 6px 0 0;
+    white-space:nowrap;
+  }
+  .cel·la-capcalera.separador{
+    flex:0 0 clamp(14px, 2.5vw, 26px);
+    background:transparent; color:var(--muted); font-size:.8rem;
+  }
+  .cel·la{
+    flex:1 1 0; min-width:0;
+    height:clamp(44px, 7vw, 68px);
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(1.1rem, 3vw, 2rem); font-weight:800;
+    border:2px dashed var(--border); border-radius:8px;
+    background:#f8fafc; color:var(--ink);
+    transition:.15s;
+    cursor:pointer;
+  }
+  .cel·la.buida{
+    color:#cbd5e1; border-style:dashed;
+  }
+  .cel·la.plena{
+    border-style:solid; border-color:var(--accent);
+    background:#eef2ff; color:var(--accent);
+  }
+  .cel·la.comma{
+    flex:0 0 clamp(14px, 2.5vw, 26px);
+    border:none; background:transparent;
+    font-size:clamp(1.4rem, 3.5vw, 2.4rem); color:var(--ink);
+    height:auto; min-width:0; cursor:default;
+  }
+  .cel·la.ok{border-color:var(--ok); background:#f0fdf4; color:var(--ok)}
+  .cel·la.ko{border-color:var(--ko); background:#fef2f2; color:var(--ko)}
+
+  .zona-xifres{
+    width:100%; max-width:1000px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    margin-top:8px;
+  }
+  .zona-xifres .titol{
+    font-size:clamp(.75rem, 1.5vw, .95rem);
+    color:var(--muted); font-weight:600;
+  }
+  .xifres-disponibles{
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+  }
+  .xifra-disponible{
+    font-size:clamp(1.4rem, 3.2vw, 2.2rem); font-weight:800;
+    padding:10px 16px; border-radius:12px;
+    border:2px solid var(--accent); background:#eef2ff; color:var(--accent);
+    cursor:pointer; user-select:none; transition:.15s;
+    min-width:56px; text-align:center;
+  }
+  .xifra-disponible:hover{background:#c7d2fe; transform:translateY(-2px)}
+  .xifra-disponible.seleccionada{
+    background:var(--accent); color:#fff;
+    box-shadow:0 0 0 4px #c7d2fe;
+    transform:translateY(-2px);
+  }
+  .xifra-disponible.usada{
+    opacity:.2; border-color:var(--border); background:#f8fafc;
+    color:var(--muted); cursor:default; transform:none;
+  }
+
+  /* ---------- CAMPS DE RESPOSTA PER A "DESCOMPOSICIÓ -> NOMBRE" ---------- */
+  .resposta-nombre{
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+    width:100%; max-width:700px;
+    margin-top:10px;
+  }
+  .resposta-nombre .titol{
+    font-size:clamp(.8rem, 1.6vw, 1rem); color:var(--muted);
+    font-weight:600; text-align:center;
+  }
+  .resposta-nombre .camps-nombre{
+    display:flex; align-items:center; justify-content:center;
+    gap:4px; flex-wrap:wrap;
+  }
+  .resposta-nombre input{
+    width:clamp(56px, 8vw, 90px); text-align:center;
+    font-size:clamp(1.6rem, 4vw, 2.8rem); font-weight:800;
+    border:2px solid var(--border); border-radius:12px;
+    padding:10px 6px; background:#f8fafc; color:var(--ink);
+  }
+  .resposta-nombre input:focus{outline:none; border-color:var(--accent); background:#fff}
+  .resposta-nombre input.ok{border-color:var(--ok); background:#f0fdf4}
+  .resposta-nombre input.ko{border-color:var(--ko); background:#fef2f2}
+  .resposta-nombre .separador{
+    font-size:clamp(1.4rem, 3vw, 2.4rem); font-weight:800; color:var(--ink);
+    margin:0 4px;
+  }
+  .resposta-nombre .etiqueta-pos{
+    font-size:clamp(.65rem, 1.2vw, .8rem); color:var(--muted);
+    font-weight:600; text-align:center; margin-top:2px;
+  }
+
+  .descomposicio-area{
+    width:100%; max-width:1000px;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    margin-top:8px;
+  }
+  .descomposicio-titol{
+    font-size:clamp(.8rem, 1.6vw, 1rem); color:var(--muted);
+    font-weight:600; text-align:center;
+  }
+  .descomposicio-camps{
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+    width:100%;
+  }
+  .descomp-item{
+    display:flex; align-items:center; gap:4px;
+    background:#f8fafc; border:2px solid var(--border);
+    border-radius:10px; padding:6px 8px;
+  }
+  .descomp-item input{
+    width:clamp(46px, 6vw, 64px); text-align:center;
+    font-size:clamp(1rem, 2.4vw, 1.4rem); font-weight:800;
+    border:1px solid var(--border); border-radius:8px;
+    padding:6px 4px; background:#fff; color:var(--ink);
+  }
+  .descomp-item input:focus{outline:none; border-color:var(--accent)}
+  .descomp-item input.ok{border-color:var(--ok); background:#f0fdf4}
+  .descomp-item input.ko{border-color:var(--ko); background:#fef2f2}
+  .descomp-item .unitat{
+    font-size:clamp(.8rem, 1.6vw, 1rem); font-weight:700; color:#3730a3;
+    white-space:nowrap;
+  }
+
+  .answer-buttons{
+    display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+    margin-top:6px;
+  }
+  .answer-buttons button{
+    font-size:clamp(1rem, 2vw, 1.25rem); padding:12px 26px; border-radius:14px;
+  }
+
+  .feedback{
+    min-height:2rem; font-size:clamp(1.1rem, 2.8vw, 1.8rem); font-weight:700;
+    text-align:center;
+  }
+  .feedback.ok{color:var(--ok)} .feedback.ko{color:var(--ko)}
+  .hint-big{font-size:clamp(.8rem, 1.5vw, 1rem); color:var(--muted); text-align:center}
+
+  .start-btn{
+    font-size:clamp(1.2rem, 3vw, 2rem);
+    padding:18px 48px;
+    border-radius:18px;
+    box-shadow:0 6px 20px rgba(79,70,229,.35);
+  }
+
+  .print-btn{
+    position:absolute; bottom:18px; right:22px;
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    font-size:.85rem; padding:8px 14px; border-radius:10px;
+  }
+  .print-btn:hover{background:#e2e8f0}
+
+  .resultats-big{
+    position:absolute; bottom:18px; left:22px;
+    display:flex; gap:14px; align-items:center;
+    font-size:clamp(1rem, 2vw, 1.4rem); font-weight:800;
+  }
+  .resultats-big .r-ok{color:var(--ok)}
+  .resultats-big .r-ko{color:var(--ko)}
+  .resultats-big .r-pct{color:var(--accent)}
+  .resultats-big .r-label{font-size:.75rem; font-weight:600; color:var(--muted); display:block; text-align:center}
+
+  .modal-backdrop{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(15,23,42,.55);
+    z-index:10000;
+    align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal{
+    background:#fff;
+    border-radius:18px;
+    max-width:720px; width:100%;
+    max-height:88vh;
+    overflow-y:auto;
+    box-shadow:0 24px 64px rgba(15,23,42,.4);
+    padding:24px 26px;
+    position:relative;
+  }
+  .modal h2{
+    margin:0 0 12px; font-size:1.3rem; color:var(--accent);
+    padding-right:40px;
+  }
+  .modal h3{margin:18px 0 6px; font-size:1rem; color:var(--ink)}
+  .modal p, .modal li{font-size:.92rem; line-height:1.5; color:var(--ink)}
+  .modal ul{margin:6px 0 10px; padding-left:22px}
+  .modal code{
+    background:#f1f5f9; border:1px solid var(--border); border-radius:6px;
+    padding:1px 6px; font-size:.85em;
+  }
+  .modal-close{
+    position:absolute; top:14px; right:14px;
+    width:36px; height:36px; border-radius:50%;
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    font-size:1.1rem; font-weight:700; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; padding:0;
+  }
+  .modal-close:hover{background:#e2e8f0}
+  .modal-footer{
+    margin-top:20px; display:flex; justify-content:flex-end;
+  }
+  .modal-footer button{padding:10px 22px}
+
+  @media (max-width:900px){
+    main{flex-direction:column; gap:14px}
+    .listbox{width:100%; flex:0 0 auto; max-height:260px}
+    .resultats-big{position:static; margin-top:8px}
+    .print-btn{position:static; margin-top:8px}
+  }
+  @media (max-width:640px){
+    .chip{font-size:.75rem; padding:4px 9px}
+    .workbox{padding:14px; border-radius:18px}
+    .rollup-panel{width:340px; top:60px; right:8px}
+    .modal{padding:18px 16px}
+    .modal h2{font-size:1.1rem}
+    .cel·la-capcalera{font-size:.5rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Taula de posicions i descomposició</h1>
+  <div class="spacer"></div>
+
+  <div class="chip ok">✔ <b id="stOk">0</b></div>
+  <div class="chip ko">✘ <b id="stKo">0</b></div>
+  <div class="chip pct">% <b id="stPct">—</b></div>
+  <div class="chip temps">⏱ <b id="stTemps">00:00</b></div>
+  <div class="chip" id="chipSessio">Sense sessió</div>
+
+  <button class="help-btn" id="btnAjuda" type="button">? Ajuda</button>
+
+  <button class="rollup-btn" id="rollupBtn" aria-expanded="false" type="button">
+    ⚙ Configuració <span class="arrow">▾</span>
+  </button>
+</header>
+
+<div class="modal-backdrop" id="modalAjuda" role="dialog" aria-modal="true" aria-labelledby="ajudaTitol">
+  <div class="modal">
+    <button class="modal-close" id="btnTancarAjuda" type="button" aria-label="Tancar ajuda">✕</button>
+    <h2 id="ajudaTitol">Com funciona el programa</h2>
+
+    <p>
+      Aquest programa serveix per practicar la <b>col·locació de xifres a la taula de posicions</b>,
+      la <b>descomposició d'un nombre</b> i la <b>reconstrucció d'un nombre a partir de la descomposició</b>.
+    </p>
+
+    <h3>1. Direcció de l'exercici</h3>
+    <p>
+      A la configuració pots triar la direcció de l'exercici:
+    </p>
+    <ul>
+      <li><b>Nombre → Taula i descomposició</b>: et donen un nombre (per exemple <code>12345,56</code>) i has de col·locar cada xifra a la seva casella i escriure la descomposició.</li>
+      <li><b>Descomposició → Nombre</b>: et donen la descomposició (per exemple <code>1 DM, 2 UM, 3 C, 4 D, 5 U, 5 d, 6 c</code>) i has d'escriure el nombre resultant.</li>
+      <li><b>Mixt</b>: alterna les dues direccions a l'atzar.</li>
+    </ul>
+
+    <h3>2. Nombre → Taula i descomposició</h3>
+    <ul>
+      <li>A dalt veuràs el <b>nombre a treballar</b>.</li>
+      <li>A sota hi ha la <b>taula de posicions</b> amb les caselles buides.</li>
+      <li>A sota de la taula hi ha les <b>fitxes de xifres</b> (una per a cada xifra del nombre).</li>
+      <li>Fes <b>clic en una fitxa</b> (es marca en blau) i després <b>clic a la casella</b> on la vols col·locar.</li>
+      <li>Si t'equivoques, pots fer clic a la casella per buidar-la.</li>
+      <li>Quan tinguis totes les caselles plenes, escriu la <b>descomposició</b> als camps de sota.</li>
+      <li>Prem <code>Comprovar</code> per validar.</li>
+    </ul>
+
+    <h3>3. Descomposició → Nombre</h3>
+    <ul>
+      <li>A dalt veuràs la <b>descomposició</b> (per exemple <code>1 DM, 2 UM, 3 C, 4 D, 5 U, 5 d, 6 c</code>).</li>
+      <li>A sota hi ha la <b>taula de posicions</b> amb les caselles buides.</li>
+      <li>Has d'escriure la xifra que correspon a cada posició segons la descomposició.</li>
+      <li>Si una posició no apareix a la descomposició, vol dir que la seva xifra és 0.</li>
+      <li>Prem <code>Comprovar</code> per validar.</li>
+    </ul>
+
+    <h3>4. Configurar la sessió</h3>
+    <p>Prem el botó <code>⚙ Configuració</code> a la part superior dreta. Dins trobaràs:</p>
+    <ul>
+      <li><b>Nom i curs</b> de l'alumne/a.</li>
+      <li><b>Direcció</b>: nombre → taula i descomposició, descomposició → nombre, o mixt.</li>
+      <li><b>Nombre de xifres de la part entera</b>: 1–6 xifres.</li>
+      <li><b>Nombre de xifres de la part decimal</b>: 0 (sense decimals), 1, 2 o 3.</li>
+      <li><b>Nombre d'exercicis</b> de la sessió (1–50).</li>
+    </ul>
+
+    <h3>5. Generar la sessió</h3>
+    <p>
+      Un cop configurat, prem <code>Generar sessió</code>. Es crearan tots els exercicis
+      seguits i apareixeran a la llista de l'esquerra.
+    </p>
+
+    <h3>6. Repetir només els incorrectes</h3>
+    <p>
+      Quan hagis acabat, el botó <code>↻ Repetir només els incorrectes</code> (a sota de la llista)
+      et permetrà tornar a fer només els exercicis que has fallat.
+    </p>
+
+    <h3>7. Nova sessió amb exercicis nous</h3>
+    <p>
+      El botó <code>✚ Nova sessió amb exercicis nous</code> genera una sessió completa nova
+      (amb el mateix nombre d'exercicis configurat) però amb nombres diferents.
+      Només agafa la configuració.
+    </p>
+
+    <h3>8. Guardar i recuperar</h3>
+    <ul>
+      <li><code>Guardar</code>: desa la sessió de l'alumne/a en aquest ordinador (navegador).</li>
+      <li><code>Recuperar</code>: torna a carregar la sessió desada de l'alumne/a.</li>
+      <li>Al desplegable <b>Alumnes guardats</b> pots triar qualsevol alumne que hagi fet servir aquest ordinador.</li>
+      <li><code>Nova</code>: esborra la sessió actual i en comença una de nova.</li>
+    </ul>
+
+    <h3>9. Imprimir resultats</h3>
+    <p>
+      El botó <code>🖨 Imprimir resultats</code> obre un informe amb el nom, curs, data,
+      temps, resum i una taula amb tots els exercicis i el seu estat.
+    </p>
+
+    <h3>Nomenclatura de les posicions</h3>
+    <ul>
+      <li><b>CM</b>: centenes de miler</li>
+      <li><b>DM</b>: desenes de miler</li>
+      <li><b>UM</b>: unitats de miler</li>
+      <li><b>C</b>: centenes</li>
+      <li><b>D</b>: desenes</li>
+      <li><b>U</b>: unitats</li>
+      <li><b>d</b>: dècimes</li>
+      <li><b>c</b>: centèsimes</li>
+      <li><b>m</b>: mil·lèsimes</li>
+    </ul>
+
+    <div class="modal-footer">
+      <button id="btnTancarAjuda2" type="button">Tancar</button>
+    </div>
+  </div>
+</div>
+
+<div class="rollup-panel" id="rollupPanel" role="dialog" aria-label="Configuració">
+  <h3>Sessió</h3>
+  <label for="nom">Nom de l'alumne/a</label>
+  <input id="nom" placeholder="Escriu el teu nom">
+  <label for="curs">Curs</label>
+  <select id="curs">
+    <option value="">— Selecciona —</option>
+    <option>5è Primària</option>
+    <option>6è Primària</option>
+    <option>1r ESO</option>
+    <option>2n ESO</option>
+    <option>3r ESO</option>
+    <option>4t ESO</option>
+  </select>
+
+  <label for="alumnesGuardats">Alumnes guardats en aquest ordinador</label>
+  <div class="alumnes-row">
+    <select id="alumnesGuardats">
+      <option value="">— Cap alumne guardat —</option>
+    </select>
+    <button id="btnCarregarAlumne" class="secondary" type="button">Carregar</button>
+  </div>
+  <div class="hint">Es desa automàticament una sessió per cada alumne en aquest navegador.</div>
+
+  <div class="row">
+    <button id="btnGuardar" class="secondary" type="button">Guardar</button>
+    <button id="btnRecuperar" class="ghost" type="button">Recuperar</button>
+    <button id="btnNova" class="ghost" type="button">Nova</button>
+  </div>
+  <div class="session-info" id="sessionInfo"></div>
+  <div class="warnbox" id="warnBox" style="display:none">
+    No hi ha cap sessió guardada en aquest navegador.
+  </div>
+
+  <h3 style="margin-top:16px">Activitat</h3>
+
+  <label for="direccio">Direcció de l'exercici</label>
+  <select id="direccio">
+    <option value="num2taula" selected>Nombre → Taula i descomposició</option>
+    <option value="taula2num">Descomposició → Nombre</option>
+    <option value="mix">Mixt (les dues)</option>
+  </select>
+
+  <label for="xifresEnteres">Nombre de xifres de la part entera</label>
+  <select id="xifresEnteres">
+    <option value="1">1 xifra (U)</option>
+    <option value="2">2 xifres (D U)</option>
+    <option value="3">3 xifres (C D U)</option>
+    <option value="4" selected>4 xifres (UM C D U)</option>
+    <option value="5">5 xifres (DM UM C D U)</option>
+    <option value="6">6 xifres (CM DM UM C D U)</option>
+  </select>
+
+  <label for="xifresDecimals">Nombre de xifres de la part decimal</label>
+  <select id="xifresDecimals">
+    <option value="0">Sense decimals</option>
+    <option value="1">1 decimal (d)</option>
+    <option value="2" selected>2 decimals (d c)</option>
+    <option value="3">3 decimals (d c m)</option>
+  </select>
+
+  <label for="numExercicis">Nombre d'exercicis de la sessió</label>
+  <input id="numExercicis" type="number" min="1" max="50" value="10">
+  <div class="hint">Es generaran tots els exercicis seguits amb la configuració de dalt.</div>
+  <div class="row">
+    <button id="btnGenerarSessio" type="button">Generar sessió</button>
+  </div>
+</div>
+
+<main>
+  <aside class="listbox">
+    <h2>Exercicis <span class="count" id="listCount">0</span></h2>
+    <div class="list" id="list"></div>
+    <div class="list-actions">
+      <button id="btnRepetirIncorrectes" class="warn" type="button" disabled>
+        ↻ Repetir només els incorrectes (<span id="numIncorrectes">0</span>)
+      </button>
+      <button id="btnNovaAmbConfig" class="secondary" type="button" disabled>
+        ✚ Nova sessió amb exercicis nous
+      </button>
+    </div>
+  </aside>
+
+  <div class="workbox">
+    <div class="op-badge" id="opBadge">—</div>
+    <div class="progress-badge" id="progressBadge" style="display:none">—</div>
+
+    <div class="question" id="question">A punt per començar</div>
+
+    <button id="btnComencar" class="start-btn" type="button">▶ Començar</button>
+
+    <div id="joc" style="display:none; width:100%; flex-direction:column; align-items:center; gap:12px;">
+
+      <div class="nombre-objectiu" id="nombreObjectiu">
+        <div class="etiqueta" id="etiquetaObjectiu">—</div>
+        <div class="valor" id="valorNombre">—</div>
+      </div>
+
+      <div class="descomposicio-enunciat" id="descomposicioEnunciat" style="display:none;"></div>
+
+      <div class="taula-posicions">
+        <div class="fila-posicions" id="filaCapcaleres"></div>
+        <div class="fila-posicions" id="filaCaselles"></div>
+      </div>
+
+      <div class="zona-xifres" id="zonaXifres">
+        <div class="titol">Xifres per col·locar (clic una xifra i després una casella):</div>
+        <div class="xifres-disponibles" id="xifresDisponibles"></div>
+      </div>
+
+      <div class="resposta-nombre" id="respostaNombre" style="display:none;">
+        <div class="titol">Escriu el nombre resultant (cada xifra a la seva casella):</div>
+        <div class="camps-nombre" id="campsNombre"></div>
+      </div>
+
+      <div class="descomposicio-area" id="descomposicioArea">
+        <div class="descomposicio-titol">Ara escriu la descomposició del nombre:</div>
+        <div class="descomposicio-camps" id="descomposicioCamps"></div>
+      </div>
+
+      <div class="answer-buttons">
+        <button id="btnComprovar" type="button">Comprovar</button>
+        <button id="btnSeguent" type="button" class="secondary">Següent</button>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="hint-big" id="hint"></div>
+
+    <div class="resultats-big" id="resultatsBig">
+      <div><span class="r-ok" id="rbOk">0</span><span class="r-label">✔ correctes</span></div>
+      <div><span class="r-ko" id="rbKo">0</span><span class="r-label">✘ incorrectes</span></div>
+      <div><span class="r-pct" id="rbPct">—</span><span class="r-label">% encerts</span></div>
+    </div>
+
+    <button class="print-btn" id="btnImprimir" type="button">🖨 Imprimir resultats</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var INDEX_KEY = "taulapos_index_v4";
+  var PREFIX = "taulapos_sessio_v4_";
+
+  var POSICIONS = [
+    { codi: "CM", abrev: "CM", ordre: 6, decimal: false },
+    { codi: "DM", abrev: "DM", ordre: 5, decimal: false },
+    { codi: "UM", abrev: "UM", ordre: 4, decimal: false },
+    { codi: "C",  abrev: "C",  ordre: 3, decimal: false },
+    { codi: "D",  abrev: "D",  ordre: 2, decimal: false },
+    { codi: "U",  abrev: "U",  ordre: 1, decimal: false },
+    { codi: "d",  abrev: "d",  ordre: -1, decimal: true },
+    { codi: "c",  abrev: "c",  ordre: -2, decimal: true },
+    { codi: "m",  abrev: "m",  ordre: -3, decimal: true }
+  ];
+
+  var estat = {
+    nom: "", curs: "",
+    direccio: "num2taula",
+    xifresEnteres: 4, xifresDecimals: 2,
+    ok: 0, ko: 0, log: [],
+    activa: false,
+    pregunta: null,
+    exercicis: [],
+    indexActual: -1,
+    mode: "normal",
+    numExercicis: 10,
+    tempsInici: null,
+    tempsFinal: null
+  };
+
+  function $(id){ return document.getElementById(id); }
+
+  var dom = {
+    nom: $("nom"), curs: $("curs"),
+    alumnesGuardats: $("alumnesGuardats"), btnCarregarAlumne: $("btnCarregarAlumne"),
+    direccio: $("direccio"),
+    xifresEnteres: $("xifresEnteres"), xifresDecimals: $("xifresDecimals"),
+    numExercicis: $("numExercicis"), btnGenerarSessio: $("btnGenerarSessio"),
+    rollupBtn: $("rollupBtn"), rollupPanel: $("rollupPanel"),
+    btnAjuda: $("btnAjuda"),
+    modalAjuda: $("modalAjuda"),
+    btnTancarAjuda: $("btnTancarAjuda"),
+    btnTancarAjuda2: $("btnTancarAjuda2"),
+    btnGuardar: $("btnGuardar"), btnRecuperar: $("btnRecuperar"), btnNova: $("btnNova"),
+    sessionInfo: $("sessionInfo"), warnBox: $("warnBox"),
+    btnComencar: $("btnComencar"),
+    joc: $("joc"),
+    question: $("question"),
+    nombreObjectiu: $("nombreObjectiu"),
+    etiquetaObjectiu: $("etiquetaObjectiu"),
+    valorNombre: $("valorNombre"),
+    descomposicioEnunciat: $("descomposicioEnunciat"),
+    filaCapcaleres: $("filaCapcaleres"),
+    filaCaselles: $("filaCaselles"),
+    zonaXifres: $("zonaXifres"),
+    xifresDisponibles: $("xifresDisponibles"),
+    respostaNombre: $("respostaNombre"),
+    campsNombre: $("campsNombre"),
+    descomposicioArea: $("descomposicioArea"),
+    descomposicioCamps: $("descomposicioCamps"),
+    btnComprovar: $("btnComprovar"), btnSeguent: $("btnSeguent"),
+    stOk: $("stOk"), stKo: $("stKo"), stPct: $("stPct"), stTemps: $("stTemps"),
+    chipSessio: $("chipSessio"),
+    opBadge: $("opBadge"), progressBadge: $("progressBadge"),
+    feedback: $("feedback"), hint: $("hint"),
+    list: $("list"), listCount: $("listCount"),
+    rbOk: $("rbOk"), rbKo: $("rbKo"), rbPct: $("rbPct"),
+    btnImprimir: $("btnImprimir"),
+    btnRepetirIncorrectes: $("btnRepetirIncorrectes"),
+    numIncorrectes: $("numIncorrectes"),
+    btnNovaAmbConfig: $("btnNovaAmbConfig")
+  };
+
+  function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function actualitzarEstadistiques(){
+    dom.stOk.textContent = estat.ok;
+    dom.stKo.textContent = estat.ko;
+    var total = estat.ok + estat.ko;
+    var pct = total ? Math.round((estat.ok/total)*100)+"%" : "—";
+    dom.stPct.textContent = pct;
+    dom.rbOk.textContent = estat.ok;
+    dom.rbKo.textContent = estat.ko;
+    dom.rbPct.textContent = pct;
+    dom.chipSessio.textContent = estat.nom
+      ? (estat.nom + (estat.curs ? " · "+estat.curs : ""))
+      : "Sense sessió";
+  }
+
+  function mostrarSessio(){
+    dom.sessionInfo.textContent = estat.nom
+      ? ("Sessió: "+estat.nom+" · "+(estat.curs||"sense curs")+" · "+estat.ok+" ✔ / "+estat.ko+" ✘")
+      : "Encara no has guardat cap sessió.";
+  }
+
+  function mostrarPantallaInici(){
+    dom.question.textContent = "A punt per començar";
+    dom.question.style.display = "";
+    dom.opBadge.textContent = "—";
+    dom.progressBadge.style.display = "none";
+    dom.btnComencar.style.display = "";
+    dom.joc.style.display = "none";
+    dom.feedback.textContent = "";
+    dom.feedback.className = "feedback";
+    dom.hint.textContent = "";
+  }
+
+  function mostrarPantallaActivitat(){
+    dom.btnComencar.style.display = "none";
+    dom.question.style.display = "none";
+    dom.joc.style.display = "flex";
+    dom.progressBadge.style.display = "";
+  }
+
+  /* ------------------------------------------------------------
+     CRONÒMETRE
+     ------------------------------------------------------------ */
+  var cronoInterval = null;
+
+  function formatTemps(ms){
+    if (ms < 0) ms = 0;
+    var totalSeg = Math.floor(ms / 1000);
+    var min = Math.floor(totalSeg / 60);
+    var seg = totalSeg % 60;
+    return (min < 10 ? "0" : "") + min + ":" + (seg < 10 ? "0" : "") + seg;
+  }
+
+  function engegarCronometre(){
+    aturarCronometre();
+    estat.tempsInici = Date.now();
+    estat.tempsFinal = null;
+    dom.stTemps.textContent = "00:00";
+    cronoInterval = setInterval(function(){
+      if (estat.tempsInici && !estat.tempsFinal){
+        dom.stTemps.textContent = formatTemps(Date.now() - estat.tempsInici);
+      }
+    }, 250);
+  }
+
+  function aturarCronometre(){
+    if (cronoInterval){
+      clearInterval(cronoInterval);
+      cronoInterval = null;
+    }
+    if (estat.tempsInici && !estat.tempsFinal){
+      estat.tempsFinal = Date.now();
+      dom.stTemps.textContent = formatTemps(estat.tempsFinal - estat.tempsInici);
+    }
+  }
+
+  function reiniciarCronometre(){
+    aturarCronometre();
+    estat.tempsInici = null;
+    estat.tempsFinal = null;
+    dom.stTemps.textContent = "00:00";
+  }
+
+  function tempsTotalMs(){
+    if (estat.tempsInici && estat.tempsFinal){
+      return estat.tempsFinal - estat.tempsInici;
+    }
+    if (estat.tempsInici){
+      return Date.now() - estat.tempsInici;
+    }
+    return 0;
+  }
+
+  /* ------------------------------------------------------------
+     GENERACIÓ D'EXERCICIS
+     ------------------------------------------------------------ */
+  function posicionsActives(config){
+    var enteres = config.xifresEnteres;
+    var decimals = config.xifresDecimals;
+    var actives = [];
+
+    for (var i = POSICIONS.length - 1; i >= 0; i--){
+      var p = POSICIONS[i];
+      if (p.decimal) continue;
+      if (p.ordre <= enteres && p.ordre >= 1) actives.push(p);
+    }
+    actives.sort(function(a,b){ return b.ordre - a.ordre; });
+
+    if (decimals > 0){
+      var decs = [];
+      for (var j = 0; j < POSICIONS.length; j++){
+        var q = POSICIONS[j];
+        if (q.decimal && Math.abs(q.ordre) <= decimals) decs.push(q);
+      }
+      decs.sort(function(a,b){ return b.ordre - a.ordre; });
+      actives = actives.concat(decs);
+    }
+    return actives;
+  }
+
+  function generarDadesExercici(config){
+    var posicions = posicionsActives(config);
+
+    var numEnteres = config.xifresEnteres;
+    var xifresEnteres = [];
+    for (var i = 0; i < numEnteres; i++){
+      if (i === 0) xifresEnteres.push(randInt(1, 9));
+      else xifresEnteres.push(randInt(0, 9));
+    }
+
+    var numDecimals = config.xifresDecimals;
+    var xifresDecimals = [];
+    for (var j = 0; j < numDecimals; j++){
+      xifresDecimals.push(randInt(0, 9));
+    }
+
+    var textEnter = xifresEnteres.join("");
+    var textDec = xifresDecimals.join("");
+    var textNombre = textEnter + (numDecimals > 0 ? "," + textDec : "");
+
+    var items = [];
+    for (var k = 0; k < posicions.length; k++){
+      var pos = posicions[k];
+      var xifra;
+      if (pos.decimal){
+        xifra = xifresDecimals[Math.abs(pos.ordre) - 1];
+      } else {
+        var idx = numEnteres - pos.ordre;
+        xifra = xifresEnteres[idx];
+      }
+      items.push({ xifra: xifra, posicio: pos });
+    }
+
+    var descomposicio = [];
+    for (var m = 0; m < items.length; m++){
+      var it = items[m];
+      if (it.xifra !== 0 || it.posicio.codi === "U"){
+        descomposicio.push({ xifra: it.xifra, posicio: it.posicio });
+      }
+    }
+    if (descomposicio.length === 0){
+      descomposicio.push({ xifra: 0, posicio: POSICIONS[5] });
+    }
+
+    return {
+      text: textNombre,
+      items: items,
+      descomposicio: descomposicio,
+      posicions: posicions
+    };
+  }
+
+  function llegirConfig(){
+    return {
+      direccio: dom.direccio.value,
+      xifresEnteres: Number(dom.xifresEnteres.value),
+      xifresDecimals: Number(dom.xifresDecimals.value)
+    };
+  }
+
+  function crearExercici(config){
+    var d = generarDadesExercici(config);
+
+    // Determinar la direcció concreta de l'exercici
+    var dirConcreta;
+    if (config.direccio === "mix"){
+      dirConcreta = Math.random() < 0.5 ? "num2taula" : "taula2num";
+    } else {
+      dirConcreta = config.direccio;
+    }
+
+    var exercici = {
+      text: d.text,
+      items: d.items,
+      descomposicio: d.descomposicio,
+      posicions: d.posicions,
+      direccio: dirConcreta,
+      estat: "pendent"
+    };
+
+    if (dirConcreta === "num2taula"){
+      // Col·locació inicial: totes buides
+      exercici.colocacio = d.items.map(function(){ return -1; });
+      exercici.descomposicioActual = d.descomposicio.map(function(){ return ""; });
+    } else {
+      // taula2num: l'alumne escriu directament la xifra a cada casella
+      exercici.valors = d.items.map(function(){ return ""; });
+    }
+
+    return exercici;
+  }
+
+  function generarSessio(){
+    var n = parseInt(dom.numExercicis.value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    dom.numExercicis.value = n;
+
+    var config = llegirConfig();
+
+    estat.exercicis = [];
+    for (var i = 0; i < n; i++){
+      estat.exercicis.push(crearExercici(config));
+    }
+
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.mode = "normal";
+    estat.numExercicis = n;
+    estat.activa = false;
+    reiniciarCronometre();
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Sessió generada: " + n + " exercicis";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar";
+    tancarRollup();
+  }
+
+  function novaSessioAmbConfig(){
+    var n = parseInt(dom.numExercicis.value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    dom.numExercicis.value = n;
+
+    var config = llegirConfig();
+
+    estat.exercicis = [];
+    for (var i = 0; i < n; i++){
+      estat.exercicis.push(crearExercici(config));
+    }
+
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.activa = false;
+    estat.mode = "normal";
+    estat.numExercicis = n;
+    reiniciarCronometre();
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Nova sessió generada: " + n + " exercicis nous";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar";
+  }
+
+  function repetirIncorrectes(){
+    var incorrectes = [];
+    for (var i = 0; i < estat.exercicis.length; i++){
+      var ex = estat.exercicis[i];
+      if (ex.estat === "incorrecte"){
+        var nou = {
+          text: ex.text,
+          items: ex.items.map(function(it){ return { xifra: it.xifra, posicio: it.posicio }; }),
+          descomposicio: ex.descomposicio.map(function(d){ return { xifra: d.xifra, posicio: d.posicio }; }),
+          posicions: ex.posicions,
+          direccio: ex.direccio,
+          estat: "pendent"
+        };
+        if (ex.direccio === "num2taula"){
+          nou.colocacio = ex.items.map(function(){ return -1; });
+          nou.descomposicioActual = ex.descomposicio.map(function(){ return ""; });
+        } else {
+          nou.valors = ex.items.map(function(){ return ""; });
+        }
+        incorrectes.push(nou);
+      }
+    }
+    if (!incorrectes.length) return;
+
+    estat.exercicis = incorrectes;
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.activa = false;
+    estat.mode = "repas";
+    reiniciarCronometre();
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Repàs: " + incorrectes.length + " exercicis incorrectes";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar repàs";
+  }
+
+  /* ------------------------------------------------------------
+     LLISTA
+     ------------------------------------------------------------ */
+  function textExercici(ex){
+    if (ex.direccio === "num2taula"){
+      return ex.text;
+    } else {
+      return ex.descomposicio.map(function(d){ return d.xifra + " " + d.posicio.abrev; }).join(", ");
+    }
+  }
+
+  function renderLlista(){
+    dom.listCount.textContent = estat.exercicis.length;
+    if (!estat.exercicis.length){
+      dom.list.innerHTML = '<div class="list-empty">No hi ha cap sessió generada.<br>Obre «Configuració» i prem «Generar sessió».</div>';
+    } else {
+      var html = "";
+      for (var i = 0; i < estat.exercicis.length; i++){
+        var ex = estat.exercicis[i];
+        var ic = "";
+        if (ex.estat === "correcte") ic = "✔";
+        else if (ex.estat === "incorrecte") ic = "✘";
+        else if (ex.estat === "en-curs") ic = "▶";
+        else ic = "·";
+
+        var fletxa = ex.direccio === "num2taula" ? "→" : "←";
+        html += '<div class="list-item '+ex.estat+'" data-index="'+i+'">'
+              +   '<span class="num">'+(i+1)+'</span>'
+              +   '<span class="txt">'+textExercici(ex)+' '+fletxa+' ?</span>'
+              +   '<span class="ic">'+ic+'</span>'
+              + '</div>';
+      }
+      dom.list.innerHTML = html;
+
+      if (estat.indexActual >= 0){
+        var el = dom.list.querySelector('.list-item[data-index="'+estat.indexActual+'"]');
+        if (el && el.scrollIntoView){
+          el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+    }
+
+    var numInc = 0;
+    for (var j = 0; j < estat.exercicis.length; j++){
+      if (estat.exercicis[j].estat === "incorrecte") numInc++;
+    }
+    dom.numIncorrectes.textContent = numInc;
+    dom.btnRepetirIncorrectes.disabled = (numInc === 0);
+    dom.btnNovaAmbConfig.disabled = (estat.exercicis.length === 0);
+  }
+
+  /* ------------------------------------------------------------
+     NAVEGACIÓ
+     ------------------------------------------------------------ */
+  function comencarActivitat(){
+    estat.nom = dom.nom.value.trim();
+    estat.curs = dom.curs.value;
+
+    if (!estat.exercicis.length){
+      dom.numExercicis.value = 10;
+      generarSessio();
+    }
+
+    estat.activa = true;
+    estat.tempsFinal = null;
+    engegarCronometre();
+    mostrarPantallaActivitat();
+    anarAExercici(0);
+    actualitzarEstadistiques();
+    mostrarSessio();
+    tancarRollup();
+  }
+
+  var seleccionadaFitxa = -1;
+
+  function anarAExercici(index){
+    if (index < 0) index = 0;
+    if (index >= estat.exercicis.length) index = estat.exercicis.length - 1;
+
+    if (estat.indexActual >= 0 && estat.indexActual < estat.exercicis.length){
+      var ant = estat.exercicis[estat.indexActual];
+      if (ant.estat === "en-curs") ant.estat = "pendent";
+    }
+
+    estat.indexActual = index;
+    var ex = estat.exercicis[index];
+    ex.estat = "en-curs";
+    seleccionadaFitxa = -1;
+
+    estat.pregunta = ex;
+
+    dom.opBadge.textContent = ex.direccio === "num2taula" ? "Nombre → Taula i descomposició" : "Descomposició → Nombre";
+    dom.progressBadge.textContent = "Exercici " + (index+1) + " / " + estat.exercicis.length;
+
+    dom.btnComprovar.disabled = false;
+    dom.btnSeguent.disabled = true;
+    dom.feedback.textContent = "";
+    dom.feedback.className = "feedback";
+
+    if (ex.direccio === "num2taula"){
+      // Mostrem el nombre a dalt
+      dom.nombreObjectiu.style.display = "";
+      dom.etiquetaObjectiu.textContent = "Col·loca les xifres d'aquest nombre a la taula:";
+      dom.valorNombre.textContent = ex.text;
+      dom.descomposicioEnunciat.style.display = "none";
+      dom.zonaXifres.style.display = "";
+      dom.respostaNombre.style.display = "none";
+      dom.descomposicioArea.style.display = "";
+      dom.hint.textContent = "Fes clic en una xifra i després a la casella on la vols col·locar.";
+    } else {
+      // Mostrem la descomposició a dalt
+      dom.nombreObjectiu.style.display = "none";
+      var descompEnun = "";
+      for (var i = 0; i < ex.descomposicio.length; i++){
+        var d = ex.descomposicio[i];
+        descompEnun += d.xifra + " <span class='unitat-enun'>" + d.posicio.abrev + "</span>";
+        if (i < ex.descomposicio.length - 1) descompEnun += ", ";
+      }
+      dom.descomposicioEnunciat.innerHTML = descompEnun;
+      dom.descomposicioEnunciat.style.display = "";
+      dom.zonaXifres.style.display = "none";
+      dom.respostaNombre.style.display = "flex";
+      dom.descomposicioArea.style.display = "none";
+      dom.hint.textContent = "Escriu cada xifra a la casella de la seva posició (les que no apareixen són 0).";
+    }
+
+    renderTaula(ex);
+    if (ex.direccio === "num2taula"){
+      renderXifres(ex);
+      renderDescomposicio(ex);
+    } else {
+      renderCampsNombre(ex);
+    }
+    renderLlista();
+  }
+
+  /* ------------------------------------------------------------
+     RENDER DE LA TAULA DE POSICIONS
+     ------------------------------------------------------------ */
+  function renderTaula(ex){
+    dom.filaCapcaleres.innerHTML = "";
+    dom.filaCaselles.innerHTML = "";
+
+    for (var i = 0; i < ex.items.length; i++){
+      var pos = ex.items[i].posicio;
+
+      var cap = document.createElement("div");
+      cap.className = "cel·la-capcalera";
+      cap.textContent = pos.abrev;
+      dom.filaCapcaleres.appendChild(cap);
+
+      var cel = document.createElement("div");
+      cel.className = "cel·la";
+      cel.setAttribute("data-index", i);
+
+      if (ex.direccio === "num2taula"){
+        var idxFitxa = ex.colocacio[i];
+        if (idxFitxa === -1){
+          cel.classList.add("buida");
+          cel.textContent = "·";
+        } else {
+          cel.classList.add("plena");
+          cel.textContent = ex.items[idxFitxa].xifra;
+        }
+
+        if (ex.estat === "correcte"){
+          cel.classList.add("ok");
+        } else if (ex.estat === "incorrecte"){
+          if (idxFitxa === i) cel.classList.add("ok");
+          else cel.classList.add("ko");
+        }
+
+        (function(idx, el){
+          el.addEventListener("click", function(){
+            if (!estat.activa) return;
+            if (ex.estat === "correcte" || ex.estat === "incorrecte") return;
+
+            if (seleccionadaFitxa === -1){
+              if (ex.colocacio[idx] !== -1){
+                ex.colocacio[idx] = -1;
+                renderTaula(ex);
+                renderXifres(ex);
+              }
+            } else {
+              for (var k = 0; k < ex.colocacio.length; k++){
+                if (ex.colocacio[k] === seleccionadaFitxa) ex.colocacio[k] = -1;
+              }
+              ex.colocacio[idx] = seleccionadaFitxa;
+              seleccionadaFitxa = -1;
+              renderTaula(ex);
+              renderXifres(ex);
+            }
+          });
+        })(i, cel);
+      } else {
+        // taula2num: input directe
+        var input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.maxLength = 1;
+        input.value = ex.valors[i] || "";
+        input.setAttribute("data-index", i);
+        input.style.width = "100%";
+        input.style.height = "100%";
+        input.style.border = "none";
+        input.style.background = "transparent";
+        input.style.textAlign = "center";
+        input.style.fontSize = "inherit";
+        input.style.fontWeight = "inherit";
+        input.style.color = "inherit";
+        input.style.borderRadius = "6px";
+
+        if (ex.estat === "correcte"){
+          input.disabled = true;
+          cel.classList.add("ok");
+        } else if (ex.estat === "incorrecte"){
+          input.disabled = true;
+          if (String(ex.valors[i]) === String(ex.items[i].xifra)) cel.classList.add("ok");
+          else cel.classList.add("ko");
+        }
+
+        (function(idx, el){
+          el.addEventListener("input", function(){
+            ex.valors[idx] = el.value.replace(/[^0-9]/g, "").slice(0, 1);
+            el.value = ex.valors[idx];
+          });
+          el.addEventListener("focus", function(){
+            el.select();
+          });
+        })(i, input);
+
+        cel.appendChild(input);
+      }
+
+      dom.filaCaselles.appendChild(cel);
+
+      if (pos.codi === "U" && i + 1 < ex.items.length){
+        var commaCap = document.createElement("div");
+        commaCap.className = "cel·la-capcalera separador";
+        commaCap.textContent = "";
+        dom.filaCapcaleres.appendChild(commaCap);
+
+        var comma = document.createElement("div");
+        comma.className = "cel·la comma";
+        comma.textContent = ",";
+        dom.filaCaselles.appendChild(comma);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------
+     RENDER DE LES FITXES DE XIFRES (només num2taula)
+     ------------------------------------------------------------ */
+  function renderXifres(ex){
+    dom.xifresDisponibles.innerHTML = "";
+
+    for (var i = 0; i < ex.items.length; i++){
+      var xifra = ex.items[i].xifra;
+
+      var estaUsada = false;
+      for (var k = 0; k < ex.colocacio.length; k++){
+        if (ex.colocacio[k] === i) estaUsada = true;
+      }
+
+      var div = document.createElement("div");
+      div.className = "xifra-disponible";
+      div.setAttribute("data-index", i);
+      div.textContent = xifra;
+
+      if (estaUsada) div.classList.add("usada");
+      if (seleccionadaFitxa === i) div.classList.add("seleccionada");
+
+      (function(idx, el){
+        el.addEventListener("click", function(){
+          if (!estat.activa) return;
+          if (ex.estat === "correcte" || ex.estat === "incorrecte") return;
+
+          var usada = false;
+          for (var k = 0; k < ex.colocacio.length; k++){
+            if (ex.colocacio[k] === idx) usada = true;
+          }
+          if (usada) return;
+
+          if (seleccionadaFitxa === idx){
+            seleccionadaFitxa = -1;
+          } else {
+            seleccionadaFitxa = idx;
+          }
+          renderTaula(ex);
+          renderXifres(ex);
+        });
+      })(i, div);
+
+      dom.xifresDisponibles.appendChild(div);
+    }
+  }
+
+  /* ------------------------------------------------------------
+     RENDER DE LA DESCOMPOSICIÓ (només num2taula)
+     ------------------------------------------------------------ */
+  function renderDescomposicio(ex){
+    dom.descomposicioCamps.innerHTML = "";
+
+    for (var i = 0; i < ex.descomposicio.length; i++){
+      var item = ex.descomposicio[i];
+      var pos = item.posicio;
+
+      var div = document.createElement("div");
+      div.className = "descomp-item";
+
+      var input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.maxLength = 2;
+      input.value = ex.descomposicioActual[i] || "";
+      input.setAttribute("data-index", i);
+
+      if (ex.estat === "correcte"){
+        input.classList.add("ok");
+        input.disabled = true;
+      } else if (ex.estat === "incorrecte"){
+        if (String(ex.descomposicioActual[i]).trim() === String(item.xifra)) input.classList.add("ok");
+        else input.classList.add("ko");
+        input.disabled = true;
+      }
+
+      (function(idx, el){
+        el.addEventListener("input", function(){
+          ex.descomposicioActual[idx] = el.value;
+        });
+      })(i, input);
+
+      var span = document.createElement("span");
+      span.className = "unitat";
+      span.textContent = pos.abrev;
+
+      div.appendChild(input);
+      div.appendChild(span);
+      dom.descomposicioCamps.appendChild(div);
+    }
+  }
+
+  /* ------------------------------------------------------------
+     RENDER DELS CAMPS DEL NOMBRE (només taula2num)
+     ------------------------------------------------------------ */
+  function renderCampsNombre(ex){
+    dom.campsNombre.innerHTML = "";
+
+    for (var i = 0; i < ex.posicions.length; i++){
+      var pos = ex.posicions[i];
+      // Busquem la posició a items per saber l'índex
+      var idxItem = -1;
+      for (var k = 0; k < ex.items.length; k++){
+        if (ex.items[k].posicio.codi === pos.codi) idxItem = k;
+      }
+      if (idxItem === -1) continue;
+
+      var input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.maxLength = 1;
+      input.value = ex.valors[idxItem] || "";
+      input.setAttribute("data-index", idxItem);
+
+      if (ex.estat === "correcte"){
+        input.classList.add("ok");
+        input.disabled = true;
+      } else if (ex.estat === "incorrecte"){
+        if (String(ex.valors[idxItem]) === String(ex.items[idxItem].xifra)) input.classList.add("ok");
+        else input.classList.add("ko");
+        input.disabled = true;
+      }
+
+      (function(idx, el){
+        el.addEventListener("input", function(){
+          ex.valors[idx] = el.value.replace(/[^0-9]/g, "").slice(0, 1);
+          el.value = ex.valors[idx];
+        });
+        el.addEventListener("focus", function(){
+          el.select();
+        });
+      })(idxItem, input);
+
+      dom.campsNombre.appendChild(input);
+
+      // Si és la posició de les unitats i hi ha decimals, afegim la coma
+      if (pos.codi === "U" && i + 1 < ex.posicions.length){
+        var comma = document.createElement("span");
+        comma.className = "separador";
+        comma.textContent = ",";
+        dom.campsNombre.appendChild(comma);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------
+     COMPROVAR
+     ------------------------------------------------------------ */
+  function comprovar(){
+    var ex = estat.exercicis[estat.indexActual];
+    if (!ex) return;
+
+    if (ex.direccio === "num2taula"){
+      // Comprovem que totes les caselles estiguin plenes
+      var buides = 0;
+      for (var i = 0; i < ex.colocacio.length; i++){
+        if (ex.colocacio[i] === -1) buides++;
+      }
+      if (buides > 0){
+        dom.feedback.textContent = "Falta alguna xifra per col·locar a la taula.";
+        dom.feedback.className = "feedback ko";
+        return;
+      }
+
+      for (var j = 0; j < ex.descomposicioActual.length; j++){
+        if (!String(ex.descomposicioActual[j]).trim()){
+          dom.feedback.textContent = "Falta algun camp de la descomposició.";
+          dom.feedback.className = "feedback ko";
+          return;
+        }
+      }
+
+      var okCol = true;
+      for (var k = 0; k < ex.colocacio.length; k++){
+        if (ex.colocacio[k] !== k){
+          okCol = false;
+          break;
+        }
+      }
+
+      var okDes = true;
+      var descomposicioEsperada = [];
+      for (var m = 0; m < ex.descomposicio.length; m++){
+        var d = ex.descomposicio[m];
+        descomposicioEsperada.push(d.xifra + " " + d.posicio.abrev);
+        if (String(ex.descomposicioActual[m]).trim() !== String(d.xifra)){
+          okDes = false;
+        }
+      }
+
+      if (okCol && okDes){
+        estat.ok++;
+        ex.estat = "correcte";
+        dom.feedback.textContent = "✔ Correcte!";
+        dom.feedback.className = "feedback ok";
+        estat.log.push({ ok:true, text: ex.text + " = " + descomposicioEsperada.join(", ") });
+      } else {
+        estat.ko++;
+        ex.estat = "incorrecte";
+        var missatge = "";
+        if (!okCol) missatge += "Alguna xifra no està ben col·locada. ";
+        if (!okDes) missatge += "Algun camp de la descomposició no és correcte. ";
+        dom.feedback.textContent = "✘ Incorrecte. " + missatge + "La descomposició és: " + descomposicioEsperada.join(", ");
+        dom.feedback.className = "feedback ko";
+        estat.log.push({ ok:false, text: ex.text + " = " + descomposicioEsperada.join(", ") });
+      }
+
+      dom.btnComprovar.disabled = true;
+      dom.btnSeguent.disabled = false;
+      renderTaula(ex);
+      renderXifres(ex);
+      renderDescomposicio(ex);
+    } else {
+      // taula2num: comprovem que totes les caselles estiguin plenes
+      var buides2 = 0;
+      for (var i2 = 0; i2 < ex.valors.length; i2++){
+        if (!String(ex.valors[i2]).trim()) buides2++;
+      }
+      if (buides2 > 0){
+        dom.feedback.textContent = "Falta alguna xifra per escriure a la taula.";
+        dom.feedback.className = "feedback ko";
+        return;
+      }
+
+      var ok = true;
+      for (var k2 = 0; k2 < ex.valors.length; k2++){
+        if (String(ex.valors[k2]).trim() !== String(ex.items[k2].xifra)){
+          ok = false;
+          break;
+        }
+      }
+
+      if (ok){
+        estat.ok++;
+        ex.estat = "correcte";
+        dom.feedback.textContent = "✔ Correcte!";
+        dom.feedback.className = "feedback ok";
+        estat.log.push({ ok:true, text: textExercici(ex) + " = " + ex.text });
+      } else {
+        estat.ko++;
+        ex.estat = "incorrecte";
+        dom.feedback.textContent = "✘ Incorrecte. El nombre és " + ex.text + ".";
+        dom.feedback.className = "feedback ko";
+        estat.log.push({ ok:false, text: textExercici(ex) + " = " + ex.text });
+      }
+
+      dom.btnComprovar.disabled = true;
+      dom.btnSeguent.disabled = false;
+      renderTaula(ex);
+      renderCampsNombre(ex);
+    }
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+  }
+
+  function seguent(){
+    if (!estat.activa) return;
+    if (estat.indexActual + 1 < estat.exercicis.length){
+      anarAExercici(estat.indexActual + 1);
+    } else {
+      aturarCronometre();
+      var t = formatTemps(tempsTotalMs());
+      dom.feedback.textContent = "Sessió acabada! ✔ "+estat.ok+" · ✘ "+estat.ko+" · ⏱ "+t;
+      dom.feedback.className = "feedback ok";
+      dom.btnComprovar.disabled = true;
+      dom.btnSeguent.disabled = true;
+      dom.hint.textContent = "Pots repetir els incorrectes, generar una sessió nova o imprimir els resultats.";
+      estat.activa = false;
+      dom.btnComencar.style.display = "";
+      dom.btnComencar.textContent = "▶ Nova sessió";
+      dom.joc.style.display = "none";
+      dom.question.style.display = "";
+      dom.question.textContent = "Sessió acabada";
+      dom.progressBadge.style.display = "none";
+      renderLlista();
+    }
+  }
+
+  /* ------------------------------------------------------------
+     GUARDAR / RECUPERAR PER ALUMNE
+     ------------------------------------------------------------ */
+  function llegirIndex(){
+    try {
+      var raw = localStorage.getItem(INDEX_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+
+  function desarIndex(arr){
+    try { localStorage.setItem(INDEX_KEY, JSON.stringify(arr)); } catch(e){}
+  }
+
+  function refrescarSelectorAlumnes(){
+    var alumnes = llegirIndex();
+    var sel = dom.alumnesGuardats;
+    var actual = sel.value;
+    sel.innerHTML = '<option value="">— Cap alumne guardat —</option>';
+    for (var i = 0; i < alumnes.length; i++){
+      var opt = document.createElement("option");
+      opt.value = alumnes[i];
+      opt.textContent = alumnes[i];
+      sel.appendChild(opt);
+    }
+    if (actual && alumnes.indexOf(actual) !== -1) sel.value = actual;
+  }
+
+  function guardarSessio(){
+    estat.nom = dom.nom.value.trim();
+    estat.curs = dom.curs.value;
+    estat.direccio = dom.direccio.value;
+    estat.xifresEnteres = Number(dom.xifresEnteres.value);
+    estat.xifresDecimals = Number(dom.xifresDecimals.value);
+    estat.numExercicis = parseInt(dom.numExercicis.value, 10) || 10;
+
+    if (!estat.nom){
+      dom.feedback.textContent = "Escriu el nom de l'alumne/a abans de guardar.";
+      dom.feedback.className = "feedback ko";
+      return;
+    }
+
+    var key = PREFIX + estat.nom;
+    try { localStorage.setItem(key, JSON.stringify(estat)); } catch(e){}
+
+    var alumnes = llegirIndex();
+    if (alumnes.indexOf(estat.nom) === -1){
+      alumnes.push(estat.nom);
+      alumnes.sort();
+      desarIndex(alumnes);
+    }
+    refrescarSelectorAlumnes();
+    dom.alumnesGuardats.value = estat.nom;
+
+    dom.warnBox.style.display = "none";
+    mostrarSessio();
+    actualitzarEstadistiques();
+    dom.feedback.textContent = "Sessió guardada per a " + estat.nom + ".";
+    dom.feedback.className = "feedback ok";
+    setTimeout(function(){
+      if (dom.feedback.textContent.indexOf("Sessió guardada") === 0){
+        dom.feedback.textContent = "";
+        dom.feedback.className = "feedback";
+      }
+    }, 1800);
+  }
+
+  function carregarAlumne(nom){
+    if (!nom) return;
+    var raw = null;
+    try { raw = localStorage.getItem(PREFIX + nom); } catch(e){}
+    if (!raw){
+      dom.warnBox.style.display = "block";
+      return;
+    }
+    try {
+      var dades = JSON.parse(raw);
+      Object.assign(estat, dades);
+      dom.nom.value = estat.nom || "";
+      dom.curs.value = estat.curs || "";
+      dom.direccio.value = estat.direccio || "num2taula";
+      dom.xifresEnteres.value = estat.xifresEnteres || 4;
+      dom.xifresDecimals.value = estat.xifresDecimals || 2;
+      if (estat.numExercicis) dom.numExercicis.value = estat.numExercicis;
+      dom.warnBox.style.display = "none";
+      actualitzarEstadistiques();
+      mostrarSessio();
+      renderLlista();
+      dom.feedback.textContent = "Sessió de " + nom + " recuperada.";
+      dom.feedback.className = "feedback ok";
+      setTimeout(function(){
+        if (dom.feedback.textContent.indexOf("Sessió de") === 0){
+          dom.feedback.textContent = "";
+          dom.feedback.className = "feedback";
+        }
+      }, 1800);
+    } catch(e){ dom.warnBox.style.display = "block"; }
+  }
+
+  function recuperarSessio(){
+    var nom = dom.nom.value.trim() || dom.alumnesGuardats.value;
+    if (!nom){
+      dom.warnBox.style.display = "block";
+      return;
+    }
+    carregarAlumne(nom);
+  }
+
+  function novaSessio(){
+    if (!confirm("Vols crear una sessió nova? Es perdrà el progrés actual no guardat.")) return;
+
+    estat.nom=""; estat.curs="";
+    estat.ok=0; estat.ko=0; estat.log=[];
+    estat.activa=false; estat.pregunta=null;
+    estat.exercicis=[]; estat.indexActual=-1;
+    estat.mode="normal";
+    reiniciarCronometre();
+
+    dom.nom.value=""; dom.curs.value="";
+    dom.direccio.value="num2taula";
+    dom.xifresEnteres.value="4";
+    dom.xifresDecimals.value="2";
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.warnBox.style.display = "none";
+  }
+
+  /* ------------------------------------------------------------
+     IMPRIMIR RESULTATS
+     ------------------------------------------------------------ */
+  function imprimirResultats(){
+    var nom = estat.nom || dom.nom.value.trim() || "(sense nom)";
+    var curs = estat.curs || dom.curs.value || "(sense curs)";
+    var total = estat.exercicis.length;
+    var fets = estat.ok + estat.ko;
+    var pct = fets ? Math.round((estat.ok/fets)*100)+"%" : "—";
+    var data = new Date().toLocaleString("ca-ES");
+    var tipus = estat.mode === "repas" ? "Repàs d'incorrectes" : "Sessió normal";
+    var tempsTxt = formatTemps(tempsTotalMs());
+
+    var files = "";
+    for (var i = 0; i < estat.exercicis.length; i++){
+      var ex = estat.exercicis[i];
+      var estatTxt = "";
+      if (ex.estat === "correcte") estatTxt = "✔ Correcte";
+      else if (ex.estat === "incorrecte") estatTxt = "✘ Incorrecte";
+      else if (ex.estat === "en-curs") estatTxt = "▶ En curs";
+      else estatTxt = "· Pendent";
+
+      var dirTxt = ex.direccio === "num2taula" ? "Nombre → Taula" : "Descomposició → Nombre";
+      var descomp = ex.descomposicio.map(function(d){
+        return d.xifra + " " + d.posicio.abrev;
+      }).join(", ");
+
+      files += "<tr>"
+            +  "<td>" + (i+1) + "</td>"
+            +  "<td>" + dirTxt + "</td>"
+            +  "<td>" + ex.text + "</td>"
+            +  "<td>" + descomp + "</td>"
+            +  "<td>" + estatTxt + "</td>"
+            + "</tr>";
+    }
+
+    var html =
+      "<!DOCTYPE html><html lang='ca'><head><meta charset='UTF-8'>"
+      + "<title>Resultats - " + nom + "</title>"
+      + "<style>"
+      + "body{font-family:system-ui,Arial,sans-serif;padding:24px;color:#1e293b}"
+      + "h1{font-size:1.4rem;margin:0 0 4px}"
+      + ".meta{color:#64748b;font-size:.9rem;margin-bottom:16px}"
+      + ".resum{display:flex;gap:18px;margin:12px 0 20px;font-weight:700}"
+      + ".resum .ok{color:#16a34a}.resum .ko{color:#dc2626}.resum .pct{color:#4f46e5}.resum .temps{color:#0f766e}"
+      + "table{border-collapse:collapse;width:100%;font-size:.9rem}"
+      + "th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}"
+      + "th{background:#f1f5f9}"
+      + "tr:nth-child(even){background:#f8fafc}"
+      + "</style></head><body>"
+      + "<h1>Resultats de la sessió · Taula de posicions i descomposició</h1>"
+      + "<div class='meta'>Alumne/a: <b>" + nom + "</b> · Curs: <b>" + curs + "</b> · Data: " + data + " · Tipus: " + tipus + "</div>"
+      + "<div class='resum'>"
+      +   "<span class='ok'>✔ " + estat.ok + " correctes</span>"
+      +   "<span class='ko'>✘ " + estat.ko + " incorrectes</span>"
+      +   "<span class='pct'>" + pct + " encerts</span>"
+      +   "<span class='temps'>⏱ " + tempsTxt + "</span>"
+      +   "<span>Total: " + total + " exercicis</span>"
+      + "</div>"
+      + "<table><thead><tr><th>#</th><th>Direcció</th><th>Nombre</th><th>Descomposició</th><th>Estat</th></tr></thead>"
+      + "<tbody>" + files + "</tbody></table>"
+      + "</body></html>";
+
+    var win = window.open("", "_blank");
+    if (!win){
+      alert("El navegador ha bloquejat la finestra d'impressió. Permet les finestres emergents per a aquesta pàgina.");
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(function(){ win.print(); }, 400);
+  }
+
+  /* ---------- MODAL D'AJUDA ---------- */
+  function obrirAjuda(){
+    dom.modalAjuda.classList.add("open");
+  }
+  function tancarAjuda(){
+    dom.modalAjuda.classList.remove("open");
+  }
+  dom.btnAjuda.addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    obrirAjuda();
+  });
+  dom.btnTancarAjuda.addEventListener("click", tancarAjuda);
+  dom.btnTancarAjuda2.addEventListener("click", tancarAjuda);
+  dom.modalAjuda.addEventListener("click", function(e){
+    if (e.target === dom.modalAjuda) tancarAjuda();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dom.modalAjuda.classList.contains("open")) tancarAjuda();
+  });
+
+  /* ---------- ROLLUP ---------- */
+  function obrirRollup(){
+    dom.rollupPanel.classList.add("open");
+    dom.rollupBtn.setAttribute("aria-expanded","true");
+  }
+  function tancarRollup(){
+    dom.rollupPanel.classList.remove("open");
+    dom.rollupBtn.setAttribute("aria-expanded","false");
+  }
+  function toggleRollup(){
+    if (dom.rollupPanel.classList.contains("open")) tancarRollup();
+    else obrirRollup();
+  }
+
+  dom.rollupBtn.addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    toggleRollup();
+  });
+  dom.rollupPanel.addEventListener("click", function(e){ e.stopPropagation(); });
+  document.addEventListener("click", function(e){
+    if (!dom.rollupPanel.classList.contains("open")) return;
+    if (dom.rollupPanel.contains(e.target) || dom.rollupBtn.contains(e.target)) return;
+    tancarRollup();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dom.rollupPanel.classList.contains("open")) tancarRollup();
+  });
+
+  /* ---------- ESDEVENIMENTS ---------- */
+  dom.btnGuardar.addEventListener("click", guardarSessio);
+  dom.btnRecuperar.addEventListener("click", recuperarSessio);
+  dom.btnNova.addEventListener("click", novaSessio);
+  dom.btnGenerarSessio.addEventListener("click", generarSessio);
+  dom.btnComencar.addEventListener("click", comencarActivitat);
+  dom.btnComprovar.addEventListener("click", comprovar);
+  dom.btnSeguent.addEventListener("click", seguent);
+  dom.btnImprimir.addEventListener("click", imprimirResultats);
+  dom.btnRepetirIncorrectes.addEventListener("click", repetirIncorrectes);
+  dom.btnNovaAmbConfig.addEventListener("click", novaSessioAmbConfig);
+  dom.btnCarregarAlumne.addEventListener("click", function(){
+    carregarAlumne(dom.alumnesGuardats.value);
+  });
+  dom.alumnesGuardats.addEventListener("change", function(){
+    if (dom.alumnesGuardats.value) dom.nom.value = dom.alumnesGuardats.value;
+  });
+
+  /* ---------- INICIALITZACIÓ ---------- */
+  actualitzarEstadistiques();
+  mostrarSessio();
+  dom.warnBox.style.display = "none";
+  refrescarSelectorAlumnes();
+  renderLlista();
+  mostrarPantallaInici();
+})();
+</script>
+</body>
+</html>

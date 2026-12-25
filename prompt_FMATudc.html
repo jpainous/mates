@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia per al professorat · Taula de posicions i descomposició</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#1e293b; --muted:#64748b;
+    --accent:#4f46e5; --ok:#16a34a; --warn:#d97706;
+    --border:#e2e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:900px; margin:0 auto}
+
+  header{
+    background:linear-gradient(135deg,#4f46e5,#3730a3);
+    color:#fff; border-radius:20px; padding:28px 30px;
+    box-shadow:0 10px 30px rgba(79,70,229,.25); margin-bottom:24px;
+  }
+  header h1{margin:0 0 6px; font-size:clamp(1.4rem,3vw,2rem); font-weight:800}
+  header p{margin:0; opacity:.92; font-size:.95rem}
+  header .meta{margin-top:12px; font-size:.82rem; opacity:.85}
+
+  .url-box{
+    background:#fff; border:2px solid var(--accent);
+    border-radius:14px; padding:16px 20px; margin-bottom:24px;
+    box-shadow:0 4px 16px rgba(79,70,229,.15);
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .url-box .icon{font-size:1.8rem}
+  .url-box .txt{flex:1; min-width:200px}
+  .url-box .txt b{display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px}
+  .url-box .txt a{
+    color:var(--accent); font-weight:700; font-size:1.05rem;
+    word-break:break-all; text-decoration:none;
+  }
+  .url-box .txt a:hover{text-decoration:underline}
+  .url-box .copy-url{
+    background:var(--accent); color:#fff; border:none; border-radius:10px;
+    padding:10px 16px; font-weight:600; cursor:pointer; font-size:.85rem;
+  }
+  .url-box .copy-url:hover{filter:brightness(1.07)}
+  .url-box .copy-url.ok{background:var(--ok)}
+
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:22px 24px; margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(15,23,42,.05);
+  }
+  .card h2{
+    margin:0 0 14px; font-size:1.2rem; color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card h2 .num{
+    width:30px; height:30px; border-radius:50%; background:var(--accent);
+    color:#fff; font-size:.9rem; display:flex; align-items:center;
+    justify-content:center; flex:0 0 30px;
+  }
+  .card h3{margin:18px 0 8px; font-size:1rem; color:var(--ink)}
+  .card p{margin:0 0 10px; font-size:.93rem}
+  .card ul, .card ol{margin:6px 0 12px; padding-left:24px; font-size:.93rem}
+  .card li{margin-bottom:4px}
+
+  .prompt-box{
+    background:#1e1b4b; color:#e2e8f0; border-radius:12px;
+    padding:16px 18px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.82rem; line-height:1.55; white-space:pre-wrap;
+    overflow-x:auto; border:1px solid #312e81; position:relative;
+  }
+  .prompt-box .copy-btn{
+    position:absolute; top:10px; right:10px;
+    background:#3730a3; color:#e2e8f0; border:none; border-radius:8px;
+    padding:6px 10px; font-size:.75rem; cursor:pointer; font-weight:600;
+  }
+  .prompt-box .copy-btn:hover{background:#4f46e5}
+  .prompt-box .copy-btn.ok{background:var(--ok)}
+
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:700;
+    padding:2px 9px; border-radius:999px; margin-right:6px;
+    background:#e0e7ff; color:#3730a3;
+  }
+  .tag.ok{background:#dcfce7; color:#166534}
+  .tag.warn{background:#fef3c7; color:#92400e}
+  .tag.ko{background:#fee2e2; color:#991b1b}
+
+  table{
+    width:100%; border-collapse:collapse; font-size:.88rem; margin:8px 0 14px;
+  }
+  th,td{
+    border:1px solid var(--border); padding:8px 10px; text-align:left;
+    vertical-align:top;
+  }
+  th{background:#f1f5f9; font-weight:700; color:var(--ink)}
+  tr:nth-child(even){background:#f8fafc}
+
+  .activitat{
+    border:1px solid var(--border); border-radius:12px;
+    padding:14px 16px; margin-bottom:12px; background:#f8fafc;
+  }
+  .activitat h4{margin:0 0 6px; font-size:.98rem; color:var(--accent)}
+  .activitat .dades{
+    font-size:.8rem; color:var(--muted); margin-bottom:8px;
+  }
+  .activitat ul{margin:6px 0 0; padding-left:20px; font-size:.88rem}
+
+  .callout{
+    background:#fffbeb; border:1px solid #fde68a; color:#92400e;
+    border-radius:10px; padding:10px 14px; font-size:.85rem; margin:10px 0;
+  }
+  .callout.info{background:#eef2ff; border-color:#c7d2fe; color:#3730a3}
+  .callout.blue{background:#eff6ff; border-color:#bfdbfe; color:#1e40af}
+
+  .taula-exemple{
+    width:100%; border-collapse:collapse; font-size:.9rem; margin:8px 0 14px;
+  }
+  .taula-exemple th,.taula-exemple td{
+    border:1px solid var(--border); padding:8px 10px; text-align:center;
+  }
+  .taula-exemple th{background:#f1f5f9}
+  .taula-exemple .destacat{font-weight:800; color:var(--accent)}
+
+  footer{
+    text-align:center; color:var(--muted); font-size:.8rem;
+    margin-top:30px; padding-top:16px; border-top:1px solid var(--border);
+  }
+  footer a{color:var(--accent); text-decoration:none; font-weight:600}
+  footer a:hover{text-decoration:underline}
+
+  @media print{
+    body{background:#fff; padding:0}
+    .card{box-shadow:none; break-inside:avoid}
+    .prompt-box .copy-btn{display:none}
+    .url-box .copy-url{display:none}
+    header{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Taula de posicions i descomposició</h1>
+    <p>Guia per al professorat · Prompt de reproducció · Proposta de millores · Activitats</p>
+    <div class="meta">Cicle superior de Primària i ESO · Matemàtiques · Valor posicional i descomposició de nombres</div>
+  </header>
+
+  <!-- ============================================================
+       URL DE L'ARXIU D'EXERCICIS
+       ============================================================ -->
+  <div class="url-box">
+    <div class="icon">🔗</div>
+    <div class="txt">
+      <b>URL de l'arxiu dels exercicis (per a l'alumnat)</b>
+      <a href="https://jpainous.github.io/mates/FMATudc.html" target="_blank" rel="noopener">
+        https://jpainous.github.io/mates/FMATudc.html
+      </a>
+    </div>
+    <button class="copy-url" id="copyUrl" type="button">Copiar URL</button>
+  </div>
+
+  <!-- ============================================================
+       1. PROMPT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">1</span> Prompt per reproduir el programa</h2>
+    <p>
+      Copia el text següent i enganxa'l en una eina de generació de codi
+      (ChatGPT, Claude, Gemini, etc.) per obtenir el fitxer HTML complet
+      del programa. Està redactat en català i descriu totes les funcionalitats
+      aconseguides.
+    </p>
+
+    <div class="prompt-box" id="promptBox">
+<button class="copy-btn" id="copyBtn" type="button">Copiar</button>Vull un fitxer HTML únic i autocontingut (HTML + CSS + JavaScript en un sol document) per practicar la col·locació de xifres a la taula de posicions, la descomposició d'un nombre i la reconstrucció d'un nombre a partir de la descomposició, adreçat a alumnes de cicle superior de Primària i ESO.
+
+REQUISITS GENERALS
+- Idioma: català.
+- Sense dependències externes (ni CDN, ni llibreries). Ha de funcionar obrint-lo des del disc.
+- Disseny responsive, amb números grans per a pissarra digital.
+- Guardar dades amb localStorage.
+
+CONTINGUT MATEMÀTIC
+- Tres direccions d'exercici configurables:
+  - Nombre → Taula i descomposició: es dona un nombre (ex. 12345,56) i l'alumne ha de col·locar cada xifra a la seva casella de la taula de posicions i escriure la descomposició.
+  - Descomposició → Nombre: es dona la descomposició (ex. 1 DM, 2 UM, 3 C, 4 D, 5 U, 5 d, 6 c) i l'alumne ha d'escriure el nombre resultant a la taula de posicions.
+  - Mixt: alterna les dues direccions a l'atzar.
+- Posicions de la taula: CM (centenes de miler), DM (desenes de miler), UM (unitats de miler), C (centenes), D (desenes), U (unitats), coma decimal, d (dècimes), c (centèsimes), m (mil·lèsimes).
+- Nombre de xifres de la part entera: 1–6 (fins a centenes de miler).
+- Nombre de xifres de la part decimal: 0 (sense decimals), 1, 2 o 3.
+- Format de nombres amb punts de miler i coma decimal.
+
+INTERFÍCIE
+- Barra superior amb: títol gran, comptadors ✔ / ✘ / % en forma de chips, cronòmetre ⏱, nom de la sessió, botó "? Ajuda" i botó "⚙ Configuració".
+- La configuració és en un rollup (panell flotant fix a la dreta) que s'obre i es tanca, es tanca en clicar fora o amb Escape.
+- Àrea de treball a pantalla completa dins d'una capsa gran amb vores arrodonides.
+- Capçalera amb el nombre o la descomposició a treballar, en mida molt gran.
+- Taula de posicions amb capçaleres (CM, DM, UM, C, D, U, d, c, m) i caselles grans.
+- La coma decimal apareix automàticament entre U i d quan hi ha decimals.
+- Botó gran "▶ Començar" visible a l'àrea de treball.
+- Resultats grans dins la capsa (✔, ✘, %) a la cantonada inferior esquerra.
+- Botó "🖨 Imprimir resultats" a la cantonada inferior dreta.
+
+CONFIGURACIÓ (dins del rollup)
+- Nom de l'alumne/a i curs (5è, 6è, 1r-4t ESO).
+- Direcció de l'exercici: Nombre → Taula i descomposició, Descomposició → Nombre, o Mixt.
+- Nombre de xifres de la part entera: 1–6.
+- Nombre de xifres de la part decimal: 0, 1, 2 o 3.
+- Nombre d'exercicis de la sessió (1–50).
+- Botó "Generar sessió" per crear tots els exercicis seguits.
+- Botons Guardar, Recuperar i Nova.
+- Selector d'alumnes guardats en aquest ordinador amb botó Carregar.
+
+MODE "NOMBRE → TAULA I DESCOMPOSICIÓ"
+- A dalt es mostra el nombre a treballar.
+- A sota hi ha la taula de posicions amb les caselles buides (una per a cada posició).
+- A sota de la taula hi ha les fitxes de xifres (una per a cada xifra del nombre).
+- L'alumne fa clic en una fitxa (es marca en blau) i després en una casella (s'hi col·loca).
+- Cada fitxa té un índex únic per evitar confusions amb xifres repetides.
+- Si l'alumne fa clic en una casella plena sense tenir cap fitxa seleccionada, la casella es buida.
+- Si mou una fitxa d'una casella a una altra, la fitxa antiga torna a estar disponible.
+- Quan totes les caselles estan plenes, l'alumne escriu la descomposició als camps de sota.
+- Els camps de la descomposició apareixen per a les posicions amb xifra diferent de zero (les unitats sempre hi són).
+- La comprovació és estricta per posició: la fitxa col·locada a la casella k ha de ser exactament la fitxa k.
+
+MODE "DESCOMPOSICIÓ → NOMBRE"
+- A dalt es mostra la descomposició en gran, amb les unitats destacades en vermell.
+- A sota hi ha la taula de posicions amb caselles d'input perquè l'alumne escrigui directament cada xifra a la seva posició.
+- Les posicions que no apareixen a la descomposició volen dir que la seva xifra és 0.
+- El botó Comprovar valida que totes les caselles tinguin la xifra correcta.
+
+SESSIÓ AUTOMÀTICA
+- Genera N exercicis amb la configuració activa.
+- Llistat visible a l'esquerra amb tots els exercicis numerats.
+- Cada element mostra: número, text de l'exercici amb fletxa (→ o ←) i icona d'estat.
+- Estats visuals: pendent (gris, ·), en curs (blau, ▶), correcte (verd, ✔), incorrecte (vermell, ✘).
+- Scroll automàtic fins a l'exercici en curs.
+- Badge "Exercici X / N" a la cantonada superior dreta de la capsa.
+
+NAVEGACIÓ
+- Començar inicia la sessió per l'exercici 1.
+- Comprovar valida l'exercici i el marca com a correcte o incorrecte.
+- Següent avança; en arribar al final mostra el resum i ofereix Nova sessió.
+
+ACCIONS ADDICIONALS
+- Botó "↻ Repetir només els incorrectes (N)" a sota de la llista. Desactivat si no hi ha incorrectes. Filtra els incorrectes i crea una sessió de repàs amb els mateixos enunciats i la mateixa direcció. Mode "repas" reflectit a l'informe.
+- Botó "✚ Nova sessió amb exercicis nous" a sota de la llista. Sempre genera la TOTALITAT d'exercicis configurats a numExercicis (no els actius ni els incorrectes), amb nombres completament nous. Només agafa la configuració.
+
+SESSIÓ PER ALUMNE
+- Índex d'alumnes a localStorage (clau taulapos_index_v4).
+- Una clau per alumne (taulapos_sessio_v4_<nom>).
+- Guardar desa la sessió de l'alumne i l'afegeix a l'índex ordenat.
+- Recuperar carrega la sessió de l'alumne seleccionat o del camp Nom.
+- Nova esborra la sessió actual.
+
+INFORME IMPRIMIBLE
+- El botó Imprimir obre una finestra nova amb un informe HTML: nom, curs, data, tipus de sessió, resum (✔, ✘, %, ⏱ temps, total) i taula amb tots els exercicis, direcció, nombre, descomposició i estat.
+- Llança window.print() automàticament.
+
+AJUDA
+- Botó "? Ajuda" obre una finestra modal amb fons fosc semitransparent.
+- Conté explicació general, seccions per a cada direcció, configuració i nomenclatura de les posicions.
+- Es tanca amb la ✕, amb el botó Tancar, amb Escape o clicant fora.
+
+CRONÒMETRE
+- S'engega automàticament en prémer "▶ Començar".
+- S'atura en acabar l'últim exercici de la sessió.
+- Es mostra a la barra superior en format mm:ss.
+- Apareix al resum final i a l'informe imprès.
+- Es reinicia en generar una sessió nova, fer un repàs o crear una sessió nova.
+
+DETALLS TÈCNICS
+- Cada fitxa té un índex original (i) que correspon a la seva posició esperada a la taula.
+- La col·locació es guarda com a índex de fitxa (ex.colocacio[casella] = idxFitxa).
+- La comprovació és ex.colocacio[k] === k (estricta per posició).
+- Generació de nombres respectant que la primera xifra entera no sigui 0.
+- Les posicions actives depenen de la configuració (xifres enteres i decimals).
+- La descomposició inclou només les xifres no nul·les (excepte les unitats, que sempre hi són).
+- Format de nombres amb punts de miler i coma decimal, sense zeros finals innecessaris.
+- Tot el JavaScript dins d'una IIFE amb "use strict".
+- try/catch al voltant de localStorage.
+- type="button" a tots els botons.
+- Accessibilitat: role="dialog", aria-modal, aria-label, aria-expanded.
+
+LLIURA EL FITXER HTML COMPLET I FUNCIONAL.</div>
+
+    <div class="callout info">
+      <b>Consell:</b> si l'eina de generació retalla el codi, demana-li que continuï
+      a partir d'on s'ha quedat, o divideix el prompt en blocs (estructura, estils,
+      lògica). El fitxer final ha de tenir aproximadament 1200–1400 línies.
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. PROPOSTA DE MILLORES
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">2</span> Proposta de millores</h2>
+    <p>
+      Millores ordenades per esforç i impacte. Les primeres són les més senzilles
+      d'integrar i les que més ajuden a l'aula.
+    </p>
+
+    <h3>Millores curtes (1 sessió de treball)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Exportar CSV</td>
+          <td>Botó per descarregar els resultats en CSV (nom, curs, direcció, nombre, descomposició, estat, temps).</td>
+          <td>Full de càlcul del professor</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Mode fosc</td>
+          <td>Botó per canviar entre tema clar i fosc, desat a localStorage.</td>
+          <td>Confort visual</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> So de feedback</td>
+          <td>So breu de correcte/incorrecte amb Web Audio API (sense fitxers externs).</td>
+          <td>Feedback immediat</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Reintentar un sol exercici</td>
+          <td>Botó "Tornar a fer" a cada element de la llista per repetir-lo individualment.</td>
+          <td>Pràctica dirigida</td>
+        </tr>
+        <tr>
+          <td><span class="tag ok">Fàcil</span> Tecles de moviment</td>
+          <td>Permetre arrossegar les fitxes (drag &amp; drop) a més del clic-clic.</td>
+          <td>Usabilitat en tauleta</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Millores mitjanes (2–3 sessions)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Nivells de dificultat</td>
+          <td>Presets: "Inicial" (3 xifres, 0 decimals), "Intermedi" (4 xifres, 2 decimals), "Avançat" (6 xifres, 3 decimals, mixt).</td>
+          <td>Adaptació al nivell</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Exportar/Importar sessió</td>
+          <td>Desar la sessió en un fitxer JSON i carregar-la en un altre ordinador.</td>
+          <td>Portabilitat entre dispositius</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Estadístiques per tipus</td>
+          <td>Desglossar encerts per direcció (num2taula vs taula2num) i per nombre de xifres.</td>
+          <td>Diagnòstic de dificultats</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Mode repte</td>
+          <td>Sessió cronometrada amb objectiu (ex. 10 exercicis en 2 minuts) i rècord personal.</td>
+          <td>Motivació</td>
+        </tr>
+        <tr>
+          <td><span class="tag warn">Mitjana</span> Pissarra de passos</td>
+          <td>Mostrar visualment la descomposició pas a pas amb animació.</td>
+          <td>Comprensió conceptual</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Millores avançades (projecte de centre)</h3>
+    <table>
+      <thead>
+        <tr><th>Millora</th><th>Descripció</th><th>Impacte</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Sincronització al núvol</td>
+          <td>Backend senzill (Firebase, Supabase o Google Sheets) per compartir resultats entre dispositius.</td>
+          <td>Treball cooperatiu</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Panell del professor</td>
+          <td>Vista amb tots els alumnes del grup, resultats i evolució temporal.</td>
+          <td>Seguiment de grup</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Generador d'activitats</td>
+          <td>El professor crea activitats personalitzades (direcció, xifres, decimals, nombre d'exercicis) i les comparteix amb un codi.</td>
+          <td>Adaptació curricular</td>
+        </tr>
+        <tr>
+          <td><span class="tag ko">Avançada</span> Accessibilitat</td>
+          <td>Mode veu (llegir el nombre o la descomposició en veu alta), lletra gran, contrast alt, navegació amb teclat completa.</td>
+          <td>Inclusió</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================================================
+       3. ACTIVITATS CREADES PEL PROFESSORAT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">3</span> Activitats creades pel professorat</h2>
+    <p>
+      Activitats pensades per ser configurades directament al programa
+      (direcció, xifres enteres, xifres decimals, nombre d'exercicis) i treballades
+      a l'aula.
+    </p>
+
+    <div class="activitat">
+      <h4>Activitat 1 · Escalfament: nombres de 3 xifres sense decimals</h4>
+      <div class="dades">
+        <span class="tag">5è Primària</span>
+        <span class="tag">10 minuts</span>
+        Direcció: Nombre → Taula · Xifres enteres: 3 · Decimals: 0 · Exercicis: 10
+      </div>
+      <ul>
+        <li>Objectiu: col·locar xifres a la taula de posicions i descompondre nombres de 3 xifres.</li>
+        <li>Fer la sessió individualment i anotar els errors.</li>
+        <li>Posada en comú: quins errors han estat per confusió entre posicions (C, D, U)?</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 2 · Nombres de 4 xifres amb 2 decimals</h4>
+      <div class="dades">
+        <span class="tag">5è-6è Primària</span>
+        <span class="tag">15 minuts</span>
+        Direcció: Nombre → Taula · Xifres enteres: 4 · Decimals: 2 · Exercicis: 12
+      </div>
+      <ul>
+        <li>Objectiu: treballar amb unitats de miler, centenes, desenes, unitats, dècimes i centèsimes.</li>
+        <li>Fer-ho en parelles: un col·loca i l'altre comprova amb la descomposició.</li>
+        <li>Repetir només els incorrectes amb el botó de repàs.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 3 · Descomposició → Nombre (3 xifres)</h4>
+      <div class="dades">
+        <span class="tag">6è Primària</span>
+        <span class="tag">15 minuts</span>
+        Direcció: Descomposició → Nombre · Xifres enteres: 3 · Decimals: 0 · Exercicis: 12
+      </div>
+      <ul>
+        <li>Objectiu: reconstruir un nombre a partir de la seva descomposició.</li>
+        <li>Fer la sessió i comparar resultats en grup.</li>
+        <li>Reflexió: què passa quan una posició no apareix a la descomposició?</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 4 · Descomposició → Nombre amb decimals</h4>
+      <div class="dades">
+        <span class="tag">1r-2n ESO</span>
+        <span class="tag">20 minuts</span>
+        Direcció: Descomposició → Nombre · Xifres enteres: 5 · Decimals: 3 · Exercicis: 15
+      </div>
+      <ul>
+        <li>Objectiu: reconstruir nombres amb part entera i part decimal a partir de la descomposició.</li>
+        <li>Fer la sessió individualment i imprimir els resultats per adjuntar al dossier.</li>
+        <li>Repetir només els incorrectes fins a arribar al 100 %.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat 5 · Sessió mixta de consolidació</h4>
+      <div class="dades">
+        <span class="tag">2n-3r ESO</span>
+        <span class="tag">25 minuts</span>
+        Direcció: Mixt · Xifres enteres: 6 · Decimals: 3 · Exercicis: 20
+      </div>
+      <ul>
+        <li>Objectiu: alternar les dues direccions amb nombres grans i fins a 3 decimals.</li>
+        <li>Fer la sessió, imprimir el resultat i fer una reflexió escrita de 3 línies.</li>
+        <li>Comparar el percentatge d'encerts i el temps amb la sessió anterior.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. ACTIVITATS CREADES PER L'ALUMNAT
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">4</span> Activitats creades per l'alumnat</h2>
+    <p>
+      Propostes perquè els alumnes es converteixin en creadors de contingut
+      i comparteixin les seves sessions amb els companys.
+    </p>
+
+    <div class="activitat">
+      <h4>Activitat A · El repte del company</h4>
+      <div class="dades">
+        <span class="tag">Tot el cicle</span>
+        <span class="tag">Treball en parelles</span>
+      </div>
+      <ul>
+        <li>Cada alumne configura una sessió de 8 exercicis amb la direcció i les xifres que vulgui.</li>
+        <li>La genera, la guarda amb el seu nom i la intercanvia amb un company.</li>
+        <li>El company la fa i li explica els errors.</li>
+        <li>Després, el creador repeteix els incorrectes per comprovar si el company ha après.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat B · La sessió més difícil</h4>
+      <div class="dades">
+        <span class="tag">ESO</span>
+        <span class="tag">Concurs de grup</span>
+      </div>
+      <ul>
+        <li>Per grups, dissenyen la sessió més difícil possible (6 xifres enteres, 3 decimals, mixt).</li>
+        <li>La generen i la proposen a un altre grup.</li>
+        <li>Guanya el grup que tingui més encerts fent la sessió de l'altre.</li>
+        <li>Reflexió final: quines posicions són més difícils de recordar? Per què?</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat C · Detector d'errors</h4>
+      <div class="dades">
+        <span class="tag">6è Primària - 2n ESO</span>
+        <span class="tag">Individual</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 10 exercicis i imprimir els resultats.</li>
+        <li>Marcar a la taula quins errors són de posició (xifra mal col·locada), quins de descomposició i quins de direcció (confondre num2taula amb taula2num).</li>
+        <li>Generar una nova sessió amb la direcció on hi ha hagut més errors.</li>
+        <li>Repetir fins a obtenir un 100 % en aquella direcció.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat D · Explica-ho amb un vídeo</h4>
+      <div class="dades">
+        <span class="tag">ESO</span>
+        <span class="tag">Producte audiovisual</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 5 exercicis i capturar la pantalla.</li>
+        <li>Gravar un vídeo curt (1 minut) explicant com es descompon un dels nombres.</li>
+        <li>Compartir el vídeo amb el grup i comentar els punts forts i febles de l'explicació.</li>
+      </ul>
+    </div>
+
+    <div class="activitat">
+      <h4>Activitat E · La meva progressió</h4>
+      <div class="dades">
+        <span class="tag">Tot el cicle</span>
+        <span class="tag">Portafolis</span>
+      </div>
+      <ul>
+        <li>Fer una sessió de 10 exercicis cada setmana amb la mateixa configuració.</li>
+        <li>Imprimir els resultats i desar-los al portafolis.</li>
+        <li>Al final del trimestre, dibuixar un gràfic amb el percentatge d'encerts i el temps de cada setmana.</li>
+        <li>Escriure una reflexió: què ha millorat? què cal continuar practicant?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. ORIENTACIONS DIDÀCTIQUES
+       ============================================================ -->
+  <section class="card">
+    <h2><span class="num">5</span> Orientacions didàctiques</h2>
+
+    <h3>Objectius d'aprenentatge</h3>
+    <ul>
+      <li>Comprendre el valor posicional de cada xifra dins d'un nombre.</li>
+      <li>Col·locar correctament cada xifra a la taula de posicions.</li>
+      <li>Escriure la descomposició d'un nombre segons les seves unitats.</li>
+      <li>Reconstruir un nombre a partir de la seva descomposició.</li>
+      <li>Desenvolupar autonomia i autoregulació en la pràctica.</li>
+    </ul>
+
+    <h3>Competències</h3>
+    <ul>
+      <li><b>Matemàtica</b>: numeració, valor posicional i raonament amb descomposició.</li>
+      <li><b>Digital</b>: ús d'una eina interactiva, guardar i recuperar sessions.</li>
+      <li><b>Aprendre a aprendre</b>: repetir només els errors, comparar resultats, reflexionar.</li>
+      <li><b>Social i ciutadana</b>: activitats en parelles i en grup.</li>
+    </ul>
+
+    <h3>Taula de nomenclatura de les posicions</h3>
+    <table class="taula-exemple">
+      <thead>
+        <tr><th>Codi</th><th>Nom</th><th>Xifra</th><th>Exemple</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="destacat">CM</td><td>Centenes de miler</td><td>6</td><td>600.000</td></tr>
+        <tr><td class="destacat">DM</td><td>Desenes de miler</td><td>5</td><td>50.000</td></tr>
+        <tr><td class="destacat">UM</td><td>Unitats de miler</td><td>4</td><td>4.000</td></tr>
+        <tr><td class="destacat">C</td><td>Centenes</td><td>3</td><td>300</td></tr>
+        <tr><td class="destacat">D</td><td>Desenes</td><td>2</td><td>20</td></tr>
+        <tr><td class="destacat">U</td><td>Unitats</td><td>1</td><td>1</td></tr>
+        <tr><td class="destacat">d</td><td>Dècimes</td><td>1</td><td>0,1</td></tr>
+        <tr><td class="destacat">c</td><td>Centèsimes</td><td>2</td><td>0,01</td></tr>
+        <tr><td class="destacat">m</td><td>Mil·lèsimes</td><td>3</td><td>0,001</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Exemple complet</h3>
+    <p>
+      Per al nombre <code>12345,56</code>:
+    </p>
+    <table class="taula-exemple">
+      <thead>
+        <tr><th>CM</th><th>DM</th><th>UM</th><th>C</th><th>D</th><th>U</th><th>,</th><th>d</th><th>c</th><th>m</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>—</td>
+          <td class="destacat">1</td>
+          <td class="destacat">2</td>
+          <td class="destacat">3</td>
+          <td class="destacat">4</td>
+          <td class="destacat">5</td>
+          <td>,</td>
+          <td class="destacat">5</td>
+          <td class="destacat">6</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="text-align:center; font-weight:700; color:var(--accent);">
+      1 DM, 2 UM, 3 C, 4 D, 5 U, 5 d, 6 c
+    </p>
+
+    <h3>Avaluació</h3>
+    <table>
+      <thead>
+        <tr><th>Indicador</th><th>Instrument</th><th>Pes orientatiu</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Percentatge d'encerts en una sessió estàndard</td><td>Informe imprès</td><td>40 %</td></tr>
+        <tr><td>Capacitat de repetir i corregir errors</td><td>Botó de repàs + informe</td><td>20 %</td></tr>
+        <tr><td>Reflexió escrita sobre els errors</td><td>Portafolis</td><td>20 %</td></tr>
+        <tr><td>Temps de resolució i millora respecte a sessions anteriors</td><td>Cronòmetre + informe</td><td>20 %</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Atenció a la diversitat</h3>
+    <ul>
+      <li><b>Alumnat amb dificultats</b>: començar amb 3 xifres enteres i sense decimals, direcció Nombre → Taula. Repetir només els incorrectes.</li>
+      <li><b>Alumnat amb altes capacitats</b>: 6 xifres enteres, 3 decimals, direcció Mixt, mode repte cronometrat.</li>
+      <li><b>Alumnat nouvingut</b>: la interfície és molt visual; els nombres i les sigles són universals. Es pot acompanyar amb suport oral i la taula de nomenclatura.</li>
+    </ul>
+
+    <div class="callout">
+      <b>Recomanació:</b> fer servir el programa en sessions curtes de 10–15 minuts,
+      diverses vegades per setmana, més que no pas sessions llargues esporàdiques.
+      La repetició espaiada i el repàs només dels errors és el que més ajuda
+      a consolidar el valor posicional.
+    </div>
+
+    <div class="callout blue">
+      <b>Truc per recordar les posicions:</b> escriu el nombre en una taula de posicions
+      (CM, DM, UM, C, D, U, d, c, m) i assenyala la xifra que et demanen. Per a la
+      descomposició, llegeix cada xifra amb el nom de la seva unitat: per exemple,
+      el 3 a les centenes és «3 C» (300), i el 5 a les dècimes és «5 d» (0,5).
+    </div>
+  </section>
+
+  <footer>
+    Document generat per compartir amb professorat · Programa: «Taula de posicions i descomposició» ·
+    URL de l'arxiu: <a href="https://jpainous.github.io/mates/FMATudc.html" target="_blank" rel="noopener">https://jpainous.github.io/mates/FMATudc.html</a> ·
+    Llicència educativa oberta · Es pot modificar i adaptar lliurement.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var btn = document.getElementById("copyBtn");
+  var box = document.getElementById("promptBox");
+
+  function copiarText(){
+    var text = box.innerText.replace(/^Copiar\s*/, "").trim();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        feedback(btn);
+      }, function(){
+        fallback(text, btn);
+      });
+    } else {
+      fallback(text, btn);
+    }
+  }
+
+  function fallback(text, b){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); feedback(b); }
+    catch(e){ alert("No s'ha pogut copiar. Selecciona el text manualment."); }
+    document.body.removeChild(ta);
+  }
+
+  function feedback(b){
+    var original = b.textContent;
+    b.textContent = "Copiat ✔";
+    b.classList.add("ok");
+    setTimeout(function(){
+      b.textContent = original;
+      b.classList.remove("ok");
+    }, 1600);
+  }
+
+  btn.addEventListener("click", function(e){
+    e.stopPropagation();
+    copiarText();
+  });
+
+  var btnUrl = document.getElementById("copyUrl");
+  var urlText = "https://jpainous.github.io/mates/FMATudc.html";
+  btnUrl.addEventListener("click", function(e){
+    e.stopPropagation();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(urlText).then(function(){
+        feedback(btnUrl);
+      }, function(){
+        fallback(urlText, btnUrl);
+      });
+    } else {
+      fallback(urlText, btnUrl);
+    }
+  });
+})();
+</script>
+</body>
+</html>
