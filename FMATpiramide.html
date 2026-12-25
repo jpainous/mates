@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Piràmide numèrica · Cicle mitjà i superior</title>
+<title>Piràmide numèrica · v2</title>
 <style>
   :root{
     --bg:#f6f8fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
@@ -18,12 +18,12 @@
          display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   header h1{margin:0 0 4px;font-size:1.25rem}
   header p{margin:0;opacity:.92;font-size:.9rem}
-  main{max-width:1150px;margin:0 auto;padding:18px}
+  main{max-width:1250px;margin:0 auto;padding:18px}
   .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
          padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .panel h2{margin:0 0 10px;font-size:1.05rem}
   .grid{display:grid;gap:12px}
-  .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
   label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
   select,input[type=text],input[type=number]{
     width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:9px;
@@ -38,6 +38,8 @@
   button.danger:hover{background:#fecaca}
   button.ok{background:#dcfce7;color:#166534}
   button.ok:hover{background:#bbf7d0}
+  button.hint{background:#fef3c7;color:#92400e}
+  button.hint:hover{background:#fde68a}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;
        background:#eef2ff;color:#3730a3;font-weight:600}
@@ -50,35 +52,63 @@
   /* ---------- PIRÀMIDE ---------- */
   #pyramidWrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0}
   .pyramid-row{display:flex;justify-content:center;gap:14px}
-  .cell{width:88px;height:88px;border-radius:14px;background:#fff;
+  .cell{width:84px;height:84px;border-radius:14px;background:#fff;
         border:2px solid var(--border);display:flex;align-items:center;justify-content:center;
-        font-size:1.15rem;font-weight:700;color:var(--ink);
+        font-size:1.1rem;font-weight:700;color:var(--ink);
         box-shadow:0 2px 6px rgba(0,0,0,.05);transition:.15s;position:relative}
+  .cell.small{width:74px;height:74px;font-size:1rem}
   .cell.fixed{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;cursor:default}
   .cell.input{padding:0}
   .cell.input input{width:100%;height:100%;border:none;border-radius:12px;
-                    text-align:center;font-size:1.15rem;font-weight:700;
+                    text-align:center;font-size:1.1rem;font-weight:700;
                     background:#fff;color:var(--ink);outline:none}
   .cell.input input:focus{border:2px solid var(--accent);border-radius:12px}
   .cell.input.correct{background:#dcfce7;border-color:var(--ok)}
   .cell.input.correct input{background:#dcfce7;color:#166534}
   .cell.input.wrong{background:#fee2e2;border-color:var(--err)}
   .cell.input.wrong input{background:#fee2e2;color:#991b1b}
-  .cell .hint{position:absolute;top:2px;right:6px;font-size:.62rem;color:var(--muted);
-              font-weight:600}
   .cell.top{background:#fef9c3;border-color:#facc15;color:#854d0e}
   .cell.top.fixed{background:#fef9c3;border-color:#facc15;color:#854d0e}
+  .cell .op-badge{position:absolute;top:-6px;right:-6px;font-size:.65rem;
+                  background:#1e3a8a;color:#fff;padding:1px 6px;border-radius:999px;
+                  font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .cell .op-badge.mixed{background:#7c3aed}
+  .cell .hint-num{position:absolute;bottom:-6px;left:-6px;font-size:.6rem;
+                  background:#f59e0b;color:#fff;padding:1px 6px;border-radius:999px;
+                  font-weight:700}
+  .cell.revealed{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+
   .feedback-bar{margin-top:14px;text-align:center;font-weight:700;font-size:1rem;min-height:1.5em}
   .feedback-bar.ok{color:var(--ok)}
   .feedback-bar.err{color:var(--err)}
   .op-legend{font-size:.82rem;color:var(--muted);text-align:center;margin-top:8px}
   .op-legend code{background:#f3f4f6;padding:2px 6px;border-radius:6px;font-weight:700;color:#1e3a8a}
 
+  /* ---------- CRONÒMETRE ---------- */
+  #timerBar{display:flex;justify-content:center;gap:14px;align-items:center;
+            margin:10px 0;font-size:1rem;font-weight:700}
+  #timerDisplay{background:#0f172a;color:#e2e8f0;padding:6px 14px;border-radius:10px;
+                font-family:ui-monospace,monospace;font-size:1.1rem;letter-spacing:.5px}
+  #timerDisplay.running{background:#dcfce7;color:#166534}
+  #timerDisplay.stopped{background:#fee2e2;color:#991b1b}
+
+  /* ---------- CREAR PIRÀMIDE (mode alumne) ---------- */
+  #createBaseWrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0}
+  #createBaseWrap .base-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  #createBaseWrap input{width:70px;height:70px;text-align:center;font-size:1.1rem;
+                        font-weight:700;border:2px solid var(--border);border-radius:12px}
+
   /* ---------- SESSIONS ---------- */
   .sessions-list{display:grid;gap:8px}
   .session-item{display:flex;justify-content:space-between;align-items:center;gap:8px;
                 background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
   .session-item small{color:var(--muted)}
+
+  /* ---------- RÀNQUING ---------- */
+  .ranking-table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+  .ranking-table th,.ranking-table td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+  .ranking-table th{background:#f3f4f6;font-size:.8rem;text-transform:uppercase;color:var(--muted)}
+  .ranking-table td.time{font-family:ui-monospace,monospace;font-weight:700}
 
   /* ---------- CALCULADORA ---------- */
   #calcFab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;
@@ -115,8 +145,8 @@
 
 <header>
   <div>
-    <h1>🔺 Piràmide numèrica</h1>
-    <p>Dedueix les caselles amagades fent servir +, −, × i ÷</p>
+    <h1>🔺 Piràmide numèrica · v2</h1>
+    <p>Base variable (4–8) · Operacions mixtes · Pistes · Cronòmetre · Rànquing · Mode alumne</p>
   </div>
   <div class="row no-print">
     <button class="ghost" id="btnToggleConfig">⚙️ Amagar configuració</button>
@@ -128,12 +158,22 @@
   <!-- ================= CONFIGURACIÓ ================= -->
   <section class="panel config no-print" id="configPanel">
     <h2>⚙️ Configuració de la sessió</h2>
-    <div class="grid cols-3">
+    <div class="grid cols-4">
       <div>
         <label for="level">Nivell</label>
         <select id="level">
           <option value="mitja">Cicle mitjà (3r–4t)</option>
           <option value="superior">Cicle superior (5è–6è)</option>
+        </select>
+      </div>
+      <div>
+        <label for="baseSize">Mida de la base</label>
+        <select id="baseSize">
+          <option value="4">4 caselles (4 files)</option>
+          <option value="5">5 caselles (5 files)</option>
+          <option value="6" selected>6 caselles (6 files)</option>
+          <option value="7">7 caselles (7 files)</option>
+          <option value="8">8 caselles (8 files)</option>
         </select>
       </div>
       <div>
@@ -145,10 +185,27 @@
         </select>
       </div>
       <div>
+        <label for="rowMode">Mode d'operacions per fila</label>
+        <select id="rowMode">
+          <option value="uniform" selected>Uniforme (mateixa a totes les files)</option>
+          <option value="mixed">Mixta (cada fila pot variar)</option>
+          <option value="custom">Personalitzada (tria per fila)</option>
+        </select>
+      </div>
+      <div>
         <label for="hidden">Caselles a amagar</label>
         <select id="hidden">
           <option value="3">3 caselles</option>
           <option value="4" selected>4 caselles</option>
+          <option value="5">5 caselles</option>
+          <option value="6">6 caselles</option>
+        </select>
+      </div>
+      <div>
+        <label for="creator">Mode creació</label>
+        <select id="creator">
+          <option value="auto" selected>Automàtic (el programa genera la piràmide)</option>
+          <option value="student">Alumne crea la piràmide (introdueix la base)</option>
         </select>
       </div>
       <div>
@@ -157,14 +214,25 @@
       </div>
       <div style="display:flex;align-items:flex-end">
         <div class="row" style="width:100%">
-          <button class="primary" id="btnGenerate">🎲 Generar piràmide</button>
+          <button class="primary" id="btnGenerate">🎲 Generar</button>
           <button class="ghost" id="btnSave">💾 Guardar</button>
         </div>
       </div>
     </div>
+
+    <!-- Personalització per fila (només visible si rowMode = custom) -->
+    <div id="customRowsWrap" class="hidden" style="margin-top:12px">
+      <label>Operacions per fila (de dalt a baix):</label>
+      <div id="customRows" class="row"></div>
+      <small style="color:var(--muted)">Fila 1 = cim · Fila N = base. Cada fila pot ser +, −, ×, ÷ o mixt.</small>
+    </div>
+
     <div class="row" style="margin-top:12px">
       <button class="ghost" id="btnCheck">✔ Comprovar</button>
+      <button class="hint" id="btnHint">💡 Pista</button>
       <button class="ghost" id="btnReveal">👁️ Veure solució</button>
+      <button class="ghost" id="btnStartTimer">⏱️ Iniciar cronòmetre</button>
+      <button class="ghost" id="btnStopTimer">⏹️ Aturar</button>
       <button class="ghost" id="btnExportJSON">⬇️ Exportar JSON</button>
       <button class="ghost" id="btnExportTXT">📄 Exportar text</button>
       <button class="ghost" id="btnPrint">🖨️ Imprimir</button>
@@ -181,9 +249,28 @@
     </div>
   </section>
 
-  <!-- ================= PIRÀMIDE ================= -->
+  <!-- ================= RÀNQUING ================= -->
+  <section class="panel no-print" id="rankingPanel">
+    <h2>🏆 Rànquing de temps</h2>
+    <div id="rankingWrap"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="danger" id="btnClearRanking">🗑️ Esborrar rànquing</button>
+    </div>
+  </section>
+
+  <!-- ================= ZONA DE TREBALL ================= -->
   <section class="panel" id="output">
     <h2 id="outputTitle">Piràmide</h2>
+    <div id="timerBar">
+      <span>⏱️</span>
+      <span id="timerDisplay">00:00</span>
+      <span id="timerStatus" style="font-size:.85rem;color:var(--muted)"></span>
+    </div>
+    <div id="createBaseWrap" class="hidden">
+      <p style="margin:0;color:var(--muted);font-size:.9rem">Introdueix els nombres de la base (naturals positius):</p>
+      <div class="base-row" id="baseInputs"></div>
+      <button class="primary" id="btnConfirmBase">Confirmar base</button>
+    </div>
     <div id="pyramidWrap"></div>
     <div class="feedback-bar" id="feedbackBar"></div>
     <div class="op-legend" id="opLegend"></div>
@@ -232,119 +319,329 @@
 const $ = s => document.querySelector(s);
 const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
 const pick = arr => arr[rand(0,arr.length-1)];
+const shuffle = arr => {
+  for (let i=arr.length-1; i>0; i--) {
+    const j = rand(0,i);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
 const toast = msg => {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'), 1800);
 };
+const fmtTime = ms => {
+  const s = Math.floor(ms/1000);
+  const m = Math.floor(s/60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+};
 
 /* ============================================================
    ESTRUCTURA DE LA PIRÀMIDE
-   Files (de dalt a baix): 1, 2, 3, 6   → total 12 caselles
-   Cada fila té tantes caselles com la inferior menys 1, excepte
-   la base que en té 6. La fila 3 té 3 caselles (una per cada parell
-   adjacent de la base). La fila 2 té 2 caselles. La fila 1 té 1.
-   Regla: cada casella = operació de les dues caselles immediatament
-   inferiors (les que estan sota seu a l'esquerra i a la dreta).
+   Per a una base de N caselles:
+     files = N  (la darrera és la base)
+     fila k (1..N) té k caselles
+   Exemple base 6 → files: 1,2,3,4,5,6  (6 files)
+   Exemple base 8 → files: 1,2,3,4,5,6,7,8 (8 files)
+   Regla: cada casella = operació de les dues caselles
+   immediatament inferiors adjacents.
    ============================================================ */
-const ROWS = [1, 2, 3, 6]; // de dalt a baix
 
-// Genera una piràmide vàlida segons el mode d'operacions
-// Retorna { values: [[...],[...],[...],[...]], hidden: Set d'índexs },
-// on cada fila és un array de nombres.
-function buildPyramid(level, opsMode) {
-  // 1) Generar la base (6 nombres) amb valors naturals positius
-  const base = [];
-  const maxBase = level === 'mitja' ? 12 : 25;
-  for (let i=0; i<6; i++) base.push(rand(2, maxBase));
-
-  // 2) Calcular les files superiors segons el mode
-  const row3 = []; // 3 caselles
-  for (let i=0; i<5; i+=2) {
-    row3.push(combine(base[i], base[i+1], opsMode));
+// Combina dos nombres segons una operació concreta
+function applyOp(a, b, op) {
+  if (op === '+') return a + b;
+  if (op === '−') return Math.abs(a - b) || (a + b);
+  if (op === '×') return a * b;
+  if (op === '÷') {
+    if (b !== 0 && a % b === 0) return a / b;
+    if (a !== 0 && b % a === 0) return b / a;
+    return null; // divisió no exacta
   }
-  const row2 = []; // 2 caselles
-  row2.push(combine(row3[0], row3[1], opsMode));
-  row2.push(combine(row3[1], row3[2], opsMode));
-  const row1 = [combine(row2[0], row2[1], opsMode)]; // 1 casella
-
-  // 3) Validar que tots els valors siguin naturals positius i raonables
-  const all = [...row1, ...row2, ...row3, ...base];
-  if (all.some(v => !Number.isInteger(v) || v <= 0 || v > 9999)) {
-    return buildPyramid(level, opsMode); // reintentar
-  }
-
-  return { values: [row1, row2, row3, base] };
+  return a + b;
 }
 
-// Combina dos nombres segons el mode d'operacions
-function combine(a, b, opsMode) {
-  if (opsMode === 'sum') return a + b;
-  if (opsMode === 'sumdiff') {
-    // Suma o resta (sempre donant positiu)
-    return Math.random() < 0.5 ? a + b : Math.abs(a - b) || a + b;
+// Tria una operació vàlida per a un parell (a,b) donat un mode
+function pickOp(a, b, opsMode) {
+  if (opsMode === 'sum') return '+';
+  if (opsMode === 'sumdiff') return Math.random() < 0.5 ? '+' : '−';
+  // 'all' o 'mixt'
+  const candidates = ['+','−'];
+  if (a * b <= 500) candidates.push('×');
+  if (b !== 0 && a % b === 0 && a/b > 0) candidates.push('÷');
+  if (a !== 0 && b % a === 0 && b/a > 0) candidates.push('÷');
+  return pick(candidates);
+}
+
+// Genera una piràmide completa per a una base donada
+// Retorna { values, opsByRow }
+// values[r][c] = valor de la casella (r=0 és el cim)
+// opsByRow[r] = operació usada a la fila r (per a les caselles d'aquesta fila)
+function buildFromBase(base, opsMode, rowMode, customOps) {
+  const N = base.length;
+  const values = new Array(N);
+  const opsByRow = new Array(N);
+
+  values[N-1] = [...base];
+  opsByRow[N-1] = null; // la base no té operació
+
+  for (let r = N-2; r >= 0; r--) {
+    const rowLen = r + 1;
+    values[r] = [];
+    // Determinar l'operació d'aquesta fila
+    let rowOp;
+    if (rowMode === 'custom' && customOps && customOps[r]) {
+      rowOp = customOps[r];
+    } else if (rowMode === 'mixed') {
+      rowOp = 'mixt';
+    } else {
+      rowOp = opsMode; // uniform
+    }
+    opsByRow[r] = rowOp;
+
+    for (let c = 0; c < rowLen; c++) {
+      const a = values[r+1][c];
+      const b = values[r+1][c+1];
+      let op;
+      if (rowOp === 'mixt' || rowOp === 'all') {
+        op = pickOp(a, b, 'all');
+      } else if (rowOp === 'sumdiff') {
+        op = pickOp(a, b, 'sumdiff');
+      } else if (rowOp === '+') {
+        op = '+';
+      } else if (rowOp === '−') {
+        op = '−';
+      } else if (rowOp === '×') {
+        op = '×';
+      } else if (rowOp === '÷') {
+        op = '÷';
+      } else {
+        op = pickOp(a, b, 'all');
+      }
+      let result = applyOp(a, b, op);
+      if (result === null || !Number.isInteger(result) || result <= 0 || result > 99999) {
+        // fallback: suma
+        op = '+';
+        result = a + b;
+      }
+      values[r][c] = result;
+      // Guardem l'operació usada per a cada casella (per a la pista)
+      if (!values[r]._ops) values[r]._ops = [];
+      values[r]._ops[c] = op;
+    }
   }
-  // 'all': +, −, ×, ÷
-  const ops = ['+','−','×','÷'];
-  const op = pick(ops);
-  if (op === '+') return a + b;
-  if (op === '−') return Math.abs(a - b) || a + b;
-  if (op === '×') {
-    // Limitar el producte perquè no exploti
-    if (a * b > 500) return a + b;
-    return a * b;
+  return { values, opsByRow };
+}
+
+// Genera una piràmide vàlida amb reintents
+function generatePyramid(level, N, opsMode, rowMode, customOps) {
+  const maxBase = level === 'mitja'
+    ? Math.max(8, 30 - N*2)
+    : Math.max(12, 60 - N*3);
+  const minBase = 2;
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const base = [];
+    for (let i = 0; i < N; i++) base.push(rand(minBase, Math.max(minBase+3, maxBase)));
+    const built = buildFromBase(base, opsMode, rowMode, customOps);
+    // Validació global
+    const all = built.values.flat().filter(v => typeof v === 'number');
+    if (all.every(v => Number.isInteger(v) && v > 0 && v <= 99999)) {
+      return built;
+    }
   }
-  // ÷: només si és exacte
-  if (b !== 0 && a % b === 0) return a / b;
-  if (a !== 0 && b % a === 0) return b / a;
-  return a + b; // fallback
+  // fallback: base petita
+  const base = Array.from({length:N}, () => rand(1, 5));
+  return buildFromBase(base, 'sum', 'uniform');
 }
 
 /* ============================================================
    ESTAT
    ============================================================ */
-let current = null; // { values, hidden:Set, level, opsMode }
+let current = null;
+/*
+ current = {
+   values,           // files de valors (0 = cim, N-1 = base)
+   opsByRow,         // operació per fila (o 'mixt')
+   opsDetail,        // per a cada cel·la, l'operació concreta usada
+   hidden: Set,      // claus "r-c" amagades
+   revealed: Set,    // claus revelades per pista
+   level, baseSize, opsMode, rowMode, customOps
+ }
+*/
 let showSolution = false;
+let timer = { running:false, startTs:0, elapsed:0, intervalId:null };
+let lastSolvedTime = null;
 
 /* ============================================================
-   GENERAR + RENDERITZAR
+   GENERAR
    ============================================================ */
+function getCustomOps() {
+  // Llegeix els selects personalitzats (si existeixen)
+  const wrap = $('#customRows');
+  const ops = [];
+  wrap.querySelectorAll('select').forEach(s => ops.push(s.value));
+  return ops;
+}
+
+function buildCustomRowsUI() {
+  const N = parseInt($('#baseSize').value) || 6;
+  const wrap = $('#customRows');
+  wrap.innerHTML = '';
+  // Files 0..N-2 (les que tenen operació). La base (N-1) no en té.
+  for (let r = 0; r < N-1; r++) {
+    const div = document.createElement('div');
+    div.style.display = 'flex';
+    div.style.flexDirection = 'column';
+    div.style.alignItems = 'center';
+    div.innerHTML = `
+      <label style="font-size:.72rem">Fila ${r+1}</label>
+      <select data-row="${r}" style="width:90px;padding:4px 6px">
+        <option value="+">+</option>
+        <option value="−">−</option>
+        <option value="×">×</option>
+        <option value="÷">÷</option>
+        <option value="mixt">mixt</option>
+      </select>
+    `;
+    wrap.appendChild(div);
+  }
+}
+
 function generate() {
   const level = $('#level').value;
+  const N = parseInt($('#baseSize').value) || 6;
   const opsMode = $('#ops').value;
+  const rowMode = $('#rowMode').value;
   const nHidden = parseInt($('#hidden').value) || 4;
+  const creator = $('#creator').value;
 
-  const { values } = buildPyramid(level, opsMode);
-  const hidden = chooseHidden(values, nHidden);
-  current = { values, hidden, level, opsMode };
+  // Mode alumne: mostrar inputs de base i no calcular
+  if (creator === 'student') {
+    showCreateBaseUI(N, level, opsMode, rowMode, nHidden);
+    return;
+  }
+
+  $('#createBaseWrap').classList.add('hidden');
+  let customOps = null;
+  if (rowMode === 'custom') customOps = getCustomOps();
+
+  const built = generatePyramid(level, N, opsMode, rowMode, customOps);
+
+  // Guardem opsDetail per a cada cel·la
+  const opsDetail = {};
+  built.values.forEach((row, r) => {
+    if (row._ops) {
+      row._ops.forEach((op, c) => {
+        opsDetail[`${r}-${c}`] = op;
+      });
+    }
+  });
+
+  // Triar caselles a amagar
+  const hidden = chooseHidden(built.values, nHidden);
+
+  current = {
+    values: built.values,
+    opsByRow: built.opsByRow,
+    opsDetail,
+    hidden,
+    revealed: new Set(),
+    level, baseSize: N, opsMode, rowMode, customOps
+  };
   showSolution = false;
+  resetTimer();
   render();
 }
 
-// Triar caselles a amagar: 3 o 4, prioritzant files superiors
-// (perquè siguin deduïbles) i alguna de la base.
+function showCreateBaseUI(N, level, opsMode, rowMode, nHidden) {
+  $('#pyramidWrap').innerHTML = '';
+  $('#feedbackBar').textContent = '';
+  $('#opLegend').innerHTML = '';
+  $('#createBaseWrap').classList.remove('hidden');
+  const wrap = $('#baseInputs');
+  wrap.innerHTML = '';
+  for (let i = 0; i < N; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = 1;
+    inp.value = '';
+    inp.placeholder = '?';
+    inp.dataset.idx = i;
+    wrap.appendChild(inp);
+  }
+  current = { level, baseSize: N, opsMode, rowMode, customOps: null, pendingBaseMode: true };
+  $('#outputTitle').textContent = `Mode alumne · Base de ${N} caselles`;
+}
+
+$('#btnConfirmBase').onclick = () => {
+  const inputs = document.querySelectorAll('#baseInputs input');
+  const base = [];
+  let ok = true;
+  inputs.forEach(inp => {
+    const v = parseInt(inp.value);
+    if (!Number.isInteger(v) || v <= 0) { ok = false; }
+    base.push(v);
+  });
+  if (!ok) { toast('Introdueix nombres naturals positius a tota la base.'); return; }
+  const level = $('#level').value;
+  const opsMode = $('#ops').value;
+  const rowMode = $('#rowMode').value;
+  const customOps = rowMode === 'custom' ? getCustomOps() : null;
+
+  // Construir files superiors (el programa SÍ calcula per mostrar la solució,
+  // però l'alumne ha d'haver-les deduït prèviament si vol; el mode alumne
+  // serveix perquè ell generi el repte i el company el resolgui)
+  const built = buildFromBase(base, opsMode, rowMode, customOps);
+  const opsDetail = {};
+  built.values.forEach((row, r) => {
+    if (row._ops) row._ops.forEach((op, c) => { opsDetail[`${r}-${c}`] = op; });
+  });
+  const nHidden = parseInt($('#hidden').value) || 4;
+  const hidden = chooseHidden(built.values, nHidden);
+
+  current = {
+    values: built.values,
+    opsByRow: built.opsByRow,
+    opsDetail,
+    hidden,
+    revealed: new Set(),
+    level, baseSize: base.length, opsMode, rowMode, customOps
+  };
+  showSolution = false;
+  resetTimer();
+  $('#createBaseWrap').classList.add('hidden');
+  render();
+};
+
+// Triar caselles a amagar
 function chooseHidden(values, n) {
-  // Índexs de totes les caselles: {row, col}
+  const N = values.length;
   const allCells = [];
   values.forEach((row, r) => row.forEach((_, c) => allCells.push({r, c})));
-  // Prioritzar files superiors (r=0,1,2) i després base (r=3)
-  const upper = allCells.filter(x => x.r < 3);
-  const base  = allCells.filter(x => x.r === 3);
+  const upper = allCells.filter(x => x.r < N-1); // files superiors
+  const base  = allCells.filter(x => x.r === N-1);
   const chosen = new Set();
 
-  // Sempre amaguem la casella cim (r=0) perquè és la "solució final"
+  // Sempre amaguem el cim
   chosen.add('0-0');
-  // Amaguem 1 o 2 de la fila 2
-  const row2Cells = upper.filter(x => x.r === 1);
-  shuffle(row2Cells);
-  chosen.add(`${row2Cells[0].r}-${row2Cells[0].c}`);
-  if (n >= 4) chosen.add(`${row2Cells[1].r}-${row2Cells[1].c}`);
-  // Amaguem alguna de la fila 3
-  const row3Cells = upper.filter(x => x.r === 2);
-  shuffle(row3Cells);
-  chosen.add(`${row3Cells[0].r}-${row3Cells[0].c}`);
-  // Si encara falten, amaguem una de la base
+  // Fila 2 (si existeix): 1 o 2
+  const row2 = upper.filter(x => x.r === 1);
+  shuffle(row2);
+  if (row2[0]) chosen.add(`${row2[0].r}-${row2[0].c}`);
+  if (n >= 5 && row2[1]) chosen.add(`${row2[1].r}-${row2[1].c}`);
+  // Fila 3 (si existeix): 1
+  const row3 = upper.filter(x => x.r === 2);
+  shuffle(row3);
+  if (row3[0]) chosen.add(`${row3[0].r}-${row3[0].c}`);
+  // Fila 4 (si existeix): 1 si cal
+  if (n >= 6) {
+    const row4 = upper.filter(x => x.r === 3);
+    shuffle(row4);
+    if (row4[0]) chosen.add(`${row4[0].r}-${row4[0].c}`);
+  }
+  // Si encara falten, base
   let guard = 0;
-  while (chosen.size < n && guard < 20) {
+  while (chosen.size < n && guard < 30) {
     guard++;
     const cand = pick(base);
     chosen.add(`${cand.r}-${cand.c}`);
@@ -352,31 +649,31 @@ function chooseHidden(values, n) {
   return chosen;
 }
 
-function shuffle(arr) {
-  for (let i=arr.length-1; i>0; i--) {
-    const j = rand(0,i);
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-}
-
+/* ============================================================
+   RENDERITZAT
+   ============================================================ */
 function render() {
+  if (!current || current.pendingBaseMode) return;
   const wrap = $('#pyramidWrap');
   wrap.innerHTML = '';
-  if (!current) return;
 
-  const { values, hidden } = current;
-  const ids = []; // per numerar les caselles d'entrada
+  const { values, hidden, revealed, opsByRow } = current;
+  const N = values.length;
+  const cellSize = N >= 7 ? 'small' : '';
 
+  // Dibuixar files de dalt a baix
   values.forEach((row, r) => {
     const rowDiv = document.createElement('div');
     rowDiv.className = 'pyramid-row';
     row.forEach((val, c) => {
       const key = `${r}-${c}`;
       const cell = document.createElement('div');
-      cell.className = 'cell';
+      cell.className = 'cell ' + cellSize;
       if (r === 0) cell.classList.add('top');
 
-      if (hidden.has(key) && !showSolution) {
+      const isHidden = hidden.has(key) && !showSolution && !revealed.has(key);
+
+      if (isHidden) {
         cell.classList.add('input');
         const inp = document.createElement('input');
         inp.type = 'number';
@@ -387,32 +684,53 @@ function render() {
           if (e.key === 'Enter') checkAll();
         });
         cell.appendChild(inp);
-        ids.push(key);
       } else {
         cell.classList.add('fixed');
         cell.textContent = val;
-        if (hidden.has(key) && showSolution) {
-          cell.style.background = '#fef9c3';
-          cell.style.borderColor = '#facc15';
-          cell.style.color = '#854d0e';
+        if (revealed.has(key) && !showSolution) {
+          cell.classList.add('revealed');
+        }
+        if (showSolution && hidden.has(key)) {
+          cell.classList.add('revealed');
         }
       }
+
+      // Badge d'operació per a la fila (si és mixt o si volem mostrar-la)
+      const rowOp = opsByRow[r];
+      if (rowOp && rowOp !== '+' && rowOp !== '−' && rowOp !== '×' && rowOp !== '÷') {
+        // mixt o 'all' → badge "?"
+        const badge = document.createElement('span');
+        badge.className = 'op-badge mixed';
+        badge.textContent = '?';
+        badge.title = 'Operació mixta: dedueix-la';
+        cell.appendChild(badge);
+      } else if (rowOp) {
+        const badge = document.createElement('span');
+        badge.className = 'op-badge';
+        badge.textContent = rowOp;
+        cell.appendChild(badge);
+      }
+
       rowDiv.appendChild(cell);
     });
     wrap.appendChild(rowDiv);
   });
 
-  // Llegenda d'operacions
+  // Llegenda
   const legend = {
-    sum: 'Operació permesa: <code>+</code> (suma)',
+    sum: 'Operacions permeses: <code>+</code>',
     sumdiff: 'Operacions permeses: <code>+</code> i <code>−</code>',
     all: 'Operacions permeses: <code>+</code> <code>−</code> <code>×</code> <code>÷</code>'
-  }[current.opsMode];
-  $('#opLegend').innerHTML = legend + ' · Cada casella = operació de les dues caselles inferiors adjacents.';
+  }[current.opsMode] || '';
+  const rowInfo = current.rowMode === 'uniform'
+    ? 'Mateixa operació a totes les files.'
+    : current.rowMode === 'mixed'
+      ? 'Operacions mixtes per fila (el badge <b>?</b> indica que cal deduir-la).'
+      : 'Operacions personalitzades per fila.';
+  $('#opLegend').innerHTML = legend + ' · ' + rowInfo;
 
-  // Títol
   $('#outputTitle').textContent =
-    `Piràmide · ${current.level==='mitja'?'Cicle mitjà':'Cicle superior'} · ${ids.length} caselles a deduir`;
+    `Piràmide · ${current.level==='mitja'?'Cicle mitjà':'Cicle superior'} · Base ${current.baseSize} · ${hidden.size} caselles a deduir`;
 
   $('#feedbackBar').textContent = '';
   $('#feedbackBar').className = 'feedback-bar';
@@ -422,7 +740,7 @@ function render() {
    COMPROVAR
    ============================================================ */
 function checkAll() {
-  if (!current) return;
+  if (!current || current.pendingBaseMode) return;
   const inputs = document.querySelectorAll('#pyramidWrap input[data-key]');
   let correct = 0, total = 0;
   inputs.forEach(inp => {
@@ -443,25 +761,142 @@ function checkAll() {
   if (correct === total && total > 0) {
     fb.textContent = `✔ Perfecte! Has encertat ${correct}/${total} caselles.`;
     fb.className = 'feedback-bar ok';
+    // Aturar cronòmetre i guardar rànquing
+    if (timer.running) {
+      stopTimer();
+      lastSolvedTime = timer.elapsed;
+      addRanking(timer.elapsed);
+      toast(`Temps registrat: ${fmtTime(timer.elapsed)}`);
+    }
   } else {
     fb.textContent = `✘ Has encertat ${correct}/${total}. Revisa les caselles vermelles.`;
     fb.className = 'feedback-bar err';
   }
 }
 
+/* ============================================================
+   PISTA
+   ============================================================ */
+function hint() {
+  if (!current || current.pendingBaseMode) return;
+  const remaining = [...current.hidden].filter(k => !current.revealed.has(k));
+  if (!remaining.length) {
+    toast('No queden caselles per revelar.');
+    return;
+  }
+  // Prioritzar files superiors (menys índex de fila)
+  remaining.sort((a,b) => {
+    const ra = +a.split('-')[0], rb = +b.split('-')[0];
+    return ra - rb;
+  });
+  const next = remaining[0];
+  current.revealed.add(next);
+  render();
+  toast(`Pista: casella ${next} revelada`);
+}
+
+/* ============================================================
+   SOLUCIÓ
+   ============================================================ */
 function revealSolution() {
+  if (!current || current.pendingBaseMode) return;
   showSolution = true;
   render();
-  // Marcar totes les caselles amagades com a solució visible
   const fb = $('#feedbackBar');
-  fb.textContent = '👁️ Solució mostrada. Prem "Generar piràmide" per a un nou repte.';
+  fb.textContent = '👁️ Solució mostrada. Prem "Generar" per a un nou repte.';
   fb.className = 'feedback-bar';
+}
+
+/* ============================================================
+   CRONÒMETRE
+   ============================================================ */
+function resetTimer() {
+  if (timer.intervalId) clearInterval(timer.intervalId);
+  timer = { running:false, startTs:0, elapsed:0, intervalId:null };
+  $('#timerDisplay').textContent = '00:00';
+  $('#timerDisplay').className = '';
+  $('#timerStatus').textContent = '';
+}
+
+function startTimer() {
+  if (timer.running) return;
+  timer.running = true;
+  timer.startTs = Date.now() - timer.elapsed;
+  $('#timerDisplay').className = 'running';
+  $('#timerStatus').textContent = 'En marxa…';
+  timer.intervalId = setInterval(() => {
+    timer.elapsed = Date.now() - timer.startTs;
+    $('#timerDisplay').textContent = fmtTime(timer.elapsed);
+  }, 200);
+}
+
+function stopTimer() {
+  if (!timer.running) return;
+  timer.running = false;
+  clearInterval(timer.intervalId);
+  timer.intervalId = null;
+  timer.elapsed = Date.now() - timer.startTs;
+  $('#timerDisplay').textContent = fmtTime(timer.elapsed);
+  $('#timerDisplay').className = 'stopped';
+  $('#timerStatus').textContent = 'Aturat';
+}
+
+/* ============================================================
+   RÀNQUING
+   ============================================================ */
+const RANKING_KEY = 'piramide_numerica_ranking_v1';
+
+function loadRanking() {
+  try { return JSON.parse(localStorage.getItem(RANKING_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveRanking(list) {
+  localStorage.setItem(RANKING_KEY, JSON.stringify(list));
+}
+
+function addRanking(ms) {
+  const list = loadRanking();
+  list.push({
+    time: ms,
+    date: new Date().toLocaleString(),
+    level: current.level,
+    baseSize: current.baseSize,
+    opsMode: current.opsMode,
+    rowMode: current.rowMode,
+    hints: current.revealed.size
+  });
+  list.sort((a,b) => a.time - b.time);
+  saveRanking(list.slice(0, 20)); // màxim 20
+  renderRanking();
+}
+
+function renderRanking() {
+  const list = loadRanking();
+  const wrap = $('#rankingWrap');
+  if (!list.length) {
+    wrap.innerHTML = '<small style="color:var(--muted)">Encara no hi ha temps registrats. Completa una piràmide per entrar al rànquing.</small>';
+    return;
+  }
+  let html = '<table class="ranking-table"><thead><tr><th>#</th><th>Temps</th><th>Data</th><th>Nivell</th><th>Base</th><th>Ops</th><th>Pistes</th></tr></thead><tbody>';
+  list.forEach((r, i) => {
+    html += `<tr>
+      <td>${i+1}</td>
+      <td class="time">${fmtTime(r.time)}</td>
+      <td>${r.date}</td>
+      <td>${r.level === 'mitja' ? 'Mitjà' : 'Superior'}</td>
+      <td>${r.baseSize}</td>
+      <td>${r.opsMode}</td>
+      <td>${r.hints}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
 }
 
 /* ============================================================
    SESSIONS (localStorage)
    ============================================================ */
-const STORAGE_KEY = 'piramide_numerica_sessions_v1';
+const STORAGE_KEY = 'piramide_numerica_sessions_v2';
 
 function loadSessions() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
@@ -485,7 +920,7 @@ function renderSessions() {
     item.innerHTML = `
       <div>
         <strong>${s.name}</strong><br>
-        <small>${s.date} · ${s.level} · ${s.opsMode} · ${s.hidden.length} caselles amagades</small>
+        <small>${s.date} · ${s.level} · base ${s.baseSize} · ${s.opsMode} · ${s.hidden.length} amagades</small>
       </div>
       <div class="row">
         <button class="ghost" data-load="${i}">Carregar</button>
@@ -499,16 +934,21 @@ function renderSessions() {
 }
 
 function saveSession() {
-  if (!current) { toast('Genera una piràmide abans de guardar.'); return; }
+  if (!current || current.pendingBaseMode) { toast('Genera una piràmide abans de guardar.'); return; }
   const name = $('#sname').value.trim() || `Piràmide ${new Date().toLocaleString()}`;
   const list = loadSessions();
   list.push({
     name,
     date: new Date().toLocaleString(),
     level: current.level,
+    baseSize: current.baseSize,
     opsMode: current.opsMode,
+    rowMode: current.rowMode,
+    customOps: current.customOps,
     values: current.values,
-    hidden: [...current.hidden]
+    hidden: [...current.hidden],
+    opsByRow: current.opsByRow,
+    opsDetail: current.opsDetail
   });
   saveSessions(list);
   renderSessions();
@@ -521,14 +961,33 @@ function loadSession(i) {
   if (!s) return;
   current = {
     values: s.values,
+    opsByRow: s.opsByRow,
+    opsDetail: s.opsDetail || {},
     hidden: new Set(s.hidden),
+    revealed: new Set(),
     level: s.level,
-    opsMode: s.opsMode
+    baseSize: s.baseSize,
+    opsMode: s.opsMode,
+    rowMode: s.rowMode,
+    customOps: s.customOps || null
   };
   $('#level').value = s.level;
+  $('#baseSize').value = String(s.baseSize);
   $('#ops').value = s.opsMode;
+  $('#rowMode').value = s.rowMode;
   $('#hidden').value = String(s.hidden.length);
+  if (s.rowMode === 'custom') {
+    $('#customRowsWrap').classList.remove('hidden');
+    buildCustomRowsUI();
+    // Carregar customOps
+    const sels = document.querySelectorAll('#customRows select');
+    (s.customOps || []).forEach((op, r) => { if (sels[r]) sels[r].value = op; });
+  } else {
+    $('#customRowsWrap').classList.add('hidden');
+  }
   showSolution = false;
+  resetTimer();
+  $('#createBaseWrap').classList.add('hidden');
   render();
   toast(`Sessió "${s.name}" carregada`);
 }
@@ -545,14 +1004,19 @@ function delSession(i) {
    EXPORTACIONS
    ============================================================ */
 function exportJSON() {
-  if (!current) { toast('Res a exportar.'); return; }
+  if (!current || current.pendingBaseMode) { toast('Res a exportar.'); return; }
   const data = {
     name: $('#sname').value.trim() || 'piramide',
     date: new Date().toISOString(),
     level: current.level,
+    baseSize: current.baseSize,
     opsMode: current.opsMode,
+    rowMode: current.rowMode,
+    customOps: current.customOps,
     values: current.values,
-    hidden: [...current.hidden]
+    hidden: [...current.hidden],
+    opsByRow: current.opsByRow,
+    opsDetail: current.opsDetail
   };
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
   const a = document.createElement('a');
@@ -564,10 +1028,10 @@ function exportJSON() {
 }
 
 function exportTXT() {
-  if (!current) { toast('Res a exportar.'); return; }
-  let txt = `PIRÀMIDE NUMÈRICA · ${current.level==='mitja'?'Cicle mitjà':'Cicle superior'} · ${new Date().toLocaleDateString()}\n`;
+  if (!current || current.pendingBaseMode) { toast('Res a exportar.'); return; }
+  let txt = `PIRÀMIDE NUMÈRICA · ${current.level==='mitja'?'Cicle mitjà':'Cicle superior'} · Base ${current.baseSize} · ${new Date().toLocaleDateString()}\n`;
   txt += '='.repeat(60) + '\n\n';
-  txt += `Operacions permeses: ${current.opsMode}\n`;
+  txt += `Operacions: ${current.opsMode} · Mode per fila: ${current.rowMode}\n`;
   txt += `Caselles a deduir: ${current.hidden.size}\n\n`;
   txt += 'PIRÀMIDE (de dalt a baix):\n';
   current.values.forEach((row, r) => {
@@ -582,7 +1046,7 @@ function exportTXT() {
   const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `piramide_${current.level}.txt`;
+  a.download = `piramide_${current.level}_${current.baseSize}.txt`;
   a.click();
   URL.revokeObjectURL(a.href);
   toast('Text exportat ✔');
@@ -599,9 +1063,14 @@ function importJSON(file) {
         name: data.name || 'Importada',
         date: data.date || new Date().toLocaleString(),
         level: data.level || 'mitja',
+        baseSize: data.baseSize || data.values.length,
         opsMode: data.opsMode || 'all',
+        rowMode: data.rowMode || 'uniform',
+        customOps: data.customOps || null,
         values: data.values,
-        hidden: data.hidden || []
+        hidden: data.hidden || [],
+        opsByRow: data.opsByRow || [],
+        opsDetail: data.opsDetail || {}
       });
       saveSessions(list);
       renderSessions();
@@ -640,7 +1109,10 @@ function calcPress(k) {
    ============================================================ */
 $('#btnGenerate').onclick = generate;
 $('#btnCheck').onclick = checkAll;
+$('#btnHint').onclick = hint;
 $('#btnReveal').onclick = revealSolution;
+$('#btnStartTimer').onclick = startTimer;
+$('#btnStopTimer').onclick = stopTimer;
 $('#btnSave').onclick = saveSession;
 $('#btnExportJSON').onclick = exportJSON;
 $('#btnExportTXT').onclick = exportTXT;
@@ -651,9 +1123,30 @@ $('#fileImport').onchange = e => { if (e.target.files[0]) importJSON(e.target.fi
 $('#btnToggleConfig').onclick = () => {
   const panel = $('#configPanel');
   const sessions = $('#sessionsPanel');
+  const ranking = $('#rankingPanel');
   const hidden = panel.classList.toggle('hidden');
   sessions.classList.toggle('hidden', hidden);
+  ranking.classList.toggle('hidden', hidden);
   $('#btnToggleConfig').textContent = hidden ? '⚙️ Mostrar configuració' : '⚙️ Amagar configuració';
+};
+
+// Mostrar/amagar customRows segons rowMode
+$('#rowMode').onchange = () => {
+  const isCustom = $('#rowMode').value === 'custom';
+  $('#customRowsWrap').classList.toggle('hidden', !isCustom);
+  if (isCustom) buildCustomRowsUI();
+};
+
+// Actualitzar customRows quan canvia la mida de la base
+$('#baseSize').onchange = () => {
+  if ($('#rowMode').value === 'custom') buildCustomRowsUI();
+};
+
+$('#btnClearRanking').onclick = () => {
+  if (!confirm('Esborrar tot el rànquing?')) return;
+  localStorage.removeItem(RANKING_KEY);
+  renderRanking();
+  toast('Rànquing esborrat');
 };
 
 $('#calcFab').onclick = () => $('#calcPanel').classList.toggle('show');
@@ -666,6 +1159,7 @@ $('#calcGrid').addEventListener('click', e => {
 
 /* Inicialització */
 renderSessions();
+renderRanking();
 generate();
 </script>
 </body>
