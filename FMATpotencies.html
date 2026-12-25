@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Potències</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --ink:#1e293b; --muted:#64748b;
+    --accent:#f97316; --ok:#16a34a; --ko:#dc2626;
+    --border:#e2e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink);
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+
+  header{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:14px 18px; background:#fff; border-bottom:1px solid var(--border);
+    box-shadow:0 2px 8px rgba(15,23,42,.05);
+    position:relative; z-index:100;
+  }
+  header h1{
+    font-size:clamp(1.3rem, 2.4vw, 2rem); margin:0; white-space:nowrap;
+    font-weight:800; letter-spacing:-.01em;
+  }
+  header .spacer{flex:1}
+
+  .chip{
+    display:flex; align-items:center; gap:6px; font-size:.85rem;
+    background:#f1f5f9; border:1px solid var(--border); border-radius:999px;
+    padding:5px 12px; white-space:nowrap;
+  }
+  .chip b{font-size:.95rem}
+  .chip.ok b{color:var(--ok)} .chip.ko b{color:var(--ko)}
+  .chip.pct b{color:var(--accent)}
+  .chip.temps b{color:#0f766e}
+
+  button{
+    font:inherit; cursor:pointer; border-radius:10px; border:none;
+    padding:9px 14px; font-weight:600; transition:.15s;
+    background:var(--accent); color:#fff;
+  }
+  button:hover{filter:brightness(1.07)}
+  button.secondary{background:#e2e8f0; color:var(--ink)}
+  button.ghost{background:transparent; border:1px solid var(--border); color:var(--ink)}
+  button.warn{background:#f59e0b; color:#fff}
+  button:disabled{opacity:.45; cursor:not-allowed}
+
+  .help-btn{
+    display:flex; align-items:center; gap:6px;
+    background:#fef3c7; color:#92400e; border-radius:10px;
+    padding:9px 14px; font-weight:700; font-size:.9rem;
+    border:1px solid #fde68a; cursor:pointer; user-select:none;
+  }
+  .help-btn:hover{background:#fde68a}
+
+  .rollup-btn{
+    display:flex; align-items:center; gap:8px;
+    background:#ffedd5; color:#9a3412; border-radius:10px;
+    padding:9px 14px; font-weight:600; font-size:.9rem;
+    border:none; cursor:pointer; user-select:none;
+  }
+  .rollup-btn .arrow{font-size:.8rem; transition:.2s}
+  .rollup-btn[aria-expanded="true"] .arrow{transform:rotate(180deg)}
+
+  .rollup-panel{
+    display:none;
+    position:fixed;
+    top:70px; right:16px;
+    width:400px;
+    max-width:calc(100vw - 32px);
+    max-height:calc(100vh - 90px);
+    overflow-y:auto;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 16px 48px rgba(15,23,42,.25);
+    padding:16px;
+    z-index:9999;
+  }
+  .rollup-panel.open{display:block}
+
+  .rollup-panel h3{margin:0 0 10px; font-size:.9rem; color:var(--accent)}
+  .rollup-panel label{display:block; font-size:.8rem; color:var(--muted); margin:8px 0 4px}
+  .rollup-panel input,.rollup-panel select{
+    width:100%; font:inherit; border-radius:10px; border:1px solid var(--border);
+    padding:8px 10px; background:#fff; color:var(--ink);
+  }
+  .rollup-panel input:focus,.rollup-panel select:focus{
+    outline:2px solid #fed7aa; border-color:var(--accent);
+  }
+  .rollup-panel .row{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+  .rollup-panel .row > *{flex:1 1 100px}
+  .hint{font-size:.75rem; color:var(--muted); margin-top:6px}
+  .warnbox{
+    background:#fffbeb; border:1px solid #fde68a; color:#92400e;
+    border-radius:10px; padding:8px 10px; font-size:.8rem; margin-top:10px;
+  }
+  .session-info{font-size:.78rem; color:var(--muted); margin-top:8px; line-height:1.4}
+
+  .alumnes-row{
+    display:flex; gap:8px; margin-top:8px; align-items:center;
+  }
+  .alumnes-row select{flex:1}
+  .alumnes-row button{flex:0 0 auto; padding:8px 12px; font-size:.8rem}
+
+  main{
+    flex:1; display:flex; align-items:stretch; justify-content:center;
+    padding:20px; min-height:0; gap:20px;
+  }
+
+  .listbox{
+    width:300px; flex:0 0 300px;
+    display:flex; flex-direction:column;
+    background:#fff; border:2px solid var(--border); border-radius:24px;
+    box-shadow:0 8px 40px rgba(15,23,42,.08);
+    padding:16px; overflow:hidden;
+  }
+  .listbox h2{
+    margin:0 0 10px; font-size:.95rem; color:var(--accent);
+    display:flex; align-items:center; gap:8px;
+  }
+  .listbox h2 .count{
+    font-size:.75rem; font-weight:600; color:var(--muted);
+    background:#f1f5f9; border-radius:999px; padding:2px 8px;
+  }
+  .list{
+    flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px;
+    padding-right:4px;
+  }
+  .list-item{
+    display:flex; align-items:center; gap:8px;
+    padding:8px 10px; border-radius:10px; border:1px solid var(--border);
+    background:#f8fafc; font-size:.85rem; line-height:1.25;
+  }
+  .list-item .num{
+    flex:0 0 26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.75rem; font-weight:700; background:#e2e8f0; color:var(--muted);
+  }
+  .list-item .txt{flex:1; word-break:break-word}
+  .list-item .ic{font-size:1rem}
+
+  .list-item.pendent{opacity:.75}
+  .list-item.en-curs{
+    border-color:var(--accent); background:#fff7ed;
+    box-shadow:0 0 0 2px #fed7aa inset;
+  }
+  .list-item.en-curs .num{background:var(--accent); color:#fff}
+  .list-item.correcte{border-color:#86efac; background:#f0fdf4;}
+  .list-item.correcte .num{background:var(--ok); color:#fff}
+  .list-item.correcte .ic{color:var(--ok)}
+  .list-item.incorrecte{border-color:#fca5a5; background:#fef2f2;}
+  .list-item.incorrecte .num{background:var(--ko); color:#fff}
+  .list-item.incorrecte .ic{color:var(--ko)}
+
+  .list-empty{
+    color:var(--muted); font-size:.82rem; text-align:center; padding:20px 8px;
+  }
+
+  .list-actions{
+    margin-top:10px; display:flex; flex-direction:column; gap:6px;
+  }
+  .list-actions button{font-size:.82rem; padding:8px 10px}
+
+  .workbox{
+    flex:1; min-width:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:#fff; border:2px solid var(--border); border-radius:24px;
+    box-shadow:0 8px 40px rgba(15,23,42,.08);
+    padding:30px; gap:18px; position:relative;
+  }
+  .op-badge{
+    position:absolute; top:18px; left:22px;
+    font-size:.85rem; font-weight:700; padding:4px 12px; border-radius:999px;
+    background:#ffedd5; color:#9a3412;
+  }
+  .progress-badge{
+    position:absolute; top:18px; right:22px;
+    font-size:.85rem; font-weight:700; padding:4px 12px; border-radius:999px;
+    background:#f1f5f9; color:var(--muted);
+  }
+  .question{
+    font-size:clamp(2.6rem, 8vw, 6rem); font-weight:800; letter-spacing:.02em;
+    text-align:center; line-height:1.15; color:var(--ink);
+    padding:10px 20px;
+  }
+  .question sup{
+    font-size:.6em; vertical-align:super;
+  }
+  .answer-row{
+    display:flex; gap:14px; align-items:center; justify-content:center;
+    width:100%; max-width:620px; flex-wrap:wrap;
+  }
+  .answer-row input{
+    flex:1 1 260px; font-size:clamp(1.8rem, 4.5vw, 3rem); font-weight:700;
+    text-align:center; padding:14px 18px; border-radius:16px;
+    border:2px solid var(--border); background:#f8fafc; color:var(--ink);
+  }
+  .answer-row input:focus{outline:none; border-color:var(--accent); background:#fff}
+  .answer-row input:disabled{opacity:.6}
+  .answer-row button{
+    font-size:clamp(1rem, 2vw, 1.3rem); padding:14px 26px; border-radius:16px;
+  }
+  .preview-formula{
+    min-height:1.4em;
+    font-size:clamp(.85rem, 1.6vw, 1.05rem);
+    color:#9a3412; text-align:center; font-weight:600;
+  }
+  .feedback{
+    min-height:2rem; font-size:clamp(1.2rem, 3vw, 2rem); font-weight:700;
+    text-align:center;
+  }
+  .feedback.ok{color:var(--ok)} .feedback.ko{color:var(--ko)}
+  .hint-big{font-size:clamp(.85rem, 1.6vw, 1.05rem); color:var(--muted); text-align:center}
+
+  .start-btn{
+    font-size:clamp(1.2rem, 3vw, 2rem);
+    padding:18px 48px;
+    border-radius:18px;
+    box-shadow:0 6px 20px rgba(249,115,22,.35);
+  }
+
+  .print-btn{
+    position:absolute; bottom:18px; right:22px;
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    font-size:.85rem; padding:8px 14px; border-radius:10px;
+  }
+  .print-btn:hover{background:#e2e8f0}
+
+  .calc-btn{
+    position:absolute; bottom:18px; right:170px;
+    background:#ffedd5; color:#9a3412; border:1px solid #fed7aa;
+    font-size:.85rem; padding:8px 14px; border-radius:10px;
+  }
+  .calc-btn:hover{background:#fed7aa}
+
+  .resultats-big{
+    position:absolute; bottom:18px; left:22px;
+    display:flex; gap:14px; align-items:center;
+    font-size:clamp(1rem, 2vw, 1.4rem); font-weight:800;
+  }
+  .resultats-big .r-ok{color:var(--ok)}
+  .resultats-big .r-ko{color:var(--ko)}
+  .resultats-big .r-pct{color:var(--accent)}
+  .resultats-big .r-label{font-size:.75rem; font-weight:600; color:var(--muted); display:block; text-align:center}
+
+  .modal-backdrop{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(15,23,42,.55);
+    z-index:10000;
+    align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal{
+    background:#fff;
+    border-radius:18px;
+    max-width:720px; width:100%;
+    max-height:88vh;
+    overflow-y:auto;
+    box-shadow:0 24px 64px rgba(15,23,42,.4);
+    padding:24px 26px;
+    position:relative;
+  }
+  .modal h2{
+    margin:0 0 12px; font-size:1.3rem; color:var(--accent);
+    padding-right:40px;
+  }
+  .modal h3{margin:18px 0 6px; font-size:1rem; color:var(--ink)}
+  .modal p, .modal li{font-size:.92rem; line-height:1.5; color:var(--ink)}
+  .modal ul{margin:6px 0 10px; padding-left:22px}
+  .modal code{
+    background:#f1f5f9; border:1px solid var(--border); border-radius:6px;
+    padding:1px 6px; font-size:.85em;
+  }
+  .modal-close{
+    position:absolute; top:14px; right:14px;
+    width:36px; height:36px; border-radius:50%;
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    font-size:1.1rem; font-weight:700; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; padding:0;
+  }
+  .modal-close:hover{background:#e2e8f0}
+  .modal-footer{
+    margin-top:20px; display:flex; justify-content:flex-end;
+  }
+  .modal-footer button{padding:10px 22px}
+
+  .calc-window{
+    display:none;
+    position:fixed;
+    top:80px; left:50%;
+    transform:translateX(-50%);
+    width:360px;
+    max-width:calc(100vw - 24px);
+    background:#fff;
+    border:2px solid var(--border);
+    border-radius:18px;
+    box-shadow:0 24px 64px rgba(15,23,42,.35);
+    padding:16px;
+    z-index:10001;
+  }
+  .calc-window.open{display:block}
+  .calc-header{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .calc-header h3{margin:0; font-size:.95rem; color:var(--accent)}
+  .calc-header button{
+    background:#f1f5f9; color:var(--ink); border:1px solid var(--border);
+    width:32px; height:32px; padding:0; border-radius:8px; font-size:.9rem;
+  }
+  .calc-display{
+    background:#0f172a; color:#e2e8f0; border-radius:12px;
+    padding:14px 16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:1.6rem; font-weight:700; text-align:right;
+    min-height:62px; display:flex; align-items:center; justify-content:flex-end;
+    overflow-x:auto; white-space:nowrap; margin-bottom:8px;
+  }
+  .calc-expr{
+    font-size:.75rem; color:var(--muted); text-align:right;
+    min-height:1.1em; margin-bottom:8px;
+  }
+  .calc-keys{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:6px;
+  }
+  .calc-keys button{
+    font-size:1.1rem; padding:12px 6px; border-radius:10px;
+    background:#f8fafc; color:var(--ink); border:1px solid var(--border);
+    font-weight:700;
+  }
+  .calc-keys button:hover{background:#e2e8f0}
+  .calc-keys button.op{background:#ffedd5; color:#9a3412; border-color:#fed7aa;}
+  .calc-keys button.op:hover{background:#fed7aa}
+  .calc-keys button.eq{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .calc-keys button.eq:hover{filter:brightness(1.07)}
+  .calc-keys button.clr{background:#fee2e2; color:#991b1b; border-color:#fecaca;}
+  .calc-keys button.clr:hover{background:#fecaca}
+  .calc-keys button.wide{grid-column:span 2}
+  .calc-hint{font-size:.72rem; color:var(--muted); margin-top:8px; text-align:center}
+
+  @media (max-width:900px){
+    main{flex-direction:column; gap:14px}
+    .listbox{width:100%; flex:0 0 auto; max-height:260px}
+    .resultats-big{position:static; margin-top:8px}
+    .print-btn{position:static; margin-top:8px}
+    .calc-btn{position:static; margin-top:8px}
+  }
+  @media (max-width:640px){
+    .chip{font-size:.75rem; padding:4px 9px}
+    .workbox{padding:18px; border-radius:18px}
+    .rollup-panel{width:340px; top:60px; right:8px}
+    .modal{padding:18px 16px}
+    .modal h2{font-size:1.1rem}
+    .calc-window{width:320px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Potències</h1>
+  <div class="spacer"></div>
+
+  <div class="chip ok">✔ <b id="stOk">0</b></div>
+  <div class="chip ko">✘ <b id="stKo">0</b></div>
+  <div class="chip pct">% <b id="stPct">—</b></div>
+  <div class="chip temps">⏱ <b id="stTemps">00:00</b></div>
+  <div class="chip" id="chipSessio">Sense sessió</div>
+
+  <button class="help-btn" id="btnAjuda" type="button">? Ajuda</button>
+
+  <button class="rollup-btn" id="rollupBtn" aria-expanded="false" type="button">
+    ⚙ Configuració <span class="arrow">▾</span>
+  </button>
+</header>
+
+<div class="modal-backdrop" id="modalAjuda" role="dialog" aria-modal="true" aria-labelledby="ajudaTitol">
+  <div class="modal">
+    <button class="modal-close" id="btnTancarAjuda" type="button" aria-label="Tancar ajuda">✕</button>
+    <h2 id="ajudaTitol">Com funciona el programa</h2>
+
+    <p>
+      Aquest programa serveix per practicar el <b>càlcul de potències</b>.
+      Cada exercici et dona una base (1–12) i un exponent (1–9), i has d'escriure
+      el resultat.
+    </p>
+
+    <h3>1. Com es juga</h3>
+    <ul>
+      <li>Veus una potència com <code>3⁴</code> i has d'escriure el resultat (81).</li>
+      <li>Pots escriure el resultat de tres maneres:
+        <ul>
+          <li>El <b>nombre</b> directament: <code>81</code>.</li>
+          <li>La <b>fórmula de full de càlcul</b>: <code>=POWER(3;4)</code> o <code>=POWER(3,4)</code>.</li>
+          <li>L'<b>expressió amb potència</b>: <code>=3^4</code>.</li>
+        </ul>
+      </li>
+      <li>Si escrius una fórmula, el programa <b>et mostra el resultat calculat</b> mentre l'escrius i també en comprovar.</li>
+      <li>Prem <code>Comprovar</code> (o Enter) per validar la resposta.</li>
+      <li>Prem <code>Següent</code> per passar a l'exercici següent.</li>
+      <li>A la llista de l'esquerra veuràs cada exercici amb el seu estat:
+        <b>·</b> pendent, <b>▶</b> en curs, <b>✔</b> correcte, <b>✘</b> incorrecte.</li>
+    </ul>
+
+    <h3>2. Configurar la sessió</h3>
+    <p>Prem el botó <code>⚙ Configuració</code> a la part superior dreta. Dins trobaràs:</p>
+    <ul>
+      <li><b>Nom i curs</b> de l'alumne/a.</li>
+      <li><b>Base mínima i màxima</b>: rang de la base (1–12).</li>
+      <li><b>Exponent mínim i màxim</b>: rang de l'exponent (1–9).</li>
+      <li><b>Nombre d'exercicis</b> de la sessió (1–50).</li>
+    </ul>
+
+    <h3>3. La calculadora integrada</h3>
+    <p>
+      El botó <code>🧮 Calculadora</code> (a baix a la dreta de la capsa de treball) obre una
+      calculadora científica amb les operacions: <b>+</b>, <b>-</b>, <b>*</b>, <b>/</b>,
+      <b>potència (^)</b>, <b>arrel (√)</b> i <b>parèntesis</b>.
+    </p>
+    <ul>
+      <li>Pots fer servir la calculadora per resoldre l'exercici i escriure el resultat al camp de resposta.</li>
+      <li>El botó <code>→ camp</code> de la calculadora copia el resultat al camp de resposta.</li>
+      <li>La calculadora es pot tancar amb la ✕.</li>
+    </ul>
+
+    <h3>4. El cronòmetre</h3>
+    <p>
+      El cronòmetre s'engega automàticament en prémer <code>▶ Començar</code> i s'atura
+      quan acabes l'últim exercici de la sessió. El temps es mostra a la barra superior
+      i apareix al resum final i a l'informe imprès.
+    </p>
+
+    <h3>5. Generar la sessió</h3>
+    <p>
+      Un cop configurat, prem <code>Generar sessió</code>. Es crearan tots els exercicis
+      seguits i apareixeran a la llista de l'esquerra.
+    </p>
+
+    <h3>6. Repetir només els incorrectes</h3>
+    <p>
+      Quan hagis acabat, el botó <code>↻ Repetir només els incorrectes</code> (a sota de la llista)
+      et permetrà tornar a fer només els exercicis que has fallat.
+    </p>
+
+    <h3>7. Nova sessió amb exercicis nous</h3>
+    <p>
+      El botó <code>✚ Nova sessió amb exercicis nous</code> genera una sessió completa nova
+      (amb el mateix nombre d'exercicis configurat) però amb potències diferents.
+      Només agafa la configuració.
+    </p>
+
+    <h3>8. Guardar i recuperar</h3>
+    <ul>
+      <li><code>Guardar</code>: desa la sessió de l'alumne/a en aquest ordinador (navegador).</li>
+      <li><code>Recuperar</code>: torna a carregar la sessió desada de l'alumne/a.</li>
+      <li>Al desplegable <b>Alumnes guardats</b> pots triar qualsevol alumne que hagi fet servir aquest ordinador.</li>
+      <li><code>Nova</code>: esborra la sessió actual i en comença una de nova.</li>
+    </ul>
+
+    <h3>9. Imprimir resultats</h3>
+    <p>
+      El botó <code>🖨 Imprimir resultats</code> obre un informe amb el nom, curs, data,
+      temps, resum i una taula amb tots els exercicis i el seu estat.
+    </p>
+
+    <h3>Consells</h3>
+    <ul>
+      <li>Una potència <code>aⁿ</code> vol dir multiplicar la base <code>a</code> per si mateixa <code>n</code> vegades.</li>
+      <li>Exemple: <code>2⁵ = 2 × 2 × 2 × 2 × 2 = 32</code>.</li>
+      <li>Qualsevol nombre elevat a 1 és ell mateix: <code>7¹ = 7</code>.</li>
+      <li>La fórmula de full de càlcul és <code>=POWER(base;exponent)</code>.</li>
+      <li>També pots escriure <code>=base^exponent</code>.</li>
+    </ul>
+
+    <div class="modal-footer">
+      <button id="btnTancarAjuda2" type="button">Tancar</button>
+    </div>
+  </div>
+</div>
+
+<div class="rollup-panel" id="rollupPanel" role="dialog" aria-label="Configuració">
+  <h3>Sessió</h3>
+  <label for="nom">Nom de l'alumne/a</label>
+  <input id="nom" placeholder="Escriu el teu nom">
+  <label for="curs">Curs</label>
+  <select id="curs">
+    <option value="">— Selecciona —</option>
+    <option>5è Primària</option>
+    <option>6è Primària</option>
+    <option>1r ESO</option>
+    <option>2n ESO</option>
+    <option>3r ESO</option>
+    <option>4t ESO</option>
+  </select>
+
+  <label for="alumnesGuardats">Alumnes guardats en aquest ordinador</label>
+  <div class="alumnes-row">
+    <select id="alumnesGuardats">
+      <option value="">— Cap alumne guardat —</option>
+    </select>
+    <button id="btnCarregarAlumne" class="secondary" type="button">Carregar</button>
+  </div>
+  <div class="hint">Es desa automàticament una sessió per cada alumne en aquest navegador.</div>
+
+  <div class="row">
+    <button id="btnGuardar" class="secondary" type="button">Guardar</button>
+    <button id="btnRecuperar" class="ghost" type="button">Recuperar</button>
+    <button id="btnNova" class="ghost" type="button">Nova</button>
+  </div>
+  <div class="session-info" id="sessionInfo"></div>
+  <div class="warnbox" id="warnBox" style="display:none">
+    No hi ha cap sessió guardada en aquest navegador.
+  </div>
+
+  <h3 style="margin-top:16px">Activitat</h3>
+
+  <label for="baseMin">Base mínima</label>
+  <select id="baseMin">
+    <option value="1">1</option>
+    <option value="2" selected>2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+  </select>
+  <label for="baseMax">Base màxima</label>
+  <select id="baseMax">
+    <option value="5">5</option>
+    <option value="8">8</option>
+    <option value="10" selected>10</option>
+    <option value="12">12</option>
+  </select>
+
+  <label for="expMin">Exponent mínim</label>
+  <select id="expMin">
+    <option value="1" selected>1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+  </select>
+  <label for="expMax">Exponent màxim</label>
+  <select id="expMax">
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="5">5</option>
+    <option value="7">7</option>
+    <option value="9" selected>9</option>
+  </select>
+
+  <label for="numExercicis">Nombre d'exercicis de la sessió</label>
+  <input id="numExercicis" type="number" min="1" max="50" value="10">
+  <div class="hint">Es generaran tots els exercicis seguits amb la configuració de dalt.</div>
+  <div class="row">
+    <button id="btnGenerarSessio" type="button">Generar sessió</button>
+  </div>
+</div>
+
+<main>
+  <aside class="listbox">
+    <h2>Exercicis <span class="count" id="listCount">0</span></h2>
+    <div class="list" id="list"></div>
+    <div class="list-actions">
+      <button id="btnRepetirIncorrectes" class="warn" type="button" disabled>
+        ↻ Repetir només els incorrectes (<span id="numIncorrectes">0</span>)
+      </button>
+      <button id="btnNovaAmbConfig" class="secondary" type="button" disabled>
+        ✚ Nova sessió amb exercicis nous
+      </button>
+    </div>
+  </aside>
+
+  <div class="workbox">
+    <div class="op-badge" id="opBadge">—</div>
+    <div class="progress-badge" id="progressBadge" style="display:none">—</div>
+
+    <div class="question" id="question">A punt per començar</div>
+
+    <button id="btnComencar" class="start-btn" type="button">▶ Començar</button>
+
+    <div class="answer-row" id="answerRow" style="display:none">
+      <input id="resposta" inputmode="text" placeholder="Resultat o =POWER(b;e)" disabled autocomplete="off" spellcheck="false">
+      <button id="btnComprovar" type="button" disabled>Comprovar</button>
+      <button id="btnSeguent" type="button" class="secondary" disabled>Següent</button>
+    </div>
+
+    <div class="preview-formula" id="previewFormula"></div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="hint-big" id="hint"></div>
+
+    <div class="resultats-big" id="resultatsBig">
+      <div><span class="r-ok" id="rbOk">0</span><span class="r-label">✔ correctes</span></div>
+      <div><span class="r-ko" id="rbKo">0</span><span class="r-label">✘ incorrectes</span></div>
+      <div><span class="r-pct" id="rbPct">—</span><span class="r-label">% encerts</span></div>
+    </div>
+
+    <button class="calc-btn" id="btnCalc" type="button">🧮 Calculadora</button>
+    <button class="print-btn" id="btnImprimir" type="button">🖨 Imprimir resultats</button>
+  </div>
+</main>
+
+<div class="calc-window" id="calcWindow" role="dialog" aria-label="Calculadora">
+  <div class="calc-header">
+    <h3>🧮 Calculadora</h3>
+    <button id="btnTancarCalc" type="button" aria-label="Tancar calculadora">✕</button>
+  </div>
+  <div class="calc-display" id="calcDisplay">0</div>
+  <div class="calc-expr" id="calcExpr"></div>
+  <div class="calc-keys">
+    <button type="button" data-key="(" class="op">(</button>
+    <button type="button" data-key=")" class="op">)</button>
+    <button type="button" data-key="^" class="op">^</button>
+    <button type="button" data-key="√" class="op">√</button>
+
+    <button type="button" data-key="7">7</button>
+    <button type="button" data-key="8">8</button>
+    <button type="button" data-key="9">9</button>
+    <button type="button" data-key="/" class="op">÷</button>
+
+    <button type="button" data-key="4">4</button>
+    <button type="button" data-key="5">5</button>
+    <button type="button" data-key="6">6</button>
+    <button type="button" data-key="*" class="op">×</button>
+
+    <button type="button" data-key="1">1</button>
+    <button type="button" data-key="2">2</button>
+    <button type="button" data-key="3">3</button>
+    <button type="button" data-key="-" class="op">−</button>
+
+    <button type="button" data-key="0">0</button>
+    <button type="button" data-key=".">.</button>
+    <button type="button" data-key="+" class="op">+</button>
+    <button type="button" data-key="=" class="eq">=</button>
+
+    <button type="button" data-key="C" class="clr wide">Esborrar</button>
+    <button type="button" data-key="←" class="clr">←</button>
+    <button type="button" data-key="→camp" class="op">→ camp</button>
+  </div>
+  <div class="calc-hint">Fes servir + − × ÷ ^ √ i parèntesis. Prem «=» per calcular.</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var INDEX_KEY = "potencies_index_v3";
+  var PREFIX = "potencies_sessio_v3_";
+
+  var estat = {
+    nom: "", curs: "",
+    baseMin: 2, baseMax: 10,
+    expMin: 1, expMax: 9,
+    ok: 0, ko: 0, log: [],
+    activa: false,
+    pregunta: null, respostaEsperada: null,
+    exercicis: [],
+    indexActual: -1,
+    mode: "normal",
+    numExercicis: 10,
+    tempsInici: null,
+    tempsFinal: null
+  };
+
+  function $(id){ return document.getElementById(id); }
+
+  var dom = {
+    nom: $("nom"), curs: $("curs"),
+    alumnesGuardats: $("alumnesGuardats"), btnCarregarAlumne: $("btnCarregarAlumne"),
+    baseMin: $("baseMin"), baseMax: $("baseMax"),
+    expMin: $("expMin"), expMax: $("expMax"),
+    numExercicis: $("numExercicis"), btnGenerarSessio: $("btnGenerarSessio"),
+    rollupBtn: $("rollupBtn"), rollupPanel: $("rollupPanel"),
+    btnAjuda: $("btnAjuda"),
+    modalAjuda: $("modalAjuda"),
+    btnTancarAjuda: $("btnTancarAjuda"),
+    btnTancarAjuda2: $("btnTancarAjuda2"),
+    btnGuardar: $("btnGuardar"), btnRecuperar: $("btnRecuperar"), btnNova: $("btnNova"),
+    sessionInfo: $("sessionInfo"), warnBox: $("warnBox"),
+    btnComencar: $("btnComencar"),
+    answerRow: $("answerRow"),
+    stOk: $("stOk"), stKo: $("stKo"), stPct: $("stPct"), stTemps: $("stTemps"),
+    chipSessio: $("chipSessio"),
+    opBadge: $("opBadge"), progressBadge: $("progressBadge"),
+    question: $("question"),
+    resposta: $("resposta"), btnComprovar: $("btnComprovar"), btnSeguent: $("btnSeguent"),
+    previewFormula: $("previewFormula"),
+    feedback: $("feedback"), hint: $("hint"),
+    list: $("list"), listCount: $("listCount"),
+    rbOk: $("rbOk"), rbKo: $("rbKo"), rbPct: $("rbPct"),
+    btnImprimir: $("btnImprimir"),
+    btnCalc: $("btnCalc"),
+    btnRepetirIncorrectes: $("btnRepetirIncorrectes"),
+    numIncorrectes: $("numIncorrectes"),
+    btnNovaAmbConfig: $("btnNovaAmbConfig"),
+    calcWindow: $("calcWindow"),
+    calcDisplay: $("calcDisplay"),
+    calcExpr: $("calcExpr"),
+    btnTancarCalc: $("btnTancarCalc")
+  };
+
+  function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function formatNum(n){
+    if (Number.isInteger(n)) return String(n);
+    var s = Number(n).toFixed(6).replace(/0+$/,"").replace(/\.$/,"");
+    return s.replace(".", ",");
+  }
+
+  /* ------------------------------------------------------------
+     INTERPRETACIÓ DE LA RESPOSTA
+     ------------------------------------------------------------ */
+  function interpretarResposta(str){
+    if (!str) return NaN;
+    var s = String(str).trim();
+
+    if (s.charAt(0) === "="){
+      var formula = s.substring(1).trim().toUpperCase();
+
+      var m = formula.match(/^POWER\s*\(\s*([0-9.,]+)\s*[;,]\s*([0-9.,]+)\s*\)$/);
+      if (m){
+        var base = Number(m[1].replace(",", "."));
+        var exp  = Number(m[2].replace(",", "."));
+        if (!isNaN(base) && !isNaN(exp)){
+          return Math.pow(base, exp);
+        }
+      }
+
+      var m2 = formula.match(/^([0-9.,]+)\s*\^\s*([0-9.,]+)$/);
+      if (m2){
+        var b2 = Number(m2[1].replace(",", "."));
+        var e2 = Number(m2[2].replace(",", "."));
+        if (!isNaN(b2) && !isNaN(e2)){
+          return Math.pow(b2, e2);
+        }
+      }
+
+      return NaN;
+    }
+
+    return Number(s.replace(",", "."));
+  }
+
+  /* ------------------------------------------------------------
+     PREVISUALITZACIÓ DE LA FÓRMULA
+     ------------------------------------------------------------ */
+  function actualitzarPreview(){
+    var v = dom.resposta.value.trim();
+    if (v.charAt(0) === "="){
+      var r = interpretarResposta(v);
+      if (!isNaN(r)){
+        dom.previewFormula.textContent = "Resultat de la fórmula: " + formatNum(r);
+      } else {
+        dom.previewFormula.textContent = "Fórmula no vàlida.";
+      }
+    } else {
+      dom.previewFormula.textContent = "";
+    }
+  }
+
+  /* ------------------------------------------------------------
+     CRONÒMETRE
+     ------------------------------------------------------------ */
+  var cronoInterval = null;
+
+  function formatTemps(ms){
+    if (ms < 0) ms = 0;
+    var totalSeg = Math.floor(ms / 1000);
+    var min = Math.floor(totalSeg / 60);
+    var seg = totalSeg % 60;
+    return (min < 10 ? "0" : "") + min + ":" + (seg < 10 ? "0" : "") + seg;
+  }
+
+  function engegarCronometre(){
+    aturarCronometre();
+    estat.tempsInici = Date.now();
+    estat.tempsFinal = null;
+    dom.stTemps.textContent = "00:00";
+    cronoInterval = setInterval(function(){
+      if (estat.tempsInici && !estat.tempsFinal){
+        dom.stTemps.textContent = formatTemps(Date.now() - estat.tempsInici);
+      }
+    }, 250);
+  }
+
+  function aturarCronometre(){
+    if (cronoInterval){
+      clearInterval(cronoInterval);
+      cronoInterval = null;
+    }
+    if (estat.tempsInici && !estat.tempsFinal){
+      estat.tempsFinal = Date.now();
+      dom.stTemps.textContent = formatTemps(estat.tempsFinal - estat.tempsInici);
+    }
+  }
+
+  function reiniciarCronometre(){
+    aturarCronometre();
+    estat.tempsInici = null;
+    estat.tempsFinal = null;
+    dom.stTemps.textContent = "00:00";
+  }
+
+  function tempsTotalMs(){
+    if (estat.tempsInici && estat.tempsFinal){
+      return estat.tempsFinal - estat.tempsInici;
+    }
+    if (estat.tempsInici){
+      return Date.now() - estat.tempsInici;
+    }
+    return 0;
+  }
+
+  /* ------------------------------------------------------------
+     ESTADÍSTIQUES I SESSIÓ
+     ------------------------------------------------------------ */
+  function actualitzarEstadistiques(){
+    dom.stOk.textContent = estat.ok;
+    dom.stKo.textContent = estat.ko;
+    var total = estat.ok + estat.ko;
+    var pct = total ? Math.round((estat.ok/total)*100)+"%" : "—";
+    dom.stPct.textContent = pct;
+    dom.rbOk.textContent = estat.ok;
+    dom.rbKo.textContent = estat.ko;
+    dom.rbPct.textContent = pct;
+    dom.chipSessio.textContent = estat.nom
+      ? (estat.nom + (estat.curs ? " · "+estat.curs : ""))
+      : "Sense sessió";
+  }
+
+  function mostrarSessio(){
+    dom.sessionInfo.textContent = estat.nom
+      ? ("Sessió: "+estat.nom+" · "+(estat.curs||"sense curs")+" · "+estat.ok+" ✔ / "+estat.ko+" ✘")
+      : "Encara no has guardat cap sessió.";
+  }
+
+  function mostrarPantallaInici(){
+    dom.question.textContent = "A punt per començar";
+    dom.opBadge.textContent = "—";
+    dom.progressBadge.style.display = "none";
+    dom.btnComencar.style.display = "";
+    dom.answerRow.style.display = "none";
+    dom.feedback.textContent = "";
+    dom.feedback.className = "feedback";
+    dom.hint.textContent = "";
+    dom.previewFormula.textContent = "";
+  }
+
+  function mostrarPantallaActivitat(){
+    dom.btnComencar.style.display = "none";
+    dom.answerRow.style.display = "flex";
+    dom.progressBadge.style.display = "";
+  }
+
+  /* ------------------------------------------------------------
+     GENERACIÓ D'EXERCICIS
+     ------------------------------------------------------------ */
+  function textPotencia(base, exp){
+    return base + "<sup>" + exp + "</sup>";
+  }
+  function textPotenciaPlana(base, exp){
+    return base + "^" + exp;
+  }
+
+  function generarPreguntaAmb(config){
+    var base = randInt(config.baseMin, config.baseMax);
+    var exp = randInt(config.expMin, config.expMax);
+    var resultat = Math.pow(base, exp);
+
+    return {
+      base: base,
+      exp: exp,
+      esperat: resultat,
+      text: textPotenciaPlana(base, exp),
+      textHtml: textPotencia(base, exp)
+    };
+  }
+
+  function llegirConfig(){
+    var bMin = Number(dom.baseMin.value);
+    var bMax = Number(dom.baseMax.value);
+    if (bMax < bMin) bMax = bMin;
+    var eMin = Number(dom.expMin.value);
+    var eMax = Number(dom.expMax.value);
+    if (eMax < eMin) eMax = eMin;
+
+    return {
+      baseMin: bMin,
+      baseMax: bMax,
+      expMin: eMin,
+      expMax: eMax
+    };
+  }
+
+  function generarSessio(){
+    var n = parseInt(dom.numExercicis.value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    dom.numExercicis.value = n;
+
+    var config = llegirConfig();
+
+    estat.exercicis = [];
+    for (var i = 0; i < n; i++){
+      var p = generarPreguntaAmb(config);
+      estat.exercicis.push({
+        base: p.base, exp: p.exp,
+        esperat: p.esperat,
+        text: p.text, textHtml: p.textHtml,
+        estat: "pendent"
+      });
+    }
+
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.mode = "normal";
+    estat.numExercicis = n;
+    estat.activa = false;
+    reiniciarCronometre();
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Sessió generada: " + n + " exercicis";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar";
+    tancarRollup();
+  }
+
+  function novaSessioAmbConfig(){
+    var n = parseInt(dom.numExercicis.value, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    dom.numExercicis.value = n;
+
+    var config = llegirConfig();
+
+    estat.exercicis = [];
+    for (var i = 0; i < n; i++){
+      var p = generarPreguntaAmb(config);
+      estat.exercicis.push({
+        base: p.base, exp: p.exp,
+        esperat: p.esperat,
+        text: p.text, textHtml: p.textHtml,
+        estat: "pendent"
+      });
+    }
+
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.activa = false;
+    estat.mode = "normal";
+    estat.numExercicis = n;
+    reiniciarCronometre();
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Nova sessió generada: " + n + " exercicis nous";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar";
+  }
+
+  function repetirIncorrectes(){
+    var incorrectes = [];
+    for (var i = 0; i < estat.exercicis.length; i++){
+      if (estat.exercicis[i].estat === "incorrecte"){
+        incorrectes.push({
+          base: estat.exercicis[i].base,
+          exp: estat.exercicis[i].exp,
+          esperat: estat.exercicis[i].esperat,
+          text: estat.exercicis[i].text,
+          textHtml: estat.exercicis[i].textHtml,
+          estat: "pendent"
+        });
+      }
+    }
+    if (!incorrectes.length) return;
+
+    estat.exercicis = incorrectes;
+    estat.indexActual = -1;
+    estat.ok = 0; estat.ko = 0; estat.log = [];
+    estat.activa = false;
+    estat.mode = "repas";
+    reiniciarCronometre();
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.question.textContent = "Repàs: " + incorrectes.length + " exercicis incorrectes";
+    dom.btnComencar.style.display = "";
+    dom.btnComencar.textContent = "▶ Començar repàs";
+  }
+
+  /* ------------------------------------------------------------
+     LLISTA
+     ------------------------------------------------------------ */
+  function renderLlista(){
+    dom.listCount.textContent = estat.exercicis.length;
+    if (!estat.exercicis.length){
+      dom.list.innerHTML = '<div class="list-empty">No hi ha cap sessió generada.<br>Obre «Configuració» i prem «Generar sessió».</div>';
+    } else {
+      var html = "";
+      for (var i = 0; i < estat.exercicis.length; i++){
+        var ex = estat.exercicis[i];
+        var ic = "";
+        if (ex.estat === "correcte") ic = "✔";
+        else if (ex.estat === "incorrecte") ic = "✘";
+        else if (ex.estat === "en-curs") ic = "▶";
+        else ic = "·";
+
+        html += '<div class="list-item '+ex.estat+'" data-index="'+i+'">'
+              +   '<span class="num">'+(i+1)+'</span>'
+              +   '<span class="txt">'+ex.text+'</span>'
+              +   '<span class="ic">'+ic+'</span>'
+              + '</div>';
+      }
+      dom.list.innerHTML = html;
+
+      if (estat.indexActual >= 0){
+        var el = dom.list.querySelector('.list-item[data-index="'+estat.indexActual+'"]');
+        if (el && el.scrollIntoView){
+          el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+    }
+
+    var numInc = 0;
+    for (var j = 0; j < estat.exercicis.length; j++){
+      if (estat.exercicis[j].estat === "incorrecte") numInc++;
+    }
+    dom.numIncorrectes.textContent = numInc;
+    dom.btnRepetirIncorrectes.disabled = (numInc === 0);
+    dom.btnNovaAmbConfig.disabled = (estat.exercicis.length === 0);
+  }
+
+  /* ------------------------------------------------------------
+     NAVEGACIÓ
+     ------------------------------------------------------------ */
+  function comencarActivitat(){
+    estat.nom = dom.nom.value.trim();
+    estat.curs = dom.curs.value;
+
+    if (!estat.exercicis.length){
+      dom.numExercicis.value = 10;
+      generarSessio();
+    }
+
+    estat.activa = true;
+    estat.tempsFinal = null;
+    engegarCronometre();
+    mostrarPantallaActivitat();
+    anarAExercici(0);
+    actualitzarEstadistiques();
+    mostrarSessio();
+    tancarRollup();
+  }
+
+  function anarAExercici(index){
+    if (index < 0) index = 0;
+    if (index >= estat.exercicis.length) index = estat.exercicis.length - 1;
+
+    if (estat.indexActual >= 0 && estat.indexActual < estat.exercicis.length){
+      var ant = estat.exercicis[estat.indexActual];
+      if (ant.estat === "en-curs") ant.estat = "pendent";
+    }
+
+    estat.indexActual = index;
+    var ex = estat.exercicis[index];
+    ex.estat = "en-curs";
+
+    estat.pregunta = { base: ex.base, exp: ex.exp };
+    estat.respostaEsperada = ex.esperat;
+
+    dom.question.innerHTML = ex.textHtml;
+    dom.opBadge.textContent = "Potència";
+    dom.progressBadge.textContent = "Exercici " + (index+1) + " / " + estat.exercicis.length;
+
+    dom.resposta.value = "";
+    dom.resposta.disabled = false;
+    dom.btnComprovar.disabled = false;
+    dom.btnSeguent.disabled = true;
+    dom.feedback.textContent = "";
+    dom.feedback.className = "feedback";
+    dom.previewFormula.textContent = "";
+    dom.hint.innerHTML = "Pots respondre amb el nombre, amb <code>=POWER(" + ex.base + ";" + ex.exp + ")</code> o amb <code>=" + ex.base + "^" + ex.exp + "</code>.";
+
+    renderLlista();
+    dom.resposta.focus();
+  }
+
+  function comprovar(){
+    if (!estat.pregunta || estat.indexActual < 0) return;
+    var textResposta = dom.resposta.value.trim();
+    var resposta = interpretarResposta(textResposta);
+    var esperat = estat.respostaEsperada;
+
+    if (isNaN(resposta)){
+      dom.feedback.textContent = "Escriu un nombre o una fórmula =POWER(base;exponent).";
+      dom.feedback.className = "feedback ko";
+      return;
+    }
+
+    var ex = estat.exercicis[estat.indexActual];
+    var esFormula = textResposta.charAt(0) === "=";
+    var resultatFormula = esFormula ? resposta : null;
+    var ok = Math.abs(resposta - esperat) < 1e-9;
+
+    if (ok){
+      estat.ok++;
+      ex.estat = "correcte";
+      if (esFormula){
+        dom.feedback.textContent = "✔ Correcte! La fórmula dona " + formatNum(resultatFormula) + ".";
+      } else {
+        dom.feedback.textContent = "✔ Correcte!";
+      }
+      dom.feedback.className = "feedback ok";
+      estat.log.push({ ok:true, text: ex.text+" = "+formatNum(esperat) });
+    } else {
+      estat.ko++;
+      ex.estat = "incorrecte";
+      if (esFormula){
+        dom.feedback.textContent = "✘ La fórmula dona " + formatNum(resultatFormula) +
+          ", però la resposta correcta és " + formatNum(esperat) + ".";
+      } else {
+        dom.feedback.textContent = "✘ Incorrecte. La resposta és "+formatNum(esperat)+".";
+      }
+      dom.feedback.className = "feedback ko";
+      estat.log.push({ ok:false, text: ex.text+" = "+formatNum(esperat)+" (has posat "+textResposta+")" });
+    }
+
+    dom.resposta.disabled = true;
+    dom.btnComprovar.disabled = true;
+    dom.btnSeguent.disabled = false;
+    dom.previewFormula.textContent = "";
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+  }
+
+  function seguent(){
+    if (!estat.activa) return;
+    if (estat.indexActual + 1 < estat.exercicis.length){
+      anarAExercici(estat.indexActual + 1);
+    } else {
+      aturarCronometre();
+      var t = formatTemps(tempsTotalMs());
+      dom.feedback.textContent = "Sessió acabada! ✔ "+estat.ok+" · ✘ "+estat.ko+" · ⏱ "+t;
+      dom.feedback.className = "feedback ok";
+      dom.resposta.disabled = true;
+      dom.btnComprovar.disabled = true;
+      dom.btnSeguent.disabled = true;
+      dom.previewFormula.textContent = "";
+      dom.hint.textContent = "Pots repetir els incorrectes, generar una sessió nova o imprimir els resultats.";
+      estat.activa = false;
+      dom.btnComencar.style.display = "";
+      dom.btnComencar.textContent = "▶ Nova sessió";
+      dom.answerRow.style.display = "none";
+      dom.progressBadge.style.display = "none";
+      renderLlista();
+    }
+  }
+
+  /* ------------------------------------------------------------
+     CALCULADORA
+     ------------------------------------------------------------ */
+  var calcExpr = "";
+
+  function calcActualitzar(){
+    dom.calcExpr.textContent = calcExpr || " ";
+    dom.calcDisplay.textContent = calcExpr || "0";
+  }
+
+  function calcEscriure(key){
+    if (key === "C"){
+      calcExpr = "";
+      calcActualitzar();
+      return;
+    }
+    if (key === "←"){
+      calcExpr = calcExpr.slice(0, -1);
+      calcActualitzar();
+      return;
+    }
+    if (key === "="){
+      calcCalcular();
+      return;
+    }
+    if (key === "→camp"){
+      calcEnviarAlCamp();
+      return;
+    }
+    calcExpr += key;
+    calcActualitzar();
+  }
+
+  function calcCalcular(){
+    if (!calcExpr) return;
+    try {
+      var resultat = avaluarExpressio(calcExpr);
+      if (typeof resultat !== "number" || !isFinite(resultat)){
+        dom.calcDisplay.textContent = "Error";
+        return;
+      }
+      var text = formatNum(resultat);
+      dom.calcExpr.textContent = calcExpr + " =";
+      dom.calcDisplay.textContent = text;
+      calcExpr = text.replace(",", ".");
+    } catch(e){
+      dom.calcDisplay.textContent = "Error";
+    }
+  }
+
+  function calcEnviarAlCamp(){
+    var text = dom.calcDisplay.textContent;
+    if (!text || text === "Error" || text === "0") return;
+    if (!dom.resposta.disabled){
+      dom.resposta.value = text;
+      dom.resposta.focus();
+      actualitzarPreview();
+    }
+  }
+
+  function avaluarExpressio(expr){
+    var s = expr.replace(/,/g, ".").replace(/\s+/g, "");
+    s = s.replace(/√/g, "sqrt");
+    var pos = 0;
+
+    function veure(){ return s.charAt(pos); }
+    function menjar(c){ if (s.charAt(pos) === c) pos++; }
+
+    function parseExpressio(){
+      var valor = parseTerme();
+      while (veure() === "+" || veure() === "-"){
+        var op = veure(); pos++;
+        var dreta = parseTerme();
+        valor = op === "+" ? valor + dreta : valor - dreta;
+      }
+      return valor;
+    }
+
+    function parseTerme(){
+      var valor = parseFactor();
+      while (veure() === "*" || veure() === "/"){
+        var op = veure(); pos++;
+        var dreta = parseFactor();
+        valor = op === "*" ? valor * dreta : valor / dreta;
+      }
+      return valor;
+    }
+
+    function parseFactor(){
+      var valor = parsePrimari();
+      if (veure() === "^"){
+        pos++;
+        var exp = parseFactor();
+        valor = Math.pow(valor, exp);
+      }
+      return valor;
+    }
+
+    function parsePrimari(){
+      if (veure() === "("){
+        pos++;
+        var valor = parseExpressio();
+        menjar(")");
+        return valor;
+      }
+      if (s.substr(pos, 4) === "sqrt"){
+        pos += 4;
+        var arg = parsePrimari();
+        return Math.sqrt(arg);
+      }
+      var inici = pos;
+      while (/[0-9.]/.test(veure())) pos++;
+      if (inici === pos) throw new Error("Nombre esperat");
+      return Number(s.substring(inici, pos));
+    }
+
+    var resultat = parseExpressio();
+    if (pos < s.length) throw new Error("Caràcters sobrants");
+    return resultat;
+  }
+
+  dom.btnCalc.addEventListener("click", function(){
+    dom.calcWindow.classList.toggle("open");
+  });
+  dom.btnTancarCalc.addEventListener("click", function(){
+    dom.calcWindow.classList.remove("open");
+  });
+  dom.calcWindow.addEventListener("click", function(e){
+    var target = e.target;
+    if (target.tagName === "BUTTON" && target.getAttribute("data-key")){
+      calcEscriure(target.getAttribute("data-key"));
+    }
+  });
+
+  /* ------------------------------------------------------------
+     GUARDAR / RECUPERAR PER ALUMNE
+     ------------------------------------------------------------ */
+  function llegirIndex(){
+    try {
+      var raw = localStorage.getItem(INDEX_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+
+  function desarIndex(arr){
+    try { localStorage.setItem(INDEX_KEY, JSON.stringify(arr)); } catch(e){}
+  }
+
+  function refrescarSelectorAlumnes(){
+    var alumnes = llegirIndex();
+    var sel = dom.alumnesGuardats;
+    var actual = sel.value;
+    sel.innerHTML = '<option value="">— Cap alumne guardat —</option>';
+    for (var i = 0; i < alumnes.length; i++){
+      var opt = document.createElement("option");
+      opt.value = alumnes[i];
+      opt.textContent = alumnes[i];
+      sel.appendChild(opt);
+    }
+    if (actual && alumnes.indexOf(actual) !== -1) sel.value = actual;
+  }
+
+  function guardarSessio(){
+    estat.nom = dom.nom.value.trim();
+    estat.curs = dom.curs.value;
+    estat.baseMin = Number(dom.baseMin.value);
+    estat.baseMax = Number(dom.baseMax.value);
+    estat.expMin = Number(dom.expMin.value);
+    estat.expMax = Number(dom.expMax.value);
+    estat.numExercicis = parseInt(dom.numExercicis.value, 10) || 10;
+
+    if (!estat.nom){
+      dom.feedback.textContent = "Escriu el nom de l'alumne/a abans de guardar.";
+      dom.feedback.className = "feedback ko";
+      return;
+    }
+
+    var key = PREFIX + estat.nom;
+    try { localStorage.setItem(key, JSON.stringify(estat)); } catch(e){}
+
+    var alumnes = llegirIndex();
+    if (alumnes.indexOf(estat.nom) === -1){
+      alumnes.push(estat.nom);
+      alumnes.sort();
+      desarIndex(alumnes);
+    }
+    refrescarSelectorAlumnes();
+    dom.alumnesGuardats.value = estat.nom;
+
+    dom.warnBox.style.display = "none";
+    mostrarSessio();
+    actualitzarEstadistiques();
+    dom.feedback.textContent = "Sessió guardada per a " + estat.nom + ".";
+    dom.feedback.className = "feedback ok";
+    setTimeout(function(){
+      if (dom.feedback.textContent.indexOf("Sessió guardada") === 0){
+        dom.feedback.textContent = "";
+        dom.feedback.className = "feedback";
+      }
+    }, 1800);
+  }
+
+  function carregarAlumne(nom){
+    if (!nom) return;
+    var raw = null;
+    try { raw = localStorage.getItem(PREFIX + nom); } catch(e){}
+    if (!raw){
+      dom.warnBox.style.display = "block";
+      return;
+    }
+    try {
+      var dades = JSON.parse(raw);
+      Object.assign(estat, dades);
+      dom.nom.value = estat.nom || "";
+      dom.curs.value = estat.curs || "";
+      dom.baseMin.value = estat.baseMin || 2;
+      dom.baseMax.value = estat.baseMax || 10;
+      dom.expMin.value = estat.expMin || 1;
+      dom.expMax.value = estat.expMax || 9;
+      if (estat.numExercicis) dom.numExercicis.value = estat.numExercicis;
+      dom.warnBox.style.display = "none";
+      actualitzarEstadistiques();
+      mostrarSessio();
+      renderLlista();
+      dom.feedback.textContent = "Sessió de " + nom + " recuperada.";
+      dom.feedback.className = "feedback ok";
+      setTimeout(function(){
+        if (dom.feedback.textContent.indexOf("Sessió de") === 0){
+          dom.feedback.textContent = "";
+          dom.feedback.className = "feedback";
+        }
+      }, 1800);
+    } catch(e){ dom.warnBox.style.display = "block"; }
+  }
+
+  function recuperarSessio(){
+    var nom = dom.nom.value.trim() || dom.alumnesGuardats.value;
+    if (!nom){
+      dom.warnBox.style.display = "block";
+      return;
+    }
+    carregarAlumne(nom);
+  }
+
+  function novaSessio(){
+    if (!confirm("Vols crear una sessió nova? Es perdrà el progrés actual no guardat.")) return;
+
+    estat.nom=""; estat.curs="";
+    estat.ok=0; estat.ko=0; estat.log=[];
+    estat.activa=false; estat.pregunta=null; estat.respostaEsperada=null;
+    estat.exercicis=[]; estat.indexActual=-1;
+    estat.mode="normal";
+    reiniciarCronometre();
+
+    dom.nom.value=""; dom.curs.value="";
+    dom.baseMin.value="2"; dom.baseMax.value="10";
+    dom.expMin.value="1"; dom.expMax.value="9";
+
+    actualitzarEstadistiques();
+    mostrarSessio();
+    renderLlista();
+    mostrarPantallaInici();
+    dom.warnBox.style.display = "none";
+  }
+
+  /* ------------------------------------------------------------
+     IMPRIMIR RESULTATS
+     ------------------------------------------------------------ */
+  function imprimirResultats(){
+    var nom = estat.nom || dom.nom.value.trim() || "(sense nom)";
+    var curs = estat.curs || dom.curs.value || "(sense curs)";
+    var total = estat.exercicis.length;
+    var fets = estat.ok + estat.ko;
+    var pct = fets ? Math.round((estat.ok/fets)*100)+"%" : "—";
+    var data = new Date().toLocaleString("ca-ES");
+    var tipus = estat.mode === "repas" ? "Repàs d'incorrectes" : "Sessió normal";
+    var tempsTxt = formatTemps(tempsTotalMs());
+
+    var files = "";
+    for (var i = 0; i < estat.exercicis.length; i++){
+      var ex = estat.exercicis[i];
+      var estatTxt = "";
+      if (ex.estat === "correcte") estatTxt = "✔ Correcte";
+      else if (ex.estat === "incorrecte") estatTxt = "✘ Incorrecte";
+      else if (ex.estat === "en-curs") estatTxt = "▶ En curs";
+      else estatTxt = "· Pendent";
+
+      files += "<tr>"
+            +  "<td>" + (i+1) + "</td>"
+            +  "<td>" + ex.text + "</td>"
+            +  "<td>" + formatNum(ex.esperat) + "</td>"
+            +  "<td>" + estatTxt + "</td>"
+            + "</tr>";
+    }
+
+    var html =
+      "<!DOCTYPE html><html lang='ca'><head><meta charset='UTF-8'>"
+      + "<title>Resultats - " + nom + "</title>"
+      + "<style>"
+      + "body{font-family:system-ui,Arial,sans-serif;padding:24px;color:#1e293b}"
+      + "h1{font-size:1.4rem;margin:0 0 4px}"
+      + ".meta{color:#64748b;font-size:.9rem;margin-bottom:16px}"
+      + ".resum{display:flex;gap:18px;margin:12px 0 20px;font-weight:700}"
+      + ".resum .ok{color:#16a34a}.resum .ko{color:#dc2626}.resum .pct{color:#f97316}.resum .temps{color:#0f766e}"
+      + "table{border-collapse:collapse;width:100%;font-size:.9rem}"
+      + "th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}"
+      + "th{background:#f1f5f9}"
+      + "tr:nth-child(even){background:#f8fafc}"
+      + "</style></head><body>"
+      + "<h1>Resultats de la sessió · Potències</h1>"
+      + "<div class='meta'>Alumne/a: <b>" + nom + "</b> · Curs: <b>" + curs + "</b> · Data: " + data + " · Tipus: " + tipus + "</div>"
+      + "<div class='resum'>"
+      +   "<span class='ok'>✔ " + estat.ok + " correctes</span>"
+      +   "<span class='ko'>✘ " + estat.ko + " incorrectes</span>"
+      +   "<span class='pct'>" + pct + " encerts</span>"
+      +   "<span class='temps'>⏱ " + tempsTxt + "</span>"
+      +   "<span>Total: " + total + " exercicis</span>"
+      + "</div>"
+      + "<table><thead><tr><th>#</th><th>Potència</th><th>Resultat correcte</th><th>Estat</th></tr></thead>"
+      + "<tbody>" + files + "</tbody></table>"
+      + "</body></html>";
+
+    var win = window.open("", "_blank");
+    if (!win){
+      alert("El navegador ha bloquejat la finestra d'impressió. Permet les finestres emergents per a aquesta pàgina.");
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(function(){ win.print(); }, 400);
+  }
+
+  /* ---------- MODAL D'AJUDA ---------- */
+  function obrirAjuda(){
+    dom.modalAjuda.classList.add("open");
+  }
+  function tancarAjuda(){
+    dom.modalAjuda.classList.remove("open");
+  }
+  dom.btnAjuda.addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    obrirAjuda();
+  });
+  dom.btnTancarAjuda.addEventListener("click", tancarAjuda);
+  dom.btnTancarAjuda2.addEventListener("click", tancarAjuda);
+  dom.modalAjuda.addEventListener("click", function(e){
+    if (e.target === dom.modalAjuda) tancarAjuda();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dom.modalAjuda.classList.contains("open")) tancarAjuda();
+  });
+
+  /* ---------- ROLLUP ---------- */
+  function obrirRollup(){
+    dom.rollupPanel.classList.add("open");
+    dom.rollupBtn.setAttribute("aria-expanded","true");
+  }
+  function tancarRollup(){
+    dom.rollupPanel.classList.remove("open");
+    dom.rollupBtn.setAttribute("aria-expanded","false");
+  }
+  function toggleRollup(){
+    if (dom.rollupPanel.classList.contains("open")) tancarRollup();
+    else obrirRollup();
+  }
+
+  dom.rollupBtn.addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    toggleRollup();
+  });
+  dom.rollupPanel.addEventListener("click", function(e){ e.stopPropagation(); });
+  document.addEventListener("click", function(e){
+    if (!dom.rollupPanel.classList.contains("open")) return;
+    if (dom.rollupPanel.contains(e.target) || dom.rollupBtn.contains(e.target)) return;
+    tancarRollup();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dom.rollupPanel.classList.contains("open")) tancarRollup();
+  });
+
+  /* ---------- ESDEVENIMENTS ---------- */
+  dom.btnGuardar.addEventListener("click", guardarSessio);
+  dom.btnRecuperar.addEventListener("click", recuperarSessio);
+  dom.btnNova.addEventListener("click", novaSessio);
+  dom.btnGenerarSessio.addEventListener("click", generarSessio);
+  dom.btnComencar.addEventListener("click", comencarActivitat);
+  dom.btnComprovar.addEventListener("click", comprovar);
+  dom.btnSeguent.addEventListener("click", seguent);
+  dom.btnImprimir.addEventListener("click", imprimirResultats);
+  dom.btnRepetirIncorrectes.addEventListener("click", repetirIncorrectes);
+  dom.btnNovaAmbConfig.addEventListener("click", novaSessioAmbConfig);
+  dom.btnCarregarAlumne.addEventListener("click", function(){
+    carregarAlumne(dom.alumnesGuardats.value);
+  });
+  dom.alumnesGuardats.addEventListener("change", function(){
+    if (dom.alumnesGuardats.value) dom.nom.value = dom.alumnesGuardats.value;
+  });
+
+  dom.resposta.addEventListener("input", function(){
+    actualitzarPreview();
+  });
+
+  dom.resposta.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      if (!dom.btnComprovar.disabled) comprovar();
+      else if (!dom.btnSeguent.disabled) dom.btnSeguent.click();
+    }
+  });
+
+  /* ---------- INICIALITZACIÓ ---------- */
+  actualitzarEstadistiques();
+  mostrarSessio();
+  dom.warnBox.style.display = "none";
+  refrescarSelectorAlumnes();
+  renderLlista();
+  mostrarPantallaInici();
+})();
+</script>
+</body>
+</html>
