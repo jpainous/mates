@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Factorial, Divisors i MCD/mcm</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+            padding: 30px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a3f8f;
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #f8f7ff;
+            border: 1px solid #e0dcf5;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            color: #5a4fcf;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #d5cff0;
+            padding-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #d5cff0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #764ba2;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(118, 75, 162, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 12px 16px;
+            background: #fff;
+            border-left: 4px solid #764ba2;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            word-break: break-all;
+            color: #333;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .result.error {
+            border-left-color: #e74c3c;
+            color: #c0392b;
+        }
+
+        .result .label {
+            font-weight: 700;
+            color: #5a4fcf;
+        }
+
+        .result .sub {
+            display: block;
+            margin-left: 16px;
+            color: #666;
+            font-size: 0.88rem;
+        }
+
+        .result .tag {
+            display: inline-block;
+            background: #764ba2;
+            color: #fff;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            margin-right: 4px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* Configuració col·lapsable */
+        .config-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            padding: 12px 20px;
+            background: #f0edff;
+            border-radius: 12px;
+            border: 1px solid #d5cff0;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+
+        .config-toggle:hover {
+            background: #e6e0ff;
+        }
+
+        .config-toggle h2 {
+            margin: 0;
+            color: #5a4fcf;
+            font-size: 1.1rem;
+            border: none;
+            padding: 0;
+        }
+
+        .config-toggle .arrow {
+            font-size: 1.2rem;
+            color: #764ba2;
+            transition: transform 0.3s;
+        }
+
+        .config-toggle.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        .config-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.3s ease;
+            opacity: 0;
+            margin-bottom: 0;
+        }
+
+        .config-content.open {
+            max-height: 500px;
+            opacity: 1;
+            margin-bottom: 20px;
+        }
+
+        .small-note {
+            font-size: 0.85rem;
+            color: #777;
+            margin-top: 6px;
+        }
+
+        .block-num {
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #d5cff0;
+        }
+
+        .block-num:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .gcd-lcm {
+            margin-top: 14px;
+            padding: 12px;
+            background: linear-gradient(135deg, #eef1ff, #f8f7ff);
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .gcd-lcm .label {
+            color: #4a3f8f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Calculadora Factorial, Divisors i MCD/mcm</h1>
+
+        <!-- Secció de configuració col·lapsable -->
+        <div class="config-toggle" id="configToggle">
+            <h2>⚙️ Configuració</h2>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="config-content" id="configContent">
+            <div class="section">
+                <h2>Opcions de configuració</h2>
+                <div class="grid">
+                    <div>
+                        <label for="maxFactorial">Màxim factorial permès</label>
+                        <input type="number" id="maxFactorial" value="20" min="1" max="170">
+                        <div class="small-note">Limita el càlcul del factorial (1-170).</div>
+                    </div>
+                    <div>
+                        <label for="decimals">Decimals per mostrar</label>
+                        <input type="number" id="decimals" value="0" min="0" max="10">
+                        <div class="small-note">Per nombres grans es mostren en notació científica.</div>
+                    </div>
+                    <div>
+                        <label for="limitMultiples">Nombre de múltiples a mostrar</label>
+                        <input type="number" id="limitMultiples" value="10" min="1" max="50">
+                        <div class="small-note">Quants múltiples vols llistar.</div>
+                    </div>
+                </div>
+                <button onclick="aplicarConfig()">Aplicar configuració</button>
+                <div id="configResult" class="result" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Calculadora factorial -->
+        <div class="section">
+            <h2>📐 Factorial</h2>
+            <label for="factInput">Introdueix un nombre enter (n ≥ 0):</label>
+            <input type="number" id="factInput" value="5" min="0" step="1">
+            <button onclick="calcularFactorial()">Calcular factorial</button>
+            <div id="factResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Múltiples i divisors d'un nombre -->
+        <div class="section">
+            <h2>🔢 Múltiples i divisors (1 nombre)</h2>
+            <label for="numInput">Introdueix un nombre enter positiu:</label>
+            <input type="number" id="numInput" value="12" min="1" step="1">
+            <button onclick="calcularMultiplesDivisors()">Calcular múltiples i divisors</button>
+            <div id="numResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Múltiples i divisors de fins a 4 nombres + MCD i mcm -->
+        <div class="section">
+            <h2>🔢 Múltiples, divisors, MCD i mcm (fins a 4 nombres)</h2>
+            <div class="grid">
+                <div>
+                    <label for="n1">Nombre 1:</label>
+                    <input type="number" id="n1" value="6" min="1" step="1">
+                </div>
+                <div>
+                    <label for="n2">Nombre 2 (opcional):</label>
+                    <input type="number" id="n2" value="10" min="1" step="1">
+                </div>
+                <div>
+                    <label for="n3">Nombre 3 (opcional):</label>
+                    <input type="number" id="n3" value="15" min="1" step="1">
+                </div>
+                <div>
+                    <label for="n4">Nombre 4 (opcional):</label>
+                    <input type="number" id="n4" value="20" min="1" step="1">
+                </div>
+            </div>
+            <button onclick="calcularMultiplesDivisors4()">Calcular per a tots</button>
+            <div id="num4Result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- Configuració ----------
+        let config = {
+            maxFactorial: 20,
+            decimals: 0,
+            limitMultiples: 10
+        };
+
+        function aplicarConfig() {
+            const maxF = parseInt(document.getElementById('maxFactorial').value);
+            const dec = parseInt(document.getElementById('decimals').value);
+            const limM = parseInt(document.getElementById('limitMultiples').value);
+
+            const res = document.getElementById('configResult');
+            res.style.display = 'block';
+            res.classList.remove('error');
+
+            if (isNaN(maxF) || maxF < 1 || maxF > 170) {
+                res.classList.add('error');
+                res.innerHTML = '❌ El màxim factorial ha d\'estar entre 1 i 170.';
+                return;
+            }
+            if (isNaN(dec) || dec < 0 || dec > 10) {
+                res.classList.add('error');
+                res.innerHTML = '❌ Els decimals han d\'estar entre 0 i 10.';
+                return;
+            }
+            if (isNaN(limM) || limM < 1 || limM > 50) {
+                res.classList.add('error');
+                res.innerHTML = '❌ El nombre de múltiples ha d\'estar entre 1 i 50.';
+                return;
+            }
+
+            config.maxFactorial = maxF;
+            config.decimals = dec;
+            config.limitMultiples = limM;
+            res.innerHTML = `✅ Configuració aplicada: màxim factorial = <b>${maxF}</b>, decimals = <b>${dec}</b>, múltiples = <b>${limM}</b>.`;
+        }
+
+        // ---------- Utilitats ----------
+        function formatNum(num) {
+            if (num === 0) return '0';
+            if (Number.isInteger(num)) {
+                if (Math.abs(num) >= 1e15) {
+                    return num.toExponential(4).replace('e+', ' × 10^');
+                }
+                return num.toLocaleString('ca-ES');
+            }
+            return num.toFixed(config.decimals);
+        }
+
+        // ---------- Factorial ----------
+        function calcularFactorial() {
+            const input = document.getElementById('factInput');
+            const res = document.getElementById('factResult');
+            res.style.display = 'block';
+            res.classList.remove('error');
+
+            const n = parseInt(input.value);
+
+            if (isNaN(n) || n < 0) {
+                res.classList.add('error');
+                res.innerHTML = '❌ Introdueix un nombre enter positiu o zero.';
+                return;
+            }
+            if (n > config.maxFactorial) {
+                res.classList.add('error');
+                res.innerHTML = `❌ El nombre ${n} supera el màxim permès (${config.maxFactorial}). Canvia la configuració.`;
+                return;
+            }
+
+            let resultat = 1n;
+            for (let i = 2n; i <= BigInt(n); i++) {
+                resultat *= i;
+            }
+
+            const resultatStr = resultat.toString();
+
+            let formatted;
+            if (resultatStr.length > 15) {
+                const mantissa = resultatStr[0] + '.' + resultatStr.slice(1, 5);
+                const exponent = resultatStr.length - 1;
+                formatted = `${mantissa} × 10^${exponent} (${resultatStr.length} dígits)`;
+            } else {
+                formatted = resultatStr.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            }
+
+            res.innerHTML = `<span class="label">${n}! =</span> ${formatted}`;
+        }
+
+        // ---------- Múltiples, divisors, MCD i mcm ----------
+        function obtenirDivisors(n) {
+            const divisors = [];
+            for (let i = 1; i <= Math.sqrt(n); i++) {
+                if (n % i === 0) {
+                    divisors.push(i);
+                    if (i !== n / i) divisors.push(n / i);
+                }
+            }
+            return divisors.sort((a, b) => a - b);
+        }
+
+        function obtenirMultiples(n, limit) {
+            const multiples = [];
+            for (let i = 1; i <= limit; i++) {
+                multiples.push(n * i);
+            }
+            return multiples;
+        }
+
+        function mcd(a, b) {
+            while (b !== 0) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        }
+
+        function mcdLlista(nums) {
+            return nums.reduce((acc, n) => mcd(acc, n));
+        }
+
+        function mcm(a, b) {
+            return (a / mcd(a, b)) * b;
+        }
+
+        function mcmLlista(nums) {
+            return nums.reduce((acc, n) => mcm(acc, n));
+        }
+
+        // Retorna la composició d'un múltiple: n * k = resultat
+        function composicioMultiple(n, k) {
+            return `${n} × ${k} = ${n * k}`;
+        }
+
+        // Retorna la composició d'un divisor: n / divisor = quocient
+        function composicioDivisor(n, d) {
+            return `${n} ÷ ${d} = ${n / d}`;
+        }
+
+        // Construeix el bloc HTML per a un nombre
+        function blocNombre(n) {
+            const divisors = obtenirDivisors(n);
+            const multiples = obtenirMultiples(n, config.limitMultiples);
+
+            const divisorsHtml = divisors.map(d =>
+                `<span class="tag">${d}</span><span class="sub">${composicioDivisor(n, d)}</span>`
+            ).join('');
+
+            const multiplesHtml = multiples.map(m =>
+                `<span class="tag">${m}</span><span class="sub">${composicioMultiple(n, m / n)}</span>`
+            ).join('');
+
+            return `
+                <div class="block-num">
+                    <span class="label">Nombre ${n}:</span><br>
+                    <span class="label">Divisors (${divisors.length}):</span>
+                    ${divisorsHtml}
+                    <span class="label" style="display:block; margin-top:10px;">Primers ${config.limitMultiples} múltiples:</span>
+                    ${multiplesHtml}
+                </div>
+            `;
+        }
+
+        function calcularMultiplesDivisors() {
+            const input = document.getElementById('numInput');
+            const res = document.getElementById('numResult');
+            res.style.display = 'block';
+            res.classList.remove('error');
+
+            const n = parseInt(input.value);
+            if (isNaN(n) || n < 1) {
+                res.classList.add('error');
+                res.innerHTML = '❌ Introdueix un nombre enter positiu.';
+                return;
+            }
+
+            const divisors = obtenirDivisors(n);
+            const multiples = obtenirMultiples(n, config.limitMultiples);
+
+            const divisorsHtml = divisors.map(d =>
+                `<span class="tag">${d}</span><span class="sub">${composicioDivisor(n, d)}</span>`
+            ).join('');
+
+            const multiplesHtml = multiples.map(m =>
+                `<span class="tag">${m}</span><span class="sub">${composicioMultiple(n, m / n)}</span>`
+            ).join('');
+
+            res.innerHTML = `
+                <span class="label">Nombre:</span> ${n}<br>
+                <span class="label">Divisors (${divisors.length}):</span>
+                ${divisorsHtml}
+                <span class="label" style="display:block; margin-top:10px;">Primers ${config.limitMultiples} múltiples:</span>
+                ${multiplesHtml}
+            `;
+        }
+
+        function calcularMultiplesDivisors4() {
+            const res = document.getElementById('num4Result');
+            res.style.display = 'block';
+            res.classList.remove('error');
+
+            const inputs = ['n1', 'n2', 'n3', 'n4'];
+            const nombres = [];
+
+            for (const id of inputs) {
+                const val = document.getElementById(id).value.trim();
+                if (val !== '') {
+                    const n = parseInt(val);
+                    if (isNaN(n) || n < 1) {
+                        res.classList.add('error');
+                        res.innerHTML = `❌ El valor "${val}" no és un nombre enter positiu.`;
+                        return;
+                    }
+                    nombres.push(n);
+                }
+            }
+
+            if (nombres.length === 0) {
+                res.classList.add('error');
+                res.innerHTML = '❌ Introdueix almenys un nombre.';
+                return;
+            }
+
+            let html = '';
+            for (const n of nombres) {
+                html += blocNombre(n);
+            }
+
+            // MCD i mcm si hi ha 2 o més nombres
+            if (nombres.length >= 2) {
+                const mcdVal = mcdLlista(nombres);
+                const mcmVal = mcmLlista(nombres);
+                html += `
+                    <div class="gcd-lcm">
+                        <span class="label">Nombres:</span> ${nombres.join(', ')}<br>
+                        <span class="label">MCD (màxim comú divisor):</span> <b>${mcdVal}</b><br>
+                        <span class="label">mcm (mínim comú múltiple):</span> <b>${mcmVal}</b>
+                    </div>
+                `;
+            }
+
+            res.innerHTML = html;
+        }
+
+        // ---------- Col·lapsar configuració ----------
+        const configToggle = document.getElementById('configToggle');
+        const configContent = document.getElementById('configContent');
+
+        configToggle.addEventListener('click', () => {
+            configToggle.classList.toggle('open');
+            configContent.classList.toggle('open');
+        });
+    </script>
+</body>
+</html>
