@@ -3,20 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recull de problemes · Cicle mitjà i superior</title>
+<title>Recull de problemes · Cicle mitjà i superior · v2</title>
 <style>
   :root{
     --bg:#f6f8fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
-    --accent:#2563eb; --accent2:#0ea5e9; --ok:#16a34a; --warn:#d97706;
+    --accent:#2563eb; --accent2:#0ea5e9; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
     --border:#e5e7eb; --radius:14px;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
        background:var(--bg);color:var(--ink);line-height:1.5}
   header{background:linear-gradient(135deg,var(--accent),var(--accent2));
-         color:#fff;padding:22px 18px;border-radius:0 0 var(--radius) var(--radius)}
-  header h1{margin:0 0 4px;font-size:1.35rem}
-  header p{margin:0;opacity:.92;font-size:.92rem}
+         color:#fff;padding:18px 18px;border-radius:0 0 var(--radius) var(--radius);
+         display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{margin:0 0 4px;font-size:1.25rem}
+  header p{margin:0;opacity:.92;font-size:.9rem}
   main{max-width:1150px;margin:0 auto;padding:18px}
   .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
          padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -35,45 +36,83 @@
   button.ghost:hover{background:#e0e7ff}
   button.danger{background:#fee2e2;color:#991b1b}
   button.danger:hover{background:#fecaca}
+  button.ok{background:#dcfce7;color:#166534}
+  button.ok:hover{background:#bbf7d0}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;
        background:#eef2ff;color:#3730a3;font-weight:600}
   .tag.level{background:#ecfdf5;color:#065f46}
   .tag.kind{background:#fff7ed;color:#9a3412}
+  .tag.info{background:#fef3c7;color:#92400e}
   .problem{background:#fff;border:1px solid var(--border);border-left:4px solid var(--accent);
            border-radius:10px;padding:12px 14px;margin:10px 0}
   .problem .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-  .problem .stmt{font-size:.98rem}
-  .problem .ans{margin-top:8px;font-size:.88rem;color:var(--muted)}
-  .problem .ans b{color:var(--ok)}
-  .hidden{display:none}
+  .problem .stmt{font-size:.98rem;margin-bottom:10px}
+  .answer-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .answer-row input{width:140px;padding:8px 10px;border:2px solid var(--border);
+                    border-radius:9px;font-size:1rem;text-align:center}
+  .answer-row input.correct{border-color:var(--ok);background:#f0fdf4}
+  .answer-row input.wrong{border-color:var(--err);background:#fef2f2}
+  .feedback{font-size:.88rem;font-weight:600;min-height:1.2em}
+  .feedback.ok{color:var(--ok)}
+  .feedback.err{color:var(--err)}
+  .solution{margin-top:8px;font-size:.88rem;color:var(--muted);
+            background:#f9fafb;border-radius:8px;padding:8px 10px}
+  .solution b{color:var(--ok)}
+  .hidden{display:none!important}
   .sessions-list{display:grid;gap:8px}
   .session-item{display:flex;justify-content:space-between;align-items:center;gap:8px;
                 background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
   .session-item small{color:var(--muted)}
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
          background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;
-         opacity:0;pointer-events:none;transition:.25s}
+         opacity:0;pointer-events:none;transition:.25s;z-index:9999}
   .toast.show{opacity:1}
   .print-only{display:none}
+  /* Calculadora flotant */
+  #calcFab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;
+           background:var(--accent);color:#fff;font-size:1.5rem;box-shadow:0 6px 18px rgba(37,99,235,.4);
+           z-index:900;display:flex;align-items:center;justify-content:center;padding:0}
+  #calcFab:hover{background:#1d4ed8}
+  #calcPanel{position:fixed;right:18px;bottom:86px;width:280px;background:#fff;
+             border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.18);
+             padding:12px;z-index:901;display:none}
+  #calcPanel.show{display:block}
+  #calcDisplay{width:100%;padding:10px;font-size:1.2rem;text-align:right;border:1px solid var(--border);
+               border-radius:9px;margin-bottom:8px;background:#f9fafb;font-family:monospace}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .calc-grid button{padding:12px 0;font-size:1rem;background:#f3f4f6;color:#111}
+  .calc-grid button:hover{background:#e5e7eb}
+  .calc-grid button.op{background:#dbeafe;color:#1e3a8a}
+  .calc-grid button.eq{background:var(--accent);color:#fff}
+  .calc-grid button.eq:hover{background:#1d4ed8}
+  .calc-grid button.clr{background:#fee2e2;color:#991b1b}
+  .calc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.85rem;color:var(--muted)}
+  .calc-head button{padding:4px 8px;font-size:.8rem;background:#f3f4f6}
   @media print{
-    header,.panel.config,.no-print{display:none!important}
+    header,.panel.config,.no-print,#calcFab,#calcPanel{display:none!important}
     body{background:#fff}
     .problem{break-inside:avoid;border-left-color:#000}
+    .answer-row input{border:1px solid #000}
   }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🧮 Recull de problemes · Cicle mitjà i superior</h1>
-  <p>Dades aleatòries · Català · Castellà · English · Sessions guardables i exportables</p>
+  <div>
+    <h1>🧮 Recull de problemes · Cicle mitjà i superior</h1>
+    <p>Dades aleatòries · CA · ES · EN · Resposta interactiva · Calculadora · 6 entrenaments</p>
+  </div>
+  <div class="row no-print">
+    <button class="ghost" id="btnToggleConfig">⚙️ Amagar configuració</button>
+  </div>
 </header>
 
 <main>
 
   <!-- ================= CONFIGURACIÓ ================= -->
-  <section class="panel config no-print">
+  <section class="panel config no-print" id="configPanel">
     <h2>⚙️ Configuració de la sessió</h2>
     <div class="grid cols-3">
       <div>
@@ -94,12 +133,13 @@
       <div>
         <label for="training">Entrenament bàsic</label>
         <select id="training">
-          <option value="all">Tots (5 entrenaments)</option>
+          <option value="all">Tots (6 entrenaments)</option>
           <option value="onepaso">1. Un pas</option>
           <option value="twostep">2. Dos passos</option>
           <option value="share">3. Repartiment equitatiu</option>
           <option value="compare">4. Comparació multiplicativa</option>
           <option value="rate">5. Taxa / raó</option>
+          <option value="info">6. Informació (completesa de dades)</option>
         </select>
       </div>
       <div>
@@ -126,7 +166,7 @@
   </section>
 
   <!-- ================= SESSIONS GUARDADES ================= -->
-  <section class="panel no-print">
+  <section class="panel no-print" id="sessionsPanel">
     <h2>📚 Sessions guardades</h2>
     <div id="sessionsList" class="sessions-list"></div>
     <div class="row" style="margin-top:10px">
@@ -142,6 +182,38 @@
   </section>
 
 </main>
+
+<!-- ================= CALCULADORA ================= -->
+<button id="calcFab" title="Calculadora">🧮</button>
+<div id="calcPanel">
+  <div class="calc-head">
+    <span>Calculadora</span>
+    <button id="calcClose">✕</button>
+  </div>
+  <input id="calcDisplay" readonly value="0">
+  <div class="calc-grid" id="calcGrid">
+    <button class="clr" data-k="C">C</button>
+    <button class="op" data-k="(">(</button>
+    <button class="op" data-k=")">)</button>
+    <button class="op" data-k="÷">÷</button>
+    <button data-k="7">7</button>
+    <button data-k="8">8</button>
+    <button data-k="9">9</button>
+    <button class="op" data-k="×">×</button>
+    <button data-k="4">4</button>
+    <button data-k="5">5</button>
+    <button data-k="6">6</button>
+    <button class="op" data-k="−">−</button>
+    <button data-k="1">1</button>
+    <button data-k="2">2</button>
+    <button data-k="3">3</button>
+    <button class="op" data-k="+">+</button>
+    <button data-k="0">0</button>
+    <button data-k=".">.</button>
+    <button class="op" data-k="⌫">⌫</button>
+    <button class="eq" data-k="=">=</button>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -165,40 +237,26 @@ const TXT = {
     names: ['Anna','Biel','Clara','David','Emma','Ferran','Gina','Hugo','Iris','Jan','Laia','Marc','Nora','Oriol','Pau','Queralt','Roc','Sara','Teo','Vera'],
     objects: ['cromos','llapis','galetes','bales','flors','llibres','caramels','figures','paperines','botons'],
     places: ['la biblioteca','el mercat','la classe','el pati','la botiga','el taller','la granja'],
-    shops: ['una fruiteria','una papereria','una llibreria','una pastisseria','una joguina'],
-    products: ['pomes','llapis','llibres','pastissos','joguines','quaderns'],
-    prices: ['€','€','€'],
-    animals: ['ocells','peixos','conills','tortugues','gatets'],
-    transport: ['km','km','km'],
-    time: ['minuts','minuts','hores']
+    animals: ['ocells','peixos','conills','tortugues','gatets']
   },
   es: {
     names: ['Ana','Biel','Clara','David','Emma','Ferran','Gina','Hugo','Iris','Jan','Laia','Marc','Nora','Oriol','Pau','Queralt','Roc','Sara','Teo','Vera'],
     objects: ['cromos','lápices','galletas','canicas','flores','libros','caramelos','figuras','papelinas','botones'],
     places: ['la biblioteca','el mercado','la clase','el patio','la tienda','el taller','la granja'],
-    shops: ['una frutería','una papelería','una librería','una pastelería','una juguetería'],
-    products: ['manzanas','lápices','libros','pasteles','juguetes','cuadernos'],
-    prices: ['€','€','€'],
-    animals: ['pájaros','peces','conejos','tortugas','gatitos'],
-    transport: ['km','km','km'],
-    time: ['minutos','minutos','horas']
+    animals: ['pájaros','peces','conejos','tortugas','gatitos']
   },
   en: {
     names: ['Anna','Biel','Clara','David','Emma','Ferran','Gina','Hugo','Iris','Jan','Laia','Marc','Nora','Oriol','Pau','Queralt','Roc','Sara','Teo','Vera'],
     objects: ['stickers','pencils','cookies','marbles','flowers','books','candies','figures','wrappers','buttons'],
     places: ['the library','the market','the classroom','the playground','the shop','the workshop','the farm'],
-    shops: ['a fruit shop','a stationery shop','a bookshop','a bakery','a toy shop'],
-    products: ['apples','pencils','books','cakes','toys','notebooks'],
-    prices: ['€','€','€'],
-    animals: ['birds','fish','rabbits','turtles','kittens'],
-    transport: ['km','km','km'],
-    time: ['minutes','minutes','hours']
+    animals: ['birds','fish','rabbits','turtles','kittens']
   }
 };
 
 /* ============================================================
    PLANTILLES DE PROBLEMES
-   Cada funció retorna {statement, answer, steps, kind}
+   Cada funció retorna {stmt, ans, steps, infoType?}
+   infoType: 'complete' | 'superfluous' | 'missing'  (només per info)
    ============================================================ */
 const P = {
 
@@ -450,6 +508,66 @@ const P = {
         () => { const p=rand(4,9), q=rand(6,12), t=p*q; return {stmt:`One notebook costs ${p} €. How much do ${q} notebooks cost?`, ans:t, steps:`${p} × ${q} = ${t} €`}; }
       ]
     }
+  },
+
+  /* ---------- 6. INFORMACIÓ (COMPLETESA DE DADES) ---------- */
+  info: {
+    mitja: {
+      ca: [
+        // completa
+        () => { const a=rand(15,40), b=rand(5,15); return {stmt:`${pick(TXT.ca.names)} té ${a} ${pick(TXT.ca.objects)} i en rep ${b} més. Quants en té en total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`, infoType:'complete'}; },
+        // supèrflua
+        () => { const a=rand(20,50), b=rand(5,15), extra=rand(2,6); return {stmt:`${pick(TXT.ca.names)} té ${a} ${pick(TXT.ca.objects)}, en rep ${b} més i té ${extra} germans. Quants ${pick(TXT.ca.objects)} té en total?`, ans:a+b, steps:`${a} + ${b} = ${a+b} (les dades dels germans són supèrflues)`, infoType:'superfluous'}; },
+        // supèrflua
+        () => { const a=rand(30,80), b=rand(10,25), extra=rand(5,10); return {stmt:`A ${pick(TXT.ca.places)} hi havia ${a} ${pick(TXT.ca.objects)} i se n'han venut ${b}. El local fa ${extra} metres. Quants en queden?`, ans:a-b, steps:`${a} − ${b} = ${a-b} (la mida del local és supèrflua)`, infoType:'superfluous'}; },
+        // absent (cal suposar)
+        () => { const a=rand(10,20); return {stmt:`${pick(TXT.ca.names)} té ${a} ${pick(TXT.ca.objects)} i en vol comprar més. Quants en tindrà en total?`, ans:'Falta saber quants en compra', steps:`Falta una dada: quants ${pick(TXT.ca.objects)} compra. Cal suposar-ho o preguntar-ho.`, infoType:'missing'}; },
+        // absent (cal consultar)
+        () => { const a=rand(20,40); return {stmt:`Un paquet té ${a} ${pick(TXT.ca.objects)}. Quants ${pick(TXT.ca.objects)} hi ha en 3 paquets?`, ans:'Falta saber si tots els paquets són iguals', steps:`Es pot suposar que tots els paquets són iguals: ${a} × 3 = ${a*3}. Cal indicar la suposició.`, infoType:'missing'}; }
+      ],
+      es: [
+        () => { const a=rand(15,40), b=rand(5,15); return {stmt:`${pick(TXT.es.names)} tiene ${a} ${pick(TXT.es.objects)} y recibe ${b} más. ¿Cuántos tiene en total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`, infoType:'complete'}; },
+        () => { const a=rand(20,50), b=rand(5,15), extra=rand(2,6); return {stmt:`${pick(TXT.es.names)} tiene ${a} ${pick(TXT.es.objects)}, recibe ${b} más y tiene ${extra} hermanos. ¿Cuántos ${pick(TXT.es.objects)} tiene en total?`, ans:a+b, steps:`${a} + ${b} = ${a+b} (el dato de los hermanos es superfluo)`, infoType:'superfluous'}; },
+        () => { const a=rand(30,80), b=rand(10,25), extra=rand(5,10); return {stmt:`En ${pick(TXT.es.places)} había ${a} ${pick(TXT.es.objects)} y se han vendido ${b}. El local mide ${extra} metros. ¿Cuántos quedan?`, ans:a-b, steps:`${a} − ${b} = ${a-b} (la medida del local es superflua)`, infoType:'superfluous'}; },
+        () => { const a=rand(10,20); return {stmt:`${pick(TXT.es.names)} tiene ${a} ${pick(TXT.es.objects)} y quiere comprar más. ¿Cuántos tendrá en total?`, ans:'Falta saber cuántos compra', steps:`Falta un dato: cuántos ${pick(TXT.es.objects)} compra. Hay que suponerlo o preguntarlo.`, infoType:'missing'}; },
+        () => { const a=rand(20,40); return {stmt:`Un paquete tiene ${a} ${pick(TXT.es.objects)}. ¿Cuántos ${pick(TXT.es.objects)} hay en 3 paquetes?`, ans:'Falta saber si todos los paquetes son iguales', steps:`Se puede suponer que todos los paquetes son iguales: ${a} × 3 = ${a*3}. Hay que indicar la suposición.`, infoType:'missing'}; }
+      ],
+      en: [
+        () => { const a=rand(15,40), b=rand(5,15); return {stmt:`${pick(TXT.en.names)} has ${a} ${pick(TXT.en.objects)} and gets ${b} more. How many does he/she have in total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`, infoType:'complete'}; },
+        () => { const a=rand(20,50), b=rand(5,15), extra=rand(2,6); return {stmt:`${pick(TXT.en.names)} has ${a} ${pick(TXT.en.objects)}, gets ${b} more and has ${extra} siblings. How many ${pick(TXT.en.objects)} does he/she have in total?`, ans:a+b, steps:`${a} + ${b} = ${a+b} (the siblings data is superfluous)`, infoType:'superfluous'}; },
+        () => { const a=rand(30,80), b=rand(10,25), extra=rand(5,10); return {stmt:`At ${pick(TXT.en.places)} there were ${a} ${pick(TXT.en.objects)} and ${b} were sold. The shop is ${extra} metres long. How many are left?`, ans:a-b, steps:`${a} − ${b} = ${a-b} (the shop length is superfluous)`, infoType:'superfluous'}; },
+        () => { const a=rand(10,20); return {stmt:`${pick(TXT.en.names)} has ${a} ${pick(TXT.en.objects)} and wants to buy more. How many will he/she have in total?`, ans:'Missing how many are bought', steps:`Missing data: how many ${pick(TXT.en.objects)} are bought. It must be assumed or asked.`, infoType:'missing'}; },
+        () => { const a=rand(20,40); return {stmt:`A pack has ${a} ${pick(TXT.en.objects)}. How many ${pick(TXT.en.objects)} are there in 3 packs?`, ans:'Missing whether all packs are equal', steps:`We can assume all packs are equal: ${a} × 3 = ${a*3}. The assumption must be stated.`, infoType:'missing'}; }
+      ]
+    },
+    superior: {
+      ca: [
+        // completa
+        () => { const a=rand(8,12), b=rand(20,40), c=rand(15,35); return {stmt:`Una escola té ${a} classes amb ${b} alumnes cada una. ${c} alumnes han faltat. Quants alumnes hi ha avui?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`, infoType:'complete'}; },
+        // supèrflua
+        () => { const a=rand(10,20), b=rand(5,10), extra=rand(3,8); return {stmt:`Un tren recorre ${a} km cada hora durant ${b} hores. El tren té ${extra} vagons. Quants km recorre en total?`, ans:a*b, steps:`${a} × ${b} = ${a*b} (el nombre de vagons és supèrfluu)`, infoType:'superfluous'}; },
+        // supèrflua
+        () => { const p=rand(3,7), q=rand(4,9), extra=rand(2,5); return {stmt:`Un kg de pomes costa ${p} €. ${pick(TXT.ca.names)} en compra ${q} kg i porta ${extra} € al moneder. Quant ha pagat?`, ans:p*q, steps:`${p} × ${q} = ${p*q} € (els ${extra} € del moneder són supèrflus)`, infoType:'superfluous'}; },
+        // absent
+        () => { const a=rand(20,40); return {stmt:`Un dipòsit té ${a} litres i se n'han tret alguns. Quants litres queden?`, ans:'Falta saber quants litres s\'han tret', steps:`Falta una dada: quants litres s'han tret. Cal suposar-ho o preguntar-ho.`, infoType:'missing'}; },
+        // absent
+        () => { const a=rand(50,90); return {stmt:`Un cotxe va a ${a} km/h. Quants km recorre en 2 hores?`, ans:'Falta saber si la velocitat és constant', steps:`Es pot suposar velocitat constant: ${a} × 2 = ${a*2} km. Cal indicar la suposició.`, infoType:'missing'}; }
+      ],
+      es: [
+        () => { const a=rand(8,12), b=rand(20,40), c=rand(15,35); return {stmt:`Una escuela tiene ${a} clases con ${b} alumnos cada una. ${c} alumnos han faltado. ¿Cuántos alumnos hay hoy?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`, infoType:'complete'}; },
+        () => { const a=rand(10,20), b=rand(5,10), extra=rand(3,8); return {stmt:`Un tren recorre ${a} km cada hora durante ${b} horas. El tren tiene ${extra} vagones. ¿Cuántos km recorre en total?`, ans:a*b, steps:`${a} × ${b} = ${a*b} (el número de vagones es superfluo)`, infoType:'superfluous'}; },
+        () => { const p=rand(3,7), q=rand(4,9), extra=rand(2,5); return {stmt:`Un kg de manzanas cuesta ${p} €. ${pick(TXT.es.names)} compra ${q} kg y lleva ${extra} € en el monedero. ¿Cuánto ha pagado?`, ans:p*q, steps:`${p} × ${q} = ${p*q} € (los ${extra} € del monedero son superfluos)`, infoType:'superfluous'}; },
+        () => { const a=rand(20,40); return {stmt:`Un depósito tiene ${a} litros y se han sacado algunos. ¿Cuántos litros quedan?`, ans:'Falta saber cuántos litros se han sacado', steps:`Falta un dato: cuántos litros se han sacado. Hay que suponerlo o preguntarlo.`, infoType:'missing'}; },
+        () => { const a=rand(50,90); return {stmt:`Un coche va a ${a} km/h. ¿Cuántos km recorre en 2 horas?`, ans:'Falta saber si la velocidad es constante', steps:`Se puede suponer velocidad constante: ${a} × 2 = ${a*2} km. Hay que indicar la suposición.`, infoType:'missing'}; }
+      ],
+      en: [
+        () => { const a=rand(8,12), b=rand(20,40), c=rand(15,35); return {stmt:`A school has ${a} classes with ${b} students each. ${c} students are absent. How many students are there today?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`, infoType:'complete'}; },
+        () => { const a=rand(10,20), b=rand(5,10), extra=rand(3,8); return {stmt:`A train travels ${a} km every hour for ${b} hours. The train has ${extra} carriages. How many km does it travel in total?`, ans:a*b, steps:`${a} × ${b} = ${a*b} (the number of carriages is superfluous)`, infoType:'superfluous'}; },
+        () => { const p=rand(3,7), q=rand(4,9), extra=rand(2,5); return {stmt:`One kg of apples costs ${p} €. ${pick(TXT.en.names)} buys ${q} kg and has ${extra} € in the purse. How much has he/she paid?`, ans:p*q, steps:`${p} × ${q} = ${p*q} € (the ${extra} € in the purse are superfluous)`, infoType:'superfluous'}; },
+        () => { const a=rand(20,40); return {stmt:`A tank has ${a} litres and some have been taken out. How many litres are left?`, ans:'Missing how many litres were taken out', steps:`Missing data: how many litres were taken out. It must be assumed or asked.`, infoType:'missing'}; },
+        () => { const a=rand(50,90); return {stmt:`A car drives at ${a} km/h. How many km does it cover in 2 hours?`, ans:'Missing whether the speed is constant', steps:`We can assume constant speed: ${a} × 2 = ${a*2} km. The assumption must be stated.`, infoType:'missing'}; }
+      ]
+    }
   }
 };
 
@@ -457,19 +575,29 @@ const P = {
    NOMS DELS ENTRENAMENTS
    ============================================================ */
 const TRAININGS = {
-  onepaso:  { ca:'1. Un pas',                 es:'1. Un paso',                 en:'1. One step' },
-  twostep:  { ca:'2. Dos passos',             es:'2. Dos pasos',               en:'2. Two steps' },
-  share:    { ca:'3. Repartiment equitatiu',  es:'3. Reparto equitativo',      en:'3. Equal sharing' },
+  onepaso:  { ca:'1. Un pas',                    es:'1. Un paso',                    en:'1. One step' },
+  twostep:  { ca:'2. Dos passos',                es:'2. Dos pasos',                  en:'2. Two steps' },
+  share:    { ca:'3. Repartiment equitatiu',     es:'3. Reparto equitativo',         en:'3. Equal sharing' },
   compare:  { ca:'4. Comparació multiplicativa', es:'4. Comparación multiplicativa', en:'4. Multiplicative comparison' },
-  rate:     { ca:'5. Taxa / raó',             es:'5. Tasa / razón',            en:'5. Rate / ratio' }
+  rate:     { ca:'5. Taxa / raó',                es:'5. Tasa / razón',               en:'5. Rate / ratio' },
+  info:     { ca:'6. Informació (completesa)',   es:'6. Información (completitud)',  en:'6. Information (completeness)' }
 };
+
+const INFO_LABELS = {
+  complete:    { ca:'Informació completa',  es:'Información completa',  en:'Complete information' },
+  superfluous: { ca:'Informació supèrflua', es:'Información superflua', en:'Superfluous information' },
+  missing:     { ca:'Informació absent',    es:'Información ausente',   en:'Missing information' }
+};
+
+/* ============================================================
+   ESTAT
+   ============================================================ */
+let currentProblems = []; // {training, trainingName, level, lang, stmt, ans, steps, infoType}
+let showAnswers = false;
 
 /* ============================================================
    GENERADOR
    ============================================================ */
-let currentProblems = []; // {training, level, lang, stmt, ans, steps}
-let showAnswers = false;
-
 function generate() {
   const lang = $('#lang').value;
   const level = $('#level').value;
@@ -488,7 +616,10 @@ function generate() {
         training: tr,
         trainingName: TRAININGS[tr][lang],
         level, lang,
-        stmt: p.stmt, ans: p.ans, steps: p.steps
+        stmt: p.stmt,
+        ans: p.ans,
+        steps: p.steps,
+        infoType: p.infoType || null
       });
     }
   });
@@ -497,6 +628,9 @@ function generate() {
   render();
 }
 
+/* ============================================================
+   RENDERITZAT INTERACTIU
+   ============================================================ */
 function render() {
   const lang = $('#lang').value;
   const container = $('#problemsContainer');
@@ -515,28 +649,115 @@ function render() {
     en: { mitja:'Middle cycle', superior:'Upper cycle' }
   }[lang][$('#level').value];
 
+  const labels = {
+    ca: { check:'Comprovar', show:'Veure solució', ph:'Resposta...', ok:'✔ Correcte!', err:'✘ Revisa-ho', sol:'Solució' },
+    es: { check:'Comprobar', show:'Ver solución', ph:'Respuesta...', ok:'✔ ¡Correcto!', err:'✘ Revísalo', sol:'Solución' },
+    en: { check:'Check', show:'Show solution', ph:'Answer...', ok:'✔ Correct!', err:'✘ Check again', sol:'Solution' }
+  }[lang];
+
   currentProblems.forEach((p, idx) => {
     const div = document.createElement('div');
     div.className = 'problem';
+
+    const infoTag = p.infoType
+      ? `<span class="tag info">${INFO_LABELS[p.infoType][lang]}</span>`
+      : '';
+
+    // Determinar si la resposta és numèrica o textual
+    const isNumeric = typeof p.ans === 'number';
+
     div.innerHTML = `
       <div class="meta">
         <span class="tag kind">${p.trainingName}</span>
         <span class="tag level">${levelLabel}</span>
+        ${infoTag}
         <span class="tag">#${idx+1}</span>
       </div>
       <div class="stmt">${p.stmt}</div>
-      <div class="ans ${showAnswers?'':'hidden'}">
-        <b>✓ ${p.ans}</b> · <span>${p.steps}</span>
+      <div class="answer-row">
+        ${isNumeric
+          ? `<input type="number" step="any" placeholder="${labels.ph}" data-idx="${idx}" class="ansInput">`
+          : `<input type="text" placeholder="${labels.ph}" data-idx="${idx}" class="ansInput" style="width:260px">`
+        }
+        <button class="primary btnCheck" data-idx="${idx}">${labels.check}</button>
+        <button class="ghost btnShow" data-idx="${idx}">${labels.show}</button>
+        <span class="feedback" data-fb="${idx}"></span>
+      </div>
+      <div class="solution hidden" data-sol="${idx}">
+        <b>${labels.sol}:</b> ${p.ans} · <span>${p.steps}</span>
       </div>
     `;
     container.appendChild(div);
   });
+
+  // Esdeveniments
+  container.querySelectorAll('.btnCheck').forEach(b => {
+    b.onclick = () => checkAnswer(+b.dataset.idx, lang);
+  });
+  container.querySelectorAll('.btnShow').forEach(b => {
+    b.onclick = () => {
+      const sol = container.querySelector(`[data-sol="${b.dataset.idx}"]`);
+      sol.classList.toggle('hidden');
+    };
+  });
+  container.querySelectorAll('.ansInput').forEach(inp => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') checkAnswer(+inp.dataset.idx, lang);
+    });
+  });
+
+  // Si showAnswers està actiu, mostrar totes les solucions
+  if (showAnswers) {
+    container.querySelectorAll('.solution').forEach(s => s.classList.remove('hidden'));
+  }
+}
+
+function checkAnswer(idx, lang) {
+  const p = currentProblems[idx];
+  if (!p) return;
+  const container = $('#problemsContainer');
+  const input = container.querySelector(`.ansInput[data-idx="${idx}"]`);
+  const fb = container.querySelector(`[data-fb="${idx}"]`);
+  const sol = container.querySelector(`[data-sol="${idx}"]`);
+
+  const labels = {
+    ca: { ok:'✔ Correcte!', err:'✘ Revisa-ho' },
+    es: { ok:'✔ ¡Correcto!', err:'✘ Revísalo' },
+    en: { ok:'✔ Correct!', err:'✘ Check again' }
+  }[lang];
+
+  const val = input.value.trim();
+  if (!val) { fb.textContent = ''; return; }
+
+  let correct = false;
+  if (typeof p.ans === 'number') {
+    const num = parseFloat(val.replace(',', '.'));
+    correct = !isNaN(num) && Math.abs(num - p.ans) < 1e-6;
+  } else {
+    // Resposta textual (info absent): considerem correcte si l'alumne escriu alguna cosa
+    // i li mostrem la solució perquè vegi la resposta esperada
+    correct = true; // no hi ha una única resposta numèrica
+  }
+
+  input.classList.remove('correct','wrong');
+  fb.classList.remove('ok','err');
+
+  if (correct) {
+    input.classList.add('correct');
+    fb.classList.add('ok');
+    fb.textContent = labels.ok;
+  } else {
+    input.classList.add('wrong');
+    fb.classList.add('err');
+    fb.textContent = labels.err;
+  }
+  sol.classList.remove('hidden');
 }
 
 /* ============================================================
    SESSIONS (localStorage)
    ============================================================ */
-const STORAGE_KEY = 'recull_problemes_sessions_v1';
+const STORAGE_KEY = 'recull_problemes_sessions_v2';
 
 function loadSessions() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
@@ -678,7 +899,42 @@ function importJSON(file) {
 }
 
 /* ============================================================
-   ESDEVENIMENTS
+   CALCULADORA
+   ============================================================ */
+let calcExpr = '';
+function calcRender() {
+  $('#calcDisplay').value = calcExpr || '0';
+}
+function calcPress(k) {
+  if (k === 'C') { calcExpr = ''; calcRender(); return; }
+  if (k === '⌫') { calcExpr = calcExpr.slice(0,-1); calcRender(); return; }
+  if (k === '=') {
+    try {
+      const safe = calcExpr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-');
+      // Validació bàsica: només dígits, operadors, parèntesis, punt i espais
+      if (!/^[0-9+\-*/().\s]+$/.test(safe)) throw new Error('invàlid');
+      const result = Function('"use strict";return ('+safe+')')();
+      calcExpr = String(result);
+    } catch(e) {
+      calcExpr = 'Error';
+    }
+    calcRender();
+    return;
+  }
+  calcExpr += k;
+  calcRender();
+}
+
+$('#calcFab').onclick = () => $('#calcPanel').classList.toggle('show');
+$('#calcClose').onclick = () => $('#calcPanel').classList.remove('show');
+$('#calcGrid').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  calcPress(btn.dataset.k);
+});
+
+/* ============================================================
+   ESDEVENIMENTS GENERALS
    ============================================================ */
 $('#btnGenerate').onclick = generate;
 $('#btnSave').onclick = saveSession;
@@ -688,6 +944,15 @@ $('#btnPrint').onclick = () => window.print();
 $('#btnShowAns').onclick = () => { showAnswers = !showAnswers; render(); };
 $('#btnImport').onclick = () => $('#fileImport').click();
 $('#fileImport').onchange = e => { if (e.target.files[0]) importJSON(e.target.files[0]); };
+
+// Botó per amagar/mostrar configuració
+$('#btnToggleConfig').onclick = () => {
+  const panel = $('#configPanel');
+  const sessions = $('#sessionsPanel');
+  const hidden = panel.classList.toggle('hidden');
+  sessions.classList.toggle('hidden', hidden);
+  $('#btnToggleConfig').textContent = hidden ? '⚙️ Mostrar configuració' : '⚙️ Amagar configuració';
+};
 
 /* Inicialització */
 renderSessions();
