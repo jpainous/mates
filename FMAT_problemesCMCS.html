@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recull de problemes · Cicle mitjà i superior</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --accent:#2563eb; --accent2:#0ea5e9; --ok:#16a34a; --warn:#d97706;
+    --border:#e5e7eb; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(135deg,var(--accent),var(--accent2));
+         color:#fff;padding:22px 18px;border-radius:0 0 var(--radius) var(--radius)}
+  header h1{margin:0 0 4px;font-size:1.35rem}
+  header p{margin:0;opacity:.92;font-size:.92rem}
+  main{max-width:1150px;margin:0 auto;padding:18px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+         padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .panel h2{margin:0 0 10px;font-size:1.05rem}
+  .grid{display:grid;gap:12px}
+  .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+  select,input[type=text],input[type=number]{
+    width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:9px;
+    font-size:.95rem;background:#fff}
+  button{cursor:pointer;border:none;border-radius:9px;padding:9px 14px;font-size:.92rem;
+         font-weight:600;transition:.15s}
+  button.primary{background:var(--accent);color:#fff}
+  button.primary:hover{background:#1d4ed8}
+  button.ghost{background:#eef2ff;color:#1e3a8a}
+  button.ghost:hover{background:#e0e7ff}
+  button.danger{background:#fee2e2;color:#991b1b}
+  button.danger:hover{background:#fecaca}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;
+       background:#eef2ff;color:#3730a3;font-weight:600}
+  .tag.level{background:#ecfdf5;color:#065f46}
+  .tag.kind{background:#fff7ed;color:#9a3412}
+  .problem{background:#fff;border:1px solid var(--border);border-left:4px solid var(--accent);
+           border-radius:10px;padding:12px 14px;margin:10px 0}
+  .problem .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .problem .stmt{font-size:.98rem}
+  .problem .ans{margin-top:8px;font-size:.88rem;color:var(--muted)}
+  .problem .ans b{color:var(--ok)}
+  .hidden{display:none}
+  .sessions-list{display:grid;gap:8px}
+  .session-item{display:flex;justify-content:space-between;align-items:center;gap:8px;
+                background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+  .session-item small{color:var(--muted)}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+         background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;
+         opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1}
+  .print-only{display:none}
+  @media print{
+    header,.panel.config,.no-print{display:none!important}
+    body{background:#fff}
+    .problem{break-inside:avoid;border-left-color:#000}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧮 Recull de problemes · Cicle mitjà i superior</h1>
+  <p>Dades aleatòries · Català · Castellà · English · Sessions guardables i exportables</p>
+</header>
+
+<main>
+
+  <!-- ================= CONFIGURACIÓ ================= -->
+  <section class="panel config no-print">
+    <h2>⚙️ Configuració de la sessió</h2>
+    <div class="grid cols-3">
+      <div>
+        <label for="lang">Idioma</label>
+        <select id="lang">
+          <option value="ca">Català</option>
+          <option value="es">Castellano</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div>
+        <label for="level">Nivell</label>
+        <select id="level">
+          <option value="mitja">Cicle mitjà (3r–4t)</option>
+          <option value="superior">Cicle superior (5è–6è)</option>
+        </select>
+      </div>
+      <div>
+        <label for="training">Entrenament bàsic</label>
+        <select id="training">
+          <option value="all">Tots (5 entrenaments)</option>
+          <option value="onepaso">1. Un pas</option>
+          <option value="twostep">2. Dos passos</option>
+          <option value="share">3. Repartiment equitatiu</option>
+          <option value="compare">4. Comparació multiplicativa</option>
+          <option value="rate">5. Taxa / raó</option>
+        </select>
+      </div>
+      <div>
+        <label for="nprobs">Problemes per entrenament</label>
+        <input type="number" id="nprobs" min="1" max="10" value="5">
+      </div>
+      <div>
+        <label for="sname">Nom de la sessió (per guardar)</label>
+        <input type="text" id="sname" placeholder="Ex.: Sessió 3r A · 12/05">
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <div class="row" style="width:100%">
+          <button class="primary" id="btnGenerate">🎲 Generar</button>
+          <button class="ghost" id="btnSave">💾 Guardar</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="btnExportJSON">⬇️ Exportar JSON</button>
+      <button class="ghost" id="btnExportTXT">📄 Exportar text</button>
+      <button class="ghost" id="btnPrint">🖨️ Imprimir</button>
+      <button class="ghost" id="btnShowAns">👁️ Mostrar/amagar solucions</button>
+    </div>
+  </section>
+
+  <!-- ================= SESSIONS GUARDADES ================= -->
+  <section class="panel no-print">
+    <h2>📚 Sessions guardades</h2>
+    <div id="sessionsList" class="sessions-list"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="btnImport">⬆️ Importar JSON</button>
+      <input type="file" id="fileImport" accept="application/json" class="hidden">
+    </div>
+  </section>
+
+  <!-- ================= PROBLEMES ================= -->
+  <section class="panel" id="output">
+    <h2 id="outputTitle">Problemes generats</h2>
+    <div id="problemsContainer"></div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   UTILITATS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[rand(0,arr.length-1)];
+const toast = msg => {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+};
+
+/* ============================================================
+   TEXTOS PER IDIOMA
+   ============================================================ */
+const TXT = {
+  ca: {
+    names: ['Anna','Biel','Clara','David','Emma','Ferran','Gina','Hugo','Iris','Jan','Laia','Marc','Nora','Oriol','Pau','Queralt','Roc','Sara','Teo','Vera'],
+    objects: ['cromos','llapis','galetes','bales','flors','llibres','caramels','figures','paperines','botons'],
+    places: ['la biblioteca','el mercat','la classe','el pati','la botiga','el taller','la granja'],
+    shops: ['una fruiteria','una papereria','una llibreria','una pastisseria','una joguina'],
+    products: ['pomes','llapis','llibres','pastissos','joguines','quaderns'],
+    prices: ['€','€','€'],
+    animals: ['ocells','peixos','conills','tortugues','gatets'],
+    transport: ['km','km','km'],
+    time: ['minuts','minuts','hores']
+  },
+  es: {
+    names: ['Ana','Biel','Clara','David','Emma','Ferran','Gina','Hugo','Iris','Jan','Laia','Marc','Nora','Oriol','Pau','Queralt','Roc','Sara','Teo','Vera'],
+    objects: ['cromos','lápices','galletas','canicas','flores','libros','caramelos','figuras','papelinas','botones'],
+    places: ['la biblioteca','el mercado','la clase','el patio','la tienda','el taller','la granja'],
+    shops: ['una frutería','una papelería','una librería','una pastelería','una juguetería'],
+    products: ['manzanas','lápices','libros','pasteles','juguetes','cuadernos'],
+    prices: ['€','€','€'],
+    animals: ['pájaros','peces','conejos','tortugas','gatitos'],
+    transport: ['km','km','km'],
+    time: ['minutos','minutos','horas']
+  },
+  en: {
+    names: ['Anna','Biel','Clara','David','Emma','Ferran','Gina','Hugo','Iris','Jan','Laia','Marc','Nora','Oriol','Pau','Queralt','Roc','Sara','Teo','Vera'],
+    objects: ['stickers','pencils','cookies','marbles','flowers','books','candies','figures','wrappers','buttons'],
+    places: ['the library','the market','the classroom','the playground','the shop','the workshop','the farm'],
+    shops: ['a fruit shop','a stationery shop','a bookshop','a bakery','a toy shop'],
+    products: ['apples','pencils','books','cakes','toys','notebooks'],
+    prices: ['€','€','€'],
+    animals: ['birds','fish','rabbits','turtles','kittens'],
+    transport: ['km','km','km'],
+    time: ['minutes','minutes','hours']
+  }
+};
+
+/* ============================================================
+   PLANTILLES DE PROBLEMES
+   Cada funció retorna {statement, answer, steps, kind}
+   ============================================================ */
+const P = {
+
+  /* ---------- 1. UN PAS ---------- */
+  onepaso: {
+    mitja: {
+      ca: [
+        () => { const a=rand(12,40), b=rand(5,20); return {stmt:`${pick(TXT.ca.names)} té ${a} ${pick(TXT.ca.objects)} i en rep ${b} més. Quants en té en total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; },
+        () => { const a=rand(30,90), b=rand(10,25); return {stmt:`A ${pick(TXT.ca.places)} hi havia ${a} ${pick(TXT.ca.objects)} i se n'han venut ${b}. Quants en queden?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; },
+        () => { const a=rand(3,9), b=rand(4,9); return {stmt:`Cada caixa té ${a} ${pick(TXT.ca.objects)}. Quants n'hi ha en ${b} caixes?`, ans:a*b, steps:`${a} × ${b} = ${a*b}`}; },
+        () => { const b=rand(2,6), r=rand(3,9), a=b*r; return {stmt:`Es reparteixen ${a} ${pick(TXT.ca.objects)} entre ${b} nens per igual. Quants en toca a cadascun?`, ans:r, steps:`${a} ÷ ${b} = ${r}`}; },
+        () => { const a=rand(15,60), b=rand(5,15); return {stmt:`${pick(TXT.ca.names)} ha llegit ${a} pàgines i encara li'n falten ${b}. Quantes pàgines té el llibre?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; }
+      ],
+      es: [
+        () => { const a=rand(12,40), b=rand(5,20); return {stmt:`${pick(TXT.es.names)} tiene ${a} ${pick(TXT.es.objects)} y recibe ${b} más. ¿Cuántos tiene en total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; },
+        () => { const a=rand(30,90), b=rand(10,25); return {stmt:`En ${pick(TXT.es.places)} había ${a} ${pick(TXT.es.objects)} y se han vendido ${b}. ¿Cuántos quedan?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; },
+        () => { const a=rand(3,9), b=rand(4,9); return {stmt:`Cada caja tiene ${a} ${pick(TXT.es.objects)}. ¿Cuántos hay en ${b} cajas?`, ans:a*b, steps:`${a} × ${b} = ${a*b}`}; },
+        () => { const b=rand(2,6), r=rand(3,9), a=b*r; return {stmt:`Se reparten ${a} ${pick(TXT.es.objects)} entre ${b} niños por igual. ¿Cuántos le tocan a cada uno?`, ans:r, steps:`${a} ÷ ${b} = ${r}`}; },
+        () => { const a=rand(15,60), b=rand(5,15); return {stmt:`${pick(TXT.es.names)} ha leído ${a} páginas y aún le faltan ${b}. ¿Cuántas páginas tiene el libro?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; }
+      ],
+      en: [
+        () => { const a=rand(12,40), b=rand(5,20); return {stmt:`${pick(TXT.en.names)} has ${a} ${pick(TXT.en.objects)} and gets ${b} more. How many does he/she have in total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; },
+        () => { const a=rand(30,90), b=rand(10,25); return {stmt:`At ${pick(TXT.en.places)} there were ${a} ${pick(TXT.en.objects)} and ${b} were sold. How many are left?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; },
+        () => { const a=rand(3,9), b=rand(4,9); return {stmt:`Each box has ${a} ${pick(TXT.en.objects)}. How many are there in ${b} boxes?`, ans:a*b, steps:`${a} × ${b} = ${a*b}`}; },
+        () => { const b=rand(2,6), r=rand(3,9), a=b*r; return {stmt:`${a} ${pick(TXT.en.objects)} are shared equally among ${b} children. How many does each child get?`, ans:r, steps:`${a} ÷ ${b} = ${r}`}; },
+        () => { const a=rand(15,60), b=rand(5,15); return {stmt:`${pick(TXT.en.names)} has read ${a} pages and still has ${b} left. How many pages does the book have?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; }
+      ]
+    },
+    superior: {
+      ca: [
+        () => { const a=rand(120,480), b=rand(45,180); return {stmt:`Un tren recorre ${a} km i després ${b} km més. Quants km ha recorregut en total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; },
+        () => { const a=rand(250,900), b=rand(80,240); return {stmt:`Una biblioteca tenia ${a} llibres i se n'han prestat ${b}. Quants llibres queden?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; },
+        () => { const a=rand(12,25), b=rand(12,25); return {stmt:`Un estadi té ${a} files amb ${b} seients cada fila. Quants seients té en total?`, ans:a*b, steps:`${a} × ${b} = ${a*b}`}; },
+        () => { const b=rand(6,12), r=rand(15,40), a=b*r; return {stmt:`Es reparteixen ${a} euros entre ${b} germans per igual. Quants euros rep cada un?`, ans:r, steps:`${a} ÷ ${b} = ${r}`}; },
+        () => { const a=rand(300,800), b=rand(120,290); return {stmt:`Un dipòsit té ${a} litres d'aigua i se n'han gastat ${b}. Quants litres queden?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; }
+      ],
+      es: [
+        () => { const a=rand(120,480), b=rand(45,180); return {stmt:`Un tren recorre ${a} km y después ${b} km más. ¿Cuántos km ha recorrido en total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; },
+        () => { const a=rand(250,900), b=rand(80,240); return {stmt:`Una biblioteca tenía ${a} libros y se han prestado ${b}. ¿Cuántos libros quedan?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; },
+        () => { const a=rand(12,25), b=rand(12,25); return {stmt:`Un estadio tiene ${a} filas con ${b} asientos cada fila. ¿Cuántos asientos tiene en total?`, ans:a*b, steps:`${a} × ${b} = ${a*b}`}; },
+        () => { const b=rand(6,12), r=rand(15,40), a=b*r; return {stmt:`Se reparten ${a} euros entre ${b} hermanos por igual. ¿Cuántos euros recibe cada uno?`, ans:r, steps:`${a} ÷ ${b} = ${r}`}; },
+        () => { const a=rand(300,800), b=rand(120,290); return {stmt:`Un depósito tiene ${a} litros de agua y se han gastado ${b}. ¿Cuántos litros quedan?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; }
+      ],
+      en: [
+        () => { const a=rand(120,480), b=rand(45,180); return {stmt:`A train travels ${a} km and then ${b} km more. How many km has it travelled in total?`, ans:a+b, steps:`${a} + ${b} = ${a+b}`}; },
+        () => { const a=rand(250,900), b=rand(80,240); return {stmt:`A library had ${a} books and ${b} were lent out. How many books are left?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; },
+        () => { const a=rand(12,25), b=rand(12,25); return {stmt:`A stadium has ${a} rows with ${b} seats each. How many seats are there in total?`, ans:a*b, steps:`${a} × ${b} = ${a*b}`}; },
+        () => { const b=rand(6,12), r=rand(15,40), a=b*r; return {stmt:`${a} euros are shared equally among ${b} siblings. How many euros does each one get?`, ans:r, steps:`${a} ÷ ${b} = ${r}`}; },
+        () => { const a=rand(300,800), b=rand(120,290); return {stmt:`A tank has ${a} litres of water and ${b} have been used. How many litres are left?`, ans:a-b, steps:`${a} − ${b} = ${a-b}`}; }
+      ]
+    }
+  },
+
+  /* ---------- 2. DOS PASSOS ---------- */
+  twostep: {
+    mitja: {
+      ca: [
+        () => { const a=rand(20,50), b=rand(5,15), c=rand(3,8); return {stmt:`${pick(TXT.ca.names)} té ${a} ${pick(TXT.ca.objects)}, en rep ${b} més i després en regala ${c}. Quants en té?`, ans:a+b-c, steps:`${a}+${b}=${a+b}; ${a+b}−${c}=${a+b-c}`}; },
+        () => { const a=rand(4,8), b=rand(5,9), c=rand(2,5); return {stmt:`Hi ha ${a} caixes amb ${b} ${pick(TXT.ca.objects)} cada una. Se'n treuen ${c}. Quants en queden?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`}; },
+        () => { const a=rand(3,6), b=rand(4,7), c=rand(2,4); return {stmt:`${pick(TXT.ca.names)} compra ${a} paquets de ${b} ${pick(TXT.ca.objects)} i ${c} ${pick(TXT.ca.objects)} solts. Quants n'ha comprat?`, ans:a*b+c, steps:`${a}×${b}=${a*b}; ${a*b}+${c}=${a*b+c}`}; },
+        () => { const a=rand(30,60), b=rand(10,20), c=rand(2,5); return {stmt:`Un autobús porta ${a} passatgers. A la primera parada baixen ${b} i a la segona en baixen ${c}. Quants queden?`, ans:a-b-c, steps:`${a}−${b}=${a-b}; ${a-b}−${c}=${a-b-c}`}; },
+        () => { const a=rand(6,10), b=rand(3,6), c=rand(2,4); return {stmt:`${pick(TXT.ca.names)} té ${a} euros, en gasta ${b} i després en rep ${c}. Quants euros té?`, ans:a-b+c, steps:`${a}−${b}=${a-b}; ${a-b}+${c}=${a-b+c}`}; }
+      ],
+      es: [
+        () => { const a=rand(20,50), b=rand(5,15), c=rand(3,8); return {stmt:`${pick(TXT.es.names)} tiene ${a} ${pick(TXT.es.objects)}, recibe ${b} más y después regala ${c}. ¿Cuántos tiene?`, ans:a+b-c, steps:`${a}+${b}=${a+b}; ${a+b}−${c}=${a+b-c}`}; },
+        () => { const a=rand(4,8), b=rand(5,9), c=rand(2,5); return {stmt:`Hay ${a} cajas con ${b} ${pick(TXT.es.objects)} cada una. Se quitan ${c}. ¿Cuántos quedan?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`}; },
+        () => { const a=rand(3,6), b=rand(4,7), c=rand(2,4); return {stmt:`${pick(TXT.es.names)} compra ${a} paquetes de ${b} ${pick(TXT.es.objects)} y ${c} ${pick(TXT.es.objects)} sueltos. ¿Cuántos ha comprado?`, ans:a*b+c, steps:`${a}×${b}=${a*b}; ${a*b}+${c}=${a*b+c}`}; },
+        () => { const a=rand(30,60), b=rand(10,20), c=rand(2,5); return {stmt:`Un autobús lleva ${a} pasajeros. En la primera parada bajan ${b} y en la segunda bajan ${c}. ¿Cuántos quedan?`, ans:a-b-c, steps:`${a}−${b}=${a-b}; ${a-b}−${c}=${a-b-c}`}; },
+        () => { const a=rand(6,10), b=rand(3,6), c=rand(2,4); return {stmt:`${pick(TXT.es.names)} tiene ${a} euros, gasta ${b} y después recibe ${c}. ¿Cuántos euros tiene?`, ans:a-b+c, steps:`${a}−${b}=${a-b}; ${a-b}+${c}=${a-b+c}`}; }
+      ],
+      en: [
+        () => { const a=rand(20,50), b=rand(5,15), c=rand(3,8); return {stmt:`${pick(TXT.en.names)} has ${a} ${pick(TXT.en.objects)}, gets ${b} more and then gives away ${c}. How many does he/she have?`, ans:a+b-c, steps:`${a}+${b}=${a+b}; ${a+b}−${c}=${a+b-c}`}; },
+        () => { const a=rand(4,8), b=rand(5,9), c=rand(2,5); return {stmt:`There are ${a} boxes with ${b} ${pick(TXT.en.objects)} each. ${c} are taken out. How many are left?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`}; },
+        () => { const a=rand(3,6), b=rand(4,7), c=rand(2,4); return {stmt:`${pick(TXT.en.names)} buys ${a} packs of ${b} ${pick(TXT.en.objects)} and ${c} loose ${pick(TXT.en.objects)}. How many has he/she bought?`, ans:a*b+c, steps:`${a}×${b}=${a*b}; ${a*b}+${c}=${a*b+c}`}; },
+        () => { const a=rand(30,60), b=rand(10,20), c=rand(2,5); return {stmt:`A bus carries ${a} passengers. At the first stop ${b} get off and at the second ${c} get off. How many are left?`, ans:a-b-c, steps:`${a}−${b}=${a-b}; ${a-b}−${c}=${a-b-c}`}; },
+        () => { const a=rand(6,10), b=rand(3,6), c=rand(2,4); return {stmt:`${pick(TXT.en.names)} has ${a} euros, spends ${b} and then gets ${c}. How many euros does he/she have?`, ans:a-b+c, steps:`${a}−${b}=${a-b}; ${a-b}+${c}=${a-b+c}`}; }
+      ]
+    },
+    superior: {
+      ca: [
+        () => { const a=rand(8,12), b=rand(20,40), c=rand(15,35); return {stmt:`Una escola té ${a} classes amb ${b} alumnes cada una. ${c} alumnes han faltat. Quants alumnes hi ha avui?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`}; },
+        () => { const a=rand(5,9), b=rand(12,20), c=rand(3,6); return {stmt:`Es compren ${a} capses de ${b} ${pick(TXT.ca.objects)} i es reparteixen entre ${c} nens. Quants en toca a cada un?`, ans:Math.round(a*b/c), steps:`${a}×${b}=${a*b}; ${a*b}÷${c}=${Math.round(a*b/c)}`}; },
+        () => { const a=rand(40,80), b=rand(15,25), c=rand(10,20); return {stmt:`Un dipòsit té ${a} litres, se n'afegeixen ${b} i després es treuen ${c}. Quants litres queden?`, ans:a+b-c, steps:`${a}+${b}=${a+b}; ${a+b}−${c}=${a+b-c}`}; },
+        () => { const a=rand(6,10), b=rand(3,5), c=rand(2,4); return {stmt:`${pick(TXT.ca.names)} compra ${a} llibres a ${b} € cada un i paga amb un bitllet de ${a*b+c} €. Quant canvi rep?`, ans:c, steps:`${a}×${b}=${a*b}; ${a*b+c}−${a*b}=${c}`}; },
+        () => { const a=rand(12,18), b=rand(4,7), c=rand(3,6); return {stmt:`Hi ha ${a} files de ${b} cadires. Es fan ${c} files més iguals. Quantes cadires hi ha en total?`, ans:(a+c)*b, steps:`${a}+${c}=${a+c}; ${a+c}×${b}=${(a+c)*b}`}; }
+      ],
+      es: [
+        () => { const a=rand(8,12), b=rand(20,40), c=rand(15,35); return {stmt:`Una escuela tiene ${a} clases con ${b} alumnos cada una. ${c} alumnos han faltado. ¿Cuántos alumnos hay hoy?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`}; },
+        () => { const a=rand(5,9), b=rand(12,20), c=rand(3,6); return {stmt:`Se compran ${a} cajas de ${b} ${pick(TXT.es.objects)} y se reparten entre ${c} niños. ¿Cuántos le tocan a cada uno?`, ans:Math.round(a*b/c), steps:`${a}×${b}=${a*b}; ${a*b}÷${c}=${Math.round(a*b/c)}`}; },
+        () => { const a=rand(40,80), b=rand(15,25), c=rand(10,20); return {stmt:`Un depósito tiene ${a} litros, se añaden ${b} y después se quitan ${c}. ¿Cuántos litros quedan?`, ans:a+b-c, steps:`${a}+${b}=${a+b}; ${a+b}−${c}=${a+b-c}`}; },
+        () => { const a=rand(6,10), b=rand(3,5), c=rand(2,4); return {stmt:`${pick(TXT.es.names)} compra ${a} libros a ${b} € cada uno y paga con un billete de ${a*b+c} €. ¿Cuánto cambio recibe?`, ans:c, steps:`${a}×${b}=${a*b}; ${a*b+c}−${a*b}=${c}`}; },
+        () => { const a=rand(12,18), b=rand(4,7), c=rand(3,6); return {stmt:`Hay ${a} filas de ${b} sillas. Se hacen ${c} filas más iguales. ¿Cuántas sillas hay en total?`, ans:(a+c)*b, steps:`${a}+${c}=${a+c}; ${a+c}×${b}=${(a+c)*b}`}; }
+      ],
+      en: [
+        () => { const a=rand(8,12), b=rand(20,40), c=rand(15,35); return {stmt:`A school has ${a} classes with ${b} students each. ${c} students are absent. How many students are there today?`, ans:a*b-c, steps:`${a}×${b}=${a*b}; ${a*b}−${c}=${a*b-c}`}; },
+        () => { const a=rand(5,9), b=rand(12,20), c=rand(3,6); return {stmt:`${a} boxes of ${b} ${pick(TXT.en.objects)} are bought and shared among ${c} children. How many does each child get?`, ans:Math.round(a*b/c), steps:`${a}×${b}=${a*b}; ${a*b}÷${c}=${Math.round(a*b/c)}`}; },
+        () => { const a=rand(40,80), b=rand(15,25), c=rand(10,20); return {stmt:`A tank has ${a} litres, ${b} are added and then ${c} are removed. How many litres are left?`, ans:a+b-c, steps:`${a}+${b}=${a+b}; ${a+b}−${c}=${a+b-c}`}; },
+        () => { const a=rand(6,10), b=rand(3,5), c=rand(2,4); return {stmt:`${pick(TXT.en.names)} buys ${a} books at ${b} € each and pays with a ${a*b+c} € note. How much change does he/she get?`, ans:c, steps:`${a}×${b}=${a*b}; ${a*b+c}−${a*b}=${c}`}; },
+        () => { const a=rand(12,18), b=rand(4,7), c=rand(3,6); return {stmt:`There are ${a} rows of ${b} chairs. ${c} more identical rows are added. How many chairs are there in total?`, ans:(a+c)*b, steps:`${a}+${c}=${a+c}; ${a+c}×${b}=${(a+c)*b}`}; }
+      ]
+    }
+  },
+
+  /* ---------- 3. REPARTIMENT EQUITATIU ---------- */
+  share: {
+    mitja: {
+      ca: [
+        () => { const g=rand(3,6), r=rand(4,9), t=g*r; return {stmt:`Es reparteixen ${t} ${pick(TXT.ca.objects)} entre ${g} nens per igual. Quants en toca a cada un?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,7), r=rand(5,9), t=g*r; return {stmt:`${t} galetes es posen en ${g} plats amb el mateix nombre a cada plat. Quantes galetes hi ha en cada plat?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(3,5), r=rand(6,10), t=g*r; return {stmt:`Un mestre té ${t} llapis i els dóna a ${g} alumnes per igual. Quants llapis rep cada alumne?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,8), r=rand(3,7), t=g*r; return {stmt:`Hi ha ${t} flors i es fan ${g} ramets iguals. Quantes flors té cada ramet?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(2,5), r=rand(8,12), t=g*r; return {stmt:`${t} cromos es reparteixen entre ${g} amics. Quants cromos rep cada amic?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; }
+      ],
+      es: [
+        () => { const g=rand(3,6), r=rand(4,9), t=g*r; return {stmt:`Se reparten ${t} ${pick(TXT.es.objects)} entre ${g} niños por igual. ¿Cuántos le tocan a cada uno?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,7), r=rand(5,9), t=g*r; return {stmt:`${t} galletas se ponen en ${g} platos con el mismo número en cada plato. ¿Cuántas galletas hay en cada plato?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(3,5), r=rand(6,10), t=g*r; return {stmt:`Un maestro tiene ${t} lápices y los da a ${g} alumnos por igual. ¿Cuántos lápices recibe cada alumno?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,8), r=rand(3,7), t=g*r; return {stmt:`Hay ${t} flores y se hacen ${g} ramos iguales. ¿Cuántas flores tiene cada ramo?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(2,5), r=rand(8,12), t=g*r; return {stmt:`${t} cromos se reparten entre ${g} amigos. ¿Cuántos cromos recibe cada amigo?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; }
+      ],
+      en: [
+        () => { const g=rand(3,6), r=rand(4,9), t=g*r; return {stmt:`${t} ${pick(TXT.en.objects)} are shared equally among ${g} children. How many does each child get?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,7), r=rand(5,9), t=g*r; return {stmt:`${t} cookies are put on ${g} plates with the same number on each plate. How many cookies are there on each plate?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(3,5), r=rand(6,10), t=g*r; return {stmt:`A teacher has ${t} pencils and gives them to ${g} students equally. How many pencils does each student get?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,8), r=rand(3,7), t=g*r; return {stmt:`There are ${t} flowers and ${g} equal bunches are made. How many flowers are in each bunch?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(2,5), r=rand(8,12), t=g*r; return {stmt:`${t} stickers are shared among ${g} friends. How many stickers does each friend get?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; }
+      ]
+    },
+    superior: {
+      ca: [
+        () => { const g=rand(6,12), r=rand(8,15), t=g*r; return {stmt:`Una escola reparteix ${t} fulls entre ${g} classes per igual. Quants fulls rep cada classe?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(5,9), r=rand(12,20), t=g*r; return {stmt:`${t} kg de pomes es posen en ${g} caixes iguals. Quants kg hi ha en cada caixa?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,8), r=rand(15,25), t=g*r; return {stmt:`${t} € es reparteixen entre ${g} germans per igual. Quants euros rep cada un?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(6,10), r=rand(10,18), t=g*r; return {stmt:`Un autobús fa ${g} viatges i transporta ${t} persones en total, sempre igual. Quantes persones porta per viatge?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(5,8), r=rand(20,30), t=g*r; return {stmt:`${t} litres d'aigua es reparteixen en ${g} dipòsits iguals. Quants litres hi ha en cada dipòsit?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; }
+      ],
+      es: [
+        () => { const g=rand(6,12), r=rand(8,15), t=g*r; return {stmt:`Una escuela reparte ${t} hojas entre ${g} clases por igual. ¿Cuántas hojas recibe cada clase?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(5,9), r=rand(12,20), t=g*r; return {stmt:`${t} kg de manzanas se ponen en ${g} cajas iguales. ¿Cuántos kg hay en cada caja?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,8), r=rand(15,25), t=g*r; return {stmt:`${t} € se reparten entre ${g} hermanos por igual. ¿Cuántos euros recibe cada uno?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(6,10), r=rand(10,18), t=g*r; return {stmt:`Un autobús hace ${g} viajes y transporta ${t} personas en total, siempre igual. ¿Cuántas personas lleva por viaje?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(5,8), r=rand(20,30), t=g*r; return {stmt:`${t} litros de agua se reparten en ${g} depósitos iguales. ¿Cuántos litros hay en cada depósito?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; }
+      ],
+      en: [
+        () => { const g=rand(6,12), r=rand(8,15), t=g*r; return {stmt:`A school shares ${t} sheets among ${g} classes equally. How many sheets does each class get?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(5,9), r=rand(12,20), t=g*r; return {stmt:`${t} kg of apples are put into ${g} equal boxes. How many kg are in each box?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(4,8), r=rand(15,25), t=g*r; return {stmt:`${t} € are shared equally among ${g} siblings. How many euros does each one get?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(6,10), r=rand(10,18), t=g*r; return {stmt:`A bus makes ${g} trips and carries ${t} people in total, always the same. How many people does it carry per trip?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; },
+        () => { const g=rand(5,8), r=rand(20,30), t=g*r; return {stmt:`${t} litres of water are shared among ${g} equal tanks. How many litres are in each tank?`, ans:r, steps:`${t} ÷ ${g} = ${r}`}; }
+      ]
+    }
+  },
+
+  /* ---------- 4. COMPARACIÓ MULTIPLICATIVA ---------- */
+  compare: {
+    mitja: {
+      ca: [
+        () => { const b=rand(4,9), k=rand(2,4), a=b*k; return {stmt:`${pick(TXT.ca.names)} té ${a} ${pick(TXT.ca.objects)} i ${pick(TXT.ca.names)} en té ${b}. Quantes vegades més en té el primer?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(3,8), k=rand(2,5), a=b*k; return {stmt:`Un arbre té ${b} pomes i un altre en té ${k} vegades més. Quantes pomes té el segon?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(5,10), k=rand(2,3), a=b*k; return {stmt:`${pick(TXT.ca.names)} ha llegit ${a} pàgines i ${pick(TXT.ca.names)} n'ha llegit ${b}. Quantes vegades més ha llegit el primer?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(4,7), k=rand(3,4), a=b*k; return {stmt:`Un cotxe fa ${b} km i una moto en fa ${k} vegades més. Quants km fa la moto?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(6,12), k=rand(2,4), a=b*k; return {stmt:`Hi ha ${b} ${pick(TXT.ca.animals)} i ${a} ${pick(TXT.ca.animals)}. Quantes vegades més n'hi ha del segon grup?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; }
+      ],
+      es: [
+        () => { const b=rand(4,9), k=rand(2,4), a=b*k; return {stmt:`${pick(TXT.es.names)} tiene ${a} ${pick(TXT.es.objects)} y ${pick(TXT.es.names)} tiene ${b}. ¿Cuántas veces más tiene el primero?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(3,8), k=rand(2,5), a=b*k; return {stmt:`Un árbol tiene ${b} manzanas y otro tiene ${k} veces más. ¿Cuántas manzanas tiene el segundo?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(5,10), k=rand(2,3), a=b*k; return {stmt:`${pick(TXT.es.names)} ha leído ${a} páginas y ${pick(TXT.es.names)} ha leído ${b}. ¿Cuántas veces más ha leído el primero?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(4,7), k=rand(3,4), a=b*k; return {stmt:`Un coche hace ${b} km y una moto hace ${k} veces más. ¿Cuántos km hace la moto?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(6,12), k=rand(2,4), a=b*k; return {stmt:`Hay ${b} ${pick(TXT.es.animals)} y ${a} ${pick(TXT.es.animals)}. ¿Cuántas veces más hay del segundo grupo?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; }
+      ],
+      en: [
+        () => { const b=rand(4,9), k=rand(2,4), a=b*k; return {stmt:`${pick(TXT.en.names)} has ${a} ${pick(TXT.en.objects)} and ${pick(TXT.en.names)} has ${b}. How many times more does the first one have?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(3,8), k=rand(2,5), a=b*k; return {stmt:`One tree has ${b} apples and another has ${k} times more. How many apples does the second tree have?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(5,10), k=rand(2,3), a=b*k; return {stmt:`${pick(TXT.en.names)} has read ${a} pages and ${pick(TXT.en.names)} has read ${b}. How many times more has the first read?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(4,7), k=rand(3,4), a=b*k; return {stmt:`A car goes ${b} km and a motorbike goes ${k} times more. How many km does the motorbike go?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(6,12), k=rand(2,4), a=b*k; return {stmt:`There are ${b} ${pick(TXT.en.animals)} and ${a} ${pick(TXT.en.animals)}. How many times more are there in the second group?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; }
+      ]
+    },
+    superior: {
+      ca: [
+        () => { const b=rand(15,30), k=rand(2,4), a=b*k; return {stmt:`Una biblioteca té ${a} llibres i una altra en té ${b}. Quantes vegades més llibres té la primera?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(12,25), k=rand(3,5), a=b*k; return {stmt:`Un tren recorre ${b} km i un avió ${k} vegades més. Quants km recorre l'avió?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(20,40), k=rand(2,3), a=b*k; return {stmt:`${pick(TXT.ca.names)} estalvia ${a} € i ${pick(TXT.ca.names)} ${b} €. Quantes vegades més ha estalviat el primer?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(10,20), k=rand(4,6), a=b*k; return {stmt:`Una granja té ${b} gallines i ${k} vegades més conills. Quants conills té?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(8,15), k=rand(3,5), a=b*k; return {stmt:`Un dipòsit té ${b} litres i un altre ${a} litres. Quantes vegades més capacitat té el segon?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; }
+      ],
+      es: [
+        () => { const b=rand(15,30), k=rand(2,4), a=b*k; return {stmt:`Una biblioteca tiene ${a} libros y otra tiene ${b}. ¿Cuántas veces más libros tiene la primera?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(12,25), k=rand(3,5), a=b*k; return {stmt:`Un tren recorre ${b} km y un avión ${k} veces más. ¿Cuántos km recorre el avión?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(20,40), k=rand(2,3), a=b*k; return {stmt:`${pick(TXT.es.names)} ahorra ${a} € y ${pick(TXT.es.names)} ${b} €. ¿Cuántas veces más ha ahorrado el primero?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(10,20), k=rand(4,6), a=b*k; return {stmt:`Una granja tiene ${b} gallinas y ${k} veces más conejos. ¿Cuántos conejos tiene?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(8,15), k=rand(3,5), a=b*k; return {stmt:`Un depósito tiene ${b} litros y otro ${a} litros. ¿Cuántas veces más capacidad tiene el segundo?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; }
+      ],
+      en: [
+        () => { const b=rand(15,30), k=rand(2,4), a=b*k; return {stmt:`One library has ${a} books and another has ${b}. How many times more books does the first one have?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(12,25), k=rand(3,5), a=b*k; return {stmt:`A train travels ${b} km and a plane ${k} times more. How many km does the plane travel?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(20,40), k=rand(2,3), a=b*k; return {stmt:`${pick(TXT.en.names)} saves ${a} € and ${pick(TXT.en.names)} ${b} €. How many times more has the first saved?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; },
+        () => { const b=rand(10,20), k=rand(4,6), a=b*k; return {stmt:`A farm has ${b} hens and ${k} times more rabbits. How many rabbits does it have?`, ans:a, steps:`${b} × ${k} = ${a}`}; },
+        () => { const b=rand(8,15), k=rand(3,5), a=b*k; return {stmt:`One tank has ${b} litres and another ${a} litres. How many times more capacity does the second one have?`, ans:k, steps:`${a} ÷ ${b} = ${k}`}; }
+      ]
+    }
+  },
+
+  /* ---------- 5. TAXA / RAÓ ---------- */
+  rate: {
+    mitja: {
+      ca: [
+        () => { const p=rand(2,5), q=rand(3,8), t=p*q; return {stmt:`Un kg de pomes costa ${p} €. Quant costen ${q} kg?`, ans:t, steps:`${p} × ${q} = ${t} €`}; },
+        () => { const p=rand(2,4), q=rand(4,8), t=p*q; return {stmt:`${q} kg de pomes costen ${t} €. Quant costa 1 kg?`, ans:p, steps:`${t} ÷ ${q} = ${p} €`}; },
+        () => { const v=rand(4,8), t=rand(2,5), d=v*t; return {stmt:`Un ciclista va a ${v} km/h durant ${t} hores. Quants km recorre?`, ans:d, steps:`${v} × ${t} = ${d} km`}; },
+        () => { const v=rand(5,9), t=rand(2,4), d=v*t; return {stmt:`Un cotxe recorre ${d} km en ${t} hores. Quants km fa per hora?`, ans:v, steps:`${d} ÷ ${t} = ${v} km/h`}; },
+        () => { const p=rand(3,6), q=rand(2,5), t=p*q; return {stmt:`Un llapis costa ${p} €. Quant costen ${q} llapis?`, ans:t, steps:`${p} × ${q} = ${t} €`}; }
+      ],
+      es: [
+        () => { const p=rand(2,5), q=rand(3,8), t=p*q; return {stmt:`Un kg de manzanas cuesta ${p} €. ¿Cuánto cuestan ${q} kg?`, ans:t, steps:`${p} × ${q} = ${t} €`}; },
+        () => { const p=rand(2,4), q=rand(4,8), t=p*q; return {stmt:`${q} kg de manzanas cuestan ${t} €. ¿Cuánto cuesta 1 kg?`, ans:p, steps:`${t} ÷ ${q} = ${p} €`}; },
+        () => { const v=rand(4,8), t=rand(2,5), d=v*t; return {stmt:`Un ciclista va a ${v} km/h durante ${t} horas. ¿Cuántos km recorre?`, ans:d, steps:`${v} × ${t} = ${d} km`}; },
+        () => { const v=rand(5,9), t=rand(2,4), d=v*t; return {stmt:`Un coche recorre ${d} km en ${t} horas. ¿Cuántos km hace por hora?`, ans:v, steps:`${d} ÷ ${t} = ${v} km/h`}; },
+        () => { const p=rand(3,6), q=rand(2,5), t=p*q; return {stmt:`Un lápiz cuesta ${p} €. ¿Cuánto cuestan ${q} lápices?`, ans:t, steps:`${p} × ${q} = ${t} €`}; }
+      ],
+      en: [
+        () => { const p=rand(2,5), q=rand(3,8), t=p*q; return {stmt:`One kg of apples costs ${p} €. How much do ${q} kg cost?`, ans:t, steps:`${p} × ${q} = ${t} €`}; },
+        () => { const p=rand(2,4), q=rand(4,8), t=p*q; return {stmt:`${q} kg of apples cost ${t} €. How much does 1 kg cost?`, ans:p, steps:`${t} ÷ ${q} = ${p} €`}; },
+        () => { const v=rand(4,8), t=rand(2,5), d=v*t; return {stmt:`A cyclist rides at ${v} km/h for ${t} hours. How many km does he/she cover?`, ans:d, steps:`${v} × ${t} = ${d} km`}; },
+        () => { const v=rand(5,9), t=rand(2,4), d=v*t; return {stmt:`A car covers ${d} km in ${t} hours. How many km per hour does it do?`, ans:v, steps:`${d} ÷ ${t} = ${v} km/h`}; },
+        () => { const p=rand(3,6), q=rand(2,5), t=p*q; return {stmt:`One pencil costs ${p} €. How much do ${q} pencils cost?`, ans:t, steps:`${p} × ${q} = ${t} €`}; }
+      ]
+    },
+    superior: {
+      ca: [
+        () => { const p=rand(3,8), q=rand(5,12), t=p*q; return {stmt:`Un kg de peres costa ${p} €. Quant costen ${q} kg?`, ans:t, steps:`${p} × ${q} = ${t} €`}; },
+        () => { const p=rand(3,7), q=rand(5,10), t=p*q; return {stmt:`${q} kg de peres costen ${t} €. Quant costa 1 kg?`, ans:p, steps:`${t} ÷ ${q} = ${p} €`}; },
+        () => { const v=rand(60,90), t=rand(2,5), d=v*t; return {stmt:`Un cotxe va a ${v} km/h durant ${t} hores. Quants km recorre?`, ans:d, steps:`${v} × ${t} = ${d} km`}; },
+        () => { const v=rand(50,80), t=rand(2,4), d=v*t; return {stmt:`Un tren recorre ${d} km en ${t} hores. Quina és la seva velocitat mitjana?`, ans:v, steps:`${d} ÷ ${t} = ${v} km/h`}; },
+        () => { const p=rand(4,9), q=rand(6,12), t=p*q; return {stmt:`Un quadern costa ${p} €. Quant costen ${q} quaderns?`, ans:t, steps:`${p} × ${q} = ${t} €`}; }
+      ],
+      es: [
+        () => { const p=rand(3,8), q=rand(5,12), t=p*q; return {stmt:`Un kg de peras cuesta ${p} €. ¿Cuánto cuestan ${q} kg?`, ans:t, steps:`${p} × ${q} = ${t} €`}; },
+        () => { const p=rand(3,7), q=rand(5,10), t=p*q; return {stmt:`${q} kg de peras cuestan ${t} €. ¿Cuánto cuesta 1 kg?`, ans:p, steps:`${t} ÷ ${q} = ${p} €`}; },
+        () => { const v=rand(60,90), t=rand(2,5), d=v*t; return {stmt:`Un coche va a ${v} km/h durante ${t} horas. ¿Cuántos km recorre?`, ans:d, steps:`${v} × ${t} = ${d} km`}; },
+        () => { const v=rand(50,80), t=rand(2,4), d=v*t; return {stmt:`Un tren recorre ${d} km en ${t} horas. ¿Cuál es su velocidad media?`, ans:v, steps:`${d} ÷ ${t} = ${v} km/h`}; },
+        () => { const p=rand(4,9), q=rand(6,12), t=p*q; return {stmt:`Un cuaderno cuesta ${p} €. ¿Cuánto cuestan ${q} cuadernos?`, ans:t, steps:`${p} × ${q} = ${t} €`}; }
+      ],
+      en: [
+        () => { const p=rand(3,8), q=rand(5,12), t=p*q; return {stmt:`One kg of pears costs ${p} €. How much do ${q} kg cost?`, ans:t, steps:`${p} × ${q} = ${t} €`}; },
+        () => { const p=rand(3,7), q=rand(5,10), t=p*q; return {stmt:`${q} kg of pears cost ${t} €. How much does 1 kg cost?`, ans:p, steps:`${t} ÷ ${q} = ${p} €`}; },
+        () => { const v=rand(60,90), t=rand(2,5), d=v*t; return {stmt:`A car drives at ${v} km/h for ${t} hours. How many km does it cover?`, ans:d, steps:`${v} × ${t} = ${d} km`}; },
+        () => { const v=rand(50,80), t=rand(2,4), d=v*t; return {stmt:`A train covers ${d} km in ${t} hours. What is its average speed?`, ans:v, steps:`${d} ÷ ${t} = ${v} km/h`}; },
+        () => { const p=rand(4,9), q=rand(6,12), t=p*q; return {stmt:`One notebook costs ${p} €. How much do ${q} notebooks cost?`, ans:t, steps:`${p} × ${q} = ${t} €`}; }
+      ]
+    }
+  }
+};
+
+/* ============================================================
+   NOMS DELS ENTRENAMENTS
+   ============================================================ */
+const TRAININGS = {
+  onepaso:  { ca:'1. Un pas',                 es:'1. Un paso',                 en:'1. One step' },
+  twostep:  { ca:'2. Dos passos',             es:'2. Dos pasos',               en:'2. Two steps' },
+  share:    { ca:'3. Repartiment equitatiu',  es:'3. Reparto equitativo',      en:'3. Equal sharing' },
+  compare:  { ca:'4. Comparació multiplicativa', es:'4. Comparación multiplicativa', en:'4. Multiplicative comparison' },
+  rate:     { ca:'5. Taxa / raó',             es:'5. Tasa / razón',            en:'5. Rate / ratio' }
+};
+
+/* ============================================================
+   GENERADOR
+   ============================================================ */
+let currentProblems = []; // {training, level, lang, stmt, ans, steps}
+let showAnswers = false;
+
+function generate() {
+  const lang = $('#lang').value;
+  const level = $('#level').value;
+  const training = $('#training').value;
+  const n = Math.max(1, Math.min(10, parseInt($('#nprobs').value)||5));
+
+  const trainings = training === 'all' ? Object.keys(P) : [training];
+  const out = [];
+
+  trainings.forEach(tr => {
+    const bank = P[tr][level][lang];
+    for (let i=0; i<n; i++) {
+      const fn = pick(bank);
+      const p = fn();
+      out.push({
+        training: tr,
+        trainingName: TRAININGS[tr][lang],
+        level, lang,
+        stmt: p.stmt, ans: p.ans, steps: p.steps
+      });
+    }
+  });
+
+  currentProblems = out;
+  render();
+}
+
+function render() {
+  const lang = $('#lang').value;
+  const container = $('#problemsContainer');
+  container.innerHTML = '';
+
+  const titles = {
+    ca: `Problemes generats (${currentProblems.length})`,
+    es: `Problemas generados (${currentProblems.length})`,
+    en: `Generated problems (${currentProblems.length})`
+  };
+  $('#outputTitle').textContent = titles[lang];
+
+  const levelLabel = {
+    ca: { mitja:'Cicle mitjà', superior:'Cicle superior' },
+    es: { mitja:'Ciclo medio', superior:'Ciclo superior' },
+    en: { mitja:'Middle cycle', superior:'Upper cycle' }
+  }[lang][$('#level').value];
+
+  currentProblems.forEach((p, idx) => {
+    const div = document.createElement('div');
+    div.className = 'problem';
+    div.innerHTML = `
+      <div class="meta">
+        <span class="tag kind">${p.trainingName}</span>
+        <span class="tag level">${levelLabel}</span>
+        <span class="tag">#${idx+1}</span>
+      </div>
+      <div class="stmt">${p.stmt}</div>
+      <div class="ans ${showAnswers?'':'hidden'}">
+        <b>✓ ${p.ans}</b> · <span>${p.steps}</span>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+/* ============================================================
+   SESSIONS (localStorage)
+   ============================================================ */
+const STORAGE_KEY = 'recull_problemes_sessions_v1';
+
+function loadSessions() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveSessions(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function renderSessions() {
+  const list = loadSessions();
+  const box = $('#sessionsList');
+  box.innerHTML = '';
+  if (!list.length) {
+    box.innerHTML = '<small style="color:var(--muted)">Encara no hi ha sessions guardades.</small>';
+    return;
+  }
+  list.forEach((s, i) => {
+    const item = document.createElement('div');
+    item.className = 'session-item';
+    item.innerHTML = `
+      <div>
+        <strong>${s.name}</strong><br>
+        <small>${s.date} · ${s.problems.length} problemes · ${s.lang.toUpperCase()} · ${s.level}</small>
+      </div>
+      <div class="row">
+        <button class="ghost" data-load="${i}">Carregar</button>
+        <button class="danger" data-del="${i}">Esborrar</button>
+      </div>
+    `;
+    box.appendChild(item);
+  });
+  box.querySelectorAll('[data-load]').forEach(b => b.onclick = () => loadSession(+b.dataset.load));
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delSession(+b.dataset.del));
+}
+
+function saveSession() {
+  const name = $('#sname').value.trim() || `Sessió ${new Date().toLocaleString()}`;
+  if (!currentProblems.length) { toast('Genera problemes abans de guardar.'); return; }
+  const list = loadSessions();
+  list.push({
+    name,
+    date: new Date().toLocaleString(),
+    lang: $('#lang').value,
+    level: $('#level').value,
+    problems: currentProblems
+  });
+  saveSessions(list);
+  renderSessions();
+  toast('Sessió guardada ✔');
+}
+
+function loadSession(i) {
+  const list = loadSessions();
+  const s = list[i];
+  if (!s) return;
+  currentProblems = s.problems;
+  $('#lang').value = s.lang;
+  $('#level').value = s.level;
+  render();
+  toast(`Sessió "${s.name}" carregada`);
+}
+
+function delSession(i) {
+  const list = loadSessions();
+  if (!confirm(`Esborrar "${list[i].name}"?`)) return;
+  list.splice(i,1);
+  saveSessions(list);
+  renderSessions();
+}
+
+/* ============================================================
+   EXPORTACIONS
+   ============================================================ */
+function exportJSON() {
+  if (!currentProblems.length) { toast('Res a exportar.'); return; }
+  const data = {
+    name: $('#sname').value.trim() || 'sessio',
+    date: new Date().toISOString(),
+    lang: $('#lang').value,
+    level: $('#level').value,
+    problems: currentProblems
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${data.name.replace(/\s+/g,'_')}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('JSON exportat ✔');
+}
+
+function exportTXT() {
+  if (!currentProblems.length) { toast('Res a exportar.'); return; }
+  const lang = $('#lang').value;
+  const headers = {
+    ca: `RECULL DE PROBLEMES · ${$('#level').value==='mitja'?'Cicle mitjà':'Cicle superior'} · ${new Date().toLocaleDateString()}`,
+    es: `RECOPILACIÓN DE PROBLEMAS · ${$('#level').value==='mitja'?'Ciclo medio':'Ciclo superior'} · ${new Date().toLocaleDateString()}`,
+    en: `PROBLEM SET · ${$('#level').value==='mitja'?'Middle cycle':'Upper cycle'} · ${new Date().toLocaleDateString()}`
+  };
+  const ansLabel = { ca:'Resposta', es:'Respuesta', en:'Answer' };
+  let txt = headers[lang] + '\n' + '='.repeat(60) + '\n\n';
+  currentProblems.forEach((p,i) => {
+    txt += `#${i+1} · ${p.trainingName}\n${p.stmt}\n`;
+    if (showAnswers) txt += `${ansLabel[lang]}: ${p.ans} (${p.steps})\n`;
+    txt += '\n';
+  });
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `problemes_${$('#level').value}_${$('#lang').value}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Text exportat ✔');
+}
+
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.problems) throw new Error('Format incorrecte');
+      const list = loadSessions();
+      list.push({
+        name: data.name || 'Importada',
+        date: data.date || new Date().toLocaleString(),
+        lang: data.lang || 'ca',
+        level: data.level || 'mitja',
+        problems: data.problems
+      });
+      saveSessions(list);
+      renderSessions();
+      toast('Sessió importada ✔');
+    } catch (err) {
+      toast('Error important el JSON');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   ESDEVENIMENTS
+   ============================================================ */
+$('#btnGenerate').onclick = generate;
+$('#btnSave').onclick = saveSession;
+$('#btnExportJSON').onclick = exportJSON;
+$('#btnExportTXT').onclick = exportTXT;
+$('#btnPrint').onclick = () => window.print();
+$('#btnShowAns').onclick = () => { showAnswers = !showAnswers; render(); };
+$('#btnImport').onclick = () => $('#fileImport').click();
+$('#fileImport').onchange = e => { if (e.target.files[0]) importJSON(e.target.files[0]); };
+
+/* Inicialització */
+renderSessions();
+generate();
+</script>
+</body>
+</html>
