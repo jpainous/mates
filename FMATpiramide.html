@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piràmide numèrica · Cicle mitjà i superior</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --accent:#2563eb; --accent2:#0ea5e9; --ok:#16a34a; --err:#dc2626;
+    --warn:#d97706; --border:#e5e7eb; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(135deg,var(--accent),var(--accent2));
+         color:#fff;padding:18px;border-radius:0 0 var(--radius) var(--radius);
+         display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{margin:0 0 4px;font-size:1.25rem}
+  header p{margin:0;opacity:.92;font-size:.9rem}
+  main{max-width:1150px;margin:0 auto;padding:18px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+         padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .panel h2{margin:0 0 10px;font-size:1.05rem}
+  .grid{display:grid;gap:12px}
+  .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+  select,input[type=text],input[type=number]{
+    width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:9px;
+    font-size:.95rem;background:#fff}
+  button{cursor:pointer;border:none;border-radius:9px;padding:9px 14px;font-size:.92rem;
+         font-weight:600;transition:.15s}
+  button.primary{background:var(--accent);color:#fff}
+  button.primary:hover{background:#1d4ed8}
+  button.ghost{background:#eef2ff;color:#1e3a8a}
+  button.ghost:hover{background:#e0e7ff}
+  button.danger{background:#fee2e2;color:#991b1b}
+  button.danger:hover{background:#fecaca}
+  button.ok{background:#dcfce7;color:#166534}
+  button.ok:hover{background:#bbf7d0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;
+       background:#eef2ff;color:#3730a3;font-weight:600}
+  .hidden{display:none!important}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+         background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;
+         opacity:0;pointer-events:none;transition:.25s;z-index:9999}
+  .toast.show{opacity:1}
+
+  /* ---------- PIRÀMIDE ---------- */
+  #pyramidWrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0}
+  .pyramid-row{display:flex;justify-content:center;gap:14px}
+  .cell{width:88px;height:88px;border-radius:14px;background:#fff;
+        border:2px solid var(--border);display:flex;align-items:center;justify-content:center;
+        font-size:1.15rem;font-weight:700;color:var(--ink);
+        box-shadow:0 2px 6px rgba(0,0,0,.05);transition:.15s;position:relative}
+  .cell.fixed{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;cursor:default}
+  .cell.input{padding:0}
+  .cell.input input{width:100%;height:100%;border:none;border-radius:12px;
+                    text-align:center;font-size:1.15rem;font-weight:700;
+                    background:#fff;color:var(--ink);outline:none}
+  .cell.input input:focus{border:2px solid var(--accent);border-radius:12px}
+  .cell.input.correct{background:#dcfce7;border-color:var(--ok)}
+  .cell.input.correct input{background:#dcfce7;color:#166534}
+  .cell.input.wrong{background:#fee2e2;border-color:var(--err)}
+  .cell.input.wrong input{background:#fee2e2;color:#991b1b}
+  .cell .hint{position:absolute;top:2px;right:6px;font-size:.62rem;color:var(--muted);
+              font-weight:600}
+  .cell.top{background:#fef9c3;border-color:#facc15;color:#854d0e}
+  .cell.top.fixed{background:#fef9c3;border-color:#facc15;color:#854d0e}
+  .feedback-bar{margin-top:14px;text-align:center;font-weight:700;font-size:1rem;min-height:1.5em}
+  .feedback-bar.ok{color:var(--ok)}
+  .feedback-bar.err{color:var(--err)}
+  .op-legend{font-size:.82rem;color:var(--muted);text-align:center;margin-top:8px}
+  .op-legend code{background:#f3f4f6;padding:2px 6px;border-radius:6px;font-weight:700;color:#1e3a8a}
+
+  /* ---------- SESSIONS ---------- */
+  .sessions-list{display:grid;gap:8px}
+  .session-item{display:flex;justify-content:space-between;align-items:center;gap:8px;
+                background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+  .session-item small{color:var(--muted)}
+
+  /* ---------- CALCULADORA ---------- */
+  #calcFab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;
+           background:var(--accent);color:#fff;font-size:1.5rem;
+           box-shadow:0 6px 18px rgba(37,99,235,.4);z-index:900;
+           display:flex;align-items:center;justify-content:center;padding:0}
+  #calcFab:hover{background:#1d4ed8}
+  #calcPanel{position:fixed;right:18px;bottom:86px;width:280px;background:#fff;
+             border:1px solid var(--border);border-radius:16px;
+             box-shadow:0 12px 30px rgba(0,0,0,.18);padding:12px;z-index:901;display:none}
+  #calcPanel.show{display:block}
+  #calcDisplay{width:100%;padding:10px;font-size:1.2rem;text-align:right;
+               border:1px solid var(--border);border-radius:9px;margin-bottom:8px;
+               background:#f9fafb;font-family:monospace}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .calc-grid button{padding:12px 0;font-size:1rem;background:#f3f4f6;color:#111}
+  .calc-grid button:hover{background:#e5e7eb}
+  .calc-grid button.op{background:#dbeafe;color:#1e3a8a}
+  .calc-grid button.eq{background:var(--accent);color:#fff}
+  .calc-grid button.eq:hover{background:#1d4ed8}
+  .calc-grid button.clr{background:#fee2e2;color:#991b1b}
+  .calc-head{display:flex;justify-content:space-between;align-items:center;
+             margin-bottom:6px;font-size:.85rem;color:var(--muted)}
+  .calc-head button{padding:4px 8px;font-size:.8rem;background:#f3f4f6}
+
+  @media print{
+    header,.panel.config,.no-print,#calcFab,#calcPanel{display:none!important}
+    body{background:#fff}
+    .cell{border:1px solid #000;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🔺 Piràmide numèrica</h1>
+    <p>Dedueix les caselles amagades fent servir +, −, × i ÷</p>
+  </div>
+  <div class="row no-print">
+    <button class="ghost" id="btnToggleConfig">⚙️ Amagar configuració</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= CONFIGURACIÓ ================= -->
+  <section class="panel config no-print" id="configPanel">
+    <h2>⚙️ Configuració de la sessió</h2>
+    <div class="grid cols-3">
+      <div>
+        <label for="level">Nivell</label>
+        <select id="level">
+          <option value="mitja">Cicle mitjà (3r–4t)</option>
+          <option value="superior">Cicle superior (5è–6è)</option>
+        </select>
+      </div>
+      <div>
+        <label for="ops">Operacions permeses</label>
+        <select id="ops">
+          <option value="sum">Només suma (+)</option>
+          <option value="sumdiff">Suma i resta (+ −)</option>
+          <option value="all" selected>Totes (+ − × ÷)</option>
+        </select>
+      </div>
+      <div>
+        <label for="hidden">Caselles a amagar</label>
+        <select id="hidden">
+          <option value="3">3 caselles</option>
+          <option value="4" selected>4 caselles</option>
+        </select>
+      </div>
+      <div>
+        <label for="sname">Nom de la sessió (per guardar)</label>
+        <input type="text" id="sname" placeholder="Ex.: Piràmide 4t A · 12/05">
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <div class="row" style="width:100%">
+          <button class="primary" id="btnGenerate">🎲 Generar piràmide</button>
+          <button class="ghost" id="btnSave">💾 Guardar</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="btnCheck">✔ Comprovar</button>
+      <button class="ghost" id="btnReveal">👁️ Veure solució</button>
+      <button class="ghost" id="btnExportJSON">⬇️ Exportar JSON</button>
+      <button class="ghost" id="btnExportTXT">📄 Exportar text</button>
+      <button class="ghost" id="btnPrint">🖨️ Imprimir</button>
+    </div>
+  </section>
+
+  <!-- ================= SESSIONS ================= -->
+  <section class="panel no-print" id="sessionsPanel">
+    <h2>📚 Sessions guardades</h2>
+    <div id="sessionsList" class="sessions-list"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="btnImport">⬆️ Importar JSON</button>
+      <input type="file" id="fileImport" accept="application/json" class="hidden">
+    </div>
+  </section>
+
+  <!-- ================= PIRÀMIDE ================= -->
+  <section class="panel" id="output">
+    <h2 id="outputTitle">Piràmide</h2>
+    <div id="pyramidWrap"></div>
+    <div class="feedback-bar" id="feedbackBar"></div>
+    <div class="op-legend" id="opLegend"></div>
+  </section>
+
+</main>
+
+<!-- ================= CALCULADORA ================= -->
+<button id="calcFab" title="Calculadora">🧮</button>
+<div id="calcPanel">
+  <div class="calc-head">
+    <span>Calculadora</span>
+    <button id="calcClose">✕</button>
+  </div>
+  <input id="calcDisplay" readonly value="0">
+  <div class="calc-grid" id="calcGrid">
+    <button class="clr" data-k="C">C</button>
+    <button class="op" data-k="(">(</button>
+    <button class="op" data-k=")">)</button>
+    <button class="op" data-k="÷">÷</button>
+    <button data-k="7">7</button>
+    <button data-k="8">8</button>
+    <button data-k="9">9</button>
+    <button class="op" data-k="×">×</button>
+    <button data-k="4">4</button>
+    <button data-k="5">5</button>
+    <button data-k="6">6</button>
+    <button class="op" data-k="−">−</button>
+    <button data-k="1">1</button>
+    <button data-k="2">2</button>
+    <button data-k="3">3</button>
+    <button class="op" data-k="+">+</button>
+    <button data-k="0">0</button>
+    <button data-k=".">.</button>
+    <button class="op" data-k="⌫">⌫</button>
+    <button class="eq" data-k="=">=</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   UTILITATS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[rand(0,arr.length-1)];
+const toast = msg => {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+};
+
+/* ============================================================
+   ESTRUCTURA DE LA PIRÀMIDE
+   Files (de dalt a baix): 1, 2, 3, 6   → total 12 caselles
+   Cada fila té tantes caselles com la inferior menys 1, excepte
+   la base que en té 6. La fila 3 té 3 caselles (una per cada parell
+   adjacent de la base). La fila 2 té 2 caselles. La fila 1 té 1.
+   Regla: cada casella = operació de les dues caselles immediatament
+   inferiors (les que estan sota seu a l'esquerra i a la dreta).
+   ============================================================ */
+const ROWS = [1, 2, 3, 6]; // de dalt a baix
+
+// Genera una piràmide vàlida segons el mode d'operacions
+// Retorna { values: [[...],[...],[...],[...]], hidden: Set d'índexs },
+// on cada fila és un array de nombres.
+function buildPyramid(level, opsMode) {
+  // 1) Generar la base (6 nombres) amb valors naturals positius
+  const base = [];
+  const maxBase = level === 'mitja' ? 12 : 25;
+  for (let i=0; i<6; i++) base.push(rand(2, maxBase));
+
+  // 2) Calcular les files superiors segons el mode
+  const row3 = []; // 3 caselles
+  for (let i=0; i<5; i+=2) {
+    row3.push(combine(base[i], base[i+1], opsMode));
+  }
+  const row2 = []; // 2 caselles
+  row2.push(combine(row3[0], row3[1], opsMode));
+  row2.push(combine(row3[1], row3[2], opsMode));
+  const row1 = [combine(row2[0], row2[1], opsMode)]; // 1 casella
+
+  // 3) Validar que tots els valors siguin naturals positius i raonables
+  const all = [...row1, ...row2, ...row3, ...base];
+  if (all.some(v => !Number.isInteger(v) || v <= 0 || v > 9999)) {
+    return buildPyramid(level, opsMode); // reintentar
+  }
+
+  return { values: [row1, row2, row3, base] };
+}
+
+// Combina dos nombres segons el mode d'operacions
+function combine(a, b, opsMode) {
+  if (opsMode === 'sum') return a + b;
+  if (opsMode === 'sumdiff') {
+    // Suma o resta (sempre donant positiu)
+    return Math.random() < 0.5 ? a + b : Math.abs(a - b) || a + b;
+  }
+  // 'all': +, −, ×, ÷
+  const ops = ['+','−','×','÷'];
+  const op = pick(ops);
+  if (op === '+') return a + b;
+  if (op === '−') return Math.abs(a - b) || a + b;
+  if (op === '×') {
+    // Limitar el producte perquè no exploti
+    if (a * b > 500) return a + b;
+    return a * b;
+  }
+  // ÷: només si és exacte
+  if (b !== 0 && a % b === 0) return a / b;
+  if (a !== 0 && b % a === 0) return b / a;
+  return a + b; // fallback
+}
+
+/* ============================================================
+   ESTAT
+   ============================================================ */
+let current = null; // { values, hidden:Set, level, opsMode }
+let showSolution = false;
+
+/* ============================================================
+   GENERAR + RENDERITZAR
+   ============================================================ */
+function generate() {
+  const level = $('#level').value;
+  const opsMode = $('#ops').value;
+  const nHidden = parseInt($('#hidden').value) || 4;
+
+  const { values } = buildPyramid(level, opsMode);
+  const hidden = chooseHidden(values, nHidden);
+  current = { values, hidden, level, opsMode };
+  showSolution = false;
+  render();
+}
+
+// Triar caselles a amagar: 3 o 4, prioritzant files superiors
+// (perquè siguin deduïbles) i alguna de la base.
+function chooseHidden(values, n) {
+  // Índexs de totes les caselles: {row, col}
+  const allCells = [];
+  values.forEach((row, r) => row.forEach((_, c) => allCells.push({r, c})));
+  // Prioritzar files superiors (r=0,1,2) i després base (r=3)
+  const upper = allCells.filter(x => x.r < 3);
+  const base  = allCells.filter(x => x.r === 3);
+  const chosen = new Set();
+
+  // Sempre amaguem la casella cim (r=0) perquè és la "solució final"
+  chosen.add('0-0');
+  // Amaguem 1 o 2 de la fila 2
+  const row2Cells = upper.filter(x => x.r === 1);
+  shuffle(row2Cells);
+  chosen.add(`${row2Cells[0].r}-${row2Cells[0].c}`);
+  if (n >= 4) chosen.add(`${row2Cells[1].r}-${row2Cells[1].c}`);
+  // Amaguem alguna de la fila 3
+  const row3Cells = upper.filter(x => x.r === 2);
+  shuffle(row3Cells);
+  chosen.add(`${row3Cells[0].r}-${row3Cells[0].c}`);
+  // Si encara falten, amaguem una de la base
+  let guard = 0;
+  while (chosen.size < n && guard < 20) {
+    guard++;
+    const cand = pick(base);
+    chosen.add(`${cand.r}-${cand.c}`);
+  }
+  return chosen;
+}
+
+function shuffle(arr) {
+  for (let i=arr.length-1; i>0; i--) {
+    const j = rand(0,i);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function render() {
+  const wrap = $('#pyramidWrap');
+  wrap.innerHTML = '';
+  if (!current) return;
+
+  const { values, hidden } = current;
+  const ids = []; // per numerar les caselles d'entrada
+
+  values.forEach((row, r) => {
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'pyramid-row';
+    row.forEach((val, c) => {
+      const key = `${r}-${c}`;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      if (r === 0) cell.classList.add('top');
+
+      if (hidden.has(key) && !showSolution) {
+        cell.classList.add('input');
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = 0;
+        inp.dataset.key = key;
+        inp.placeholder = '?';
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') checkAll();
+        });
+        cell.appendChild(inp);
+        ids.push(key);
+      } else {
+        cell.classList.add('fixed');
+        cell.textContent = val;
+        if (hidden.has(key) && showSolution) {
+          cell.style.background = '#fef9c3';
+          cell.style.borderColor = '#facc15';
+          cell.style.color = '#854d0e';
+        }
+      }
+      rowDiv.appendChild(cell);
+    });
+    wrap.appendChild(rowDiv);
+  });
+
+  // Llegenda d'operacions
+  const legend = {
+    sum: 'Operació permesa: <code>+</code> (suma)',
+    sumdiff: 'Operacions permeses: <code>+</code> i <code>−</code>',
+    all: 'Operacions permeses: <code>+</code> <code>−</code> <code>×</code> <code>÷</code>'
+  }[current.opsMode];
+  $('#opLegend').innerHTML = legend + ' · Cada casella = operació de les dues caselles inferiors adjacents.';
+
+  // Títol
+  $('#outputTitle').textContent =
+    `Piràmide · ${current.level==='mitja'?'Cicle mitjà':'Cicle superior'} · ${ids.length} caselles a deduir`;
+
+  $('#feedbackBar').textContent = '';
+  $('#feedbackBar').className = 'feedback-bar';
+}
+
+/* ============================================================
+   COMPROVAR
+   ============================================================ */
+function checkAll() {
+  if (!current) return;
+  const inputs = document.querySelectorAll('#pyramidWrap input[data-key]');
+  let correct = 0, total = 0;
+  inputs.forEach(inp => {
+    const [r,c] = inp.dataset.key.split('-').map(Number);
+    const expected = current.values[r][c];
+    const val = parseFloat(inp.value.replace(',', '.'));
+    total++;
+    const cell = inp.closest('.cell');
+    cell.classList.remove('correct','wrong');
+    if (!isNaN(val) && Math.abs(val - expected) < 1e-6) {
+      cell.classList.add('correct');
+      correct++;
+    } else {
+      cell.classList.add('wrong');
+    }
+  });
+  const fb = $('#feedbackBar');
+  if (correct === total && total > 0) {
+    fb.textContent = `✔ Perfecte! Has encertat ${correct}/${total} caselles.`;
+    fb.className = 'feedback-bar ok';
+  } else {
+    fb.textContent = `✘ Has encertat ${correct}/${total}. Revisa les caselles vermelles.`;
+    fb.className = 'feedback-bar err';
+  }
+}
+
+function revealSolution() {
+  showSolution = true;
+  render();
+  // Marcar totes les caselles amagades com a solució visible
+  const fb = $('#feedbackBar');
+  fb.textContent = '👁️ Solució mostrada. Prem "Generar piràmide" per a un nou repte.';
+  fb.className = 'feedback-bar';
+}
+
+/* ============================================================
+   SESSIONS (localStorage)
+   ============================================================ */
+const STORAGE_KEY = 'piramide_numerica_sessions_v1';
+
+function loadSessions() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveSessions(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function renderSessions() {
+  const list = loadSessions();
+  const box = $('#sessionsList');
+  box.innerHTML = '';
+  if (!list.length) {
+    box.innerHTML = '<small style="color:var(--muted)">Encara no hi ha sessions guardades.</small>';
+    return;
+  }
+  list.forEach((s, i) => {
+    const item = document.createElement('div');
+    item.className = 'session-item';
+    item.innerHTML = `
+      <div>
+        <strong>${s.name}</strong><br>
+        <small>${s.date} · ${s.level} · ${s.opsMode} · ${s.hidden.length} caselles amagades</small>
+      </div>
+      <div class="row">
+        <button class="ghost" data-load="${i}">Carregar</button>
+        <button class="danger" data-del="${i}">Esborrar</button>
+      </div>
+    `;
+    box.appendChild(item);
+  });
+  box.querySelectorAll('[data-load]').forEach(b => b.onclick = () => loadSession(+b.dataset.load));
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delSession(+b.dataset.del));
+}
+
+function saveSession() {
+  if (!current) { toast('Genera una piràmide abans de guardar.'); return; }
+  const name = $('#sname').value.trim() || `Piràmide ${new Date().toLocaleString()}`;
+  const list = loadSessions();
+  list.push({
+    name,
+    date: new Date().toLocaleString(),
+    level: current.level,
+    opsMode: current.opsMode,
+    values: current.values,
+    hidden: [...current.hidden]
+  });
+  saveSessions(list);
+  renderSessions();
+  toast('Sessió guardada ✔');
+}
+
+function loadSession(i) {
+  const list = loadSessions();
+  const s = list[i];
+  if (!s) return;
+  current = {
+    values: s.values,
+    hidden: new Set(s.hidden),
+    level: s.level,
+    opsMode: s.opsMode
+  };
+  $('#level').value = s.level;
+  $('#ops').value = s.opsMode;
+  $('#hidden').value = String(s.hidden.length);
+  showSolution = false;
+  render();
+  toast(`Sessió "${s.name}" carregada`);
+}
+
+function delSession(i) {
+  const list = loadSessions();
+  if (!confirm(`Esborrar "${list[i].name}"?`)) return;
+  list.splice(i,1);
+  saveSessions(list);
+  renderSessions();
+}
+
+/* ============================================================
+   EXPORTACIONS
+   ============================================================ */
+function exportJSON() {
+  if (!current) { toast('Res a exportar.'); return; }
+  const data = {
+    name: $('#sname').value.trim() || 'piramide',
+    date: new Date().toISOString(),
+    level: current.level,
+    opsMode: current.opsMode,
+    values: current.values,
+    hidden: [...current.hidden]
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${data.name.replace(/\s+/g,'_')}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('JSON exportat ✔');
+}
+
+function exportTXT() {
+  if (!current) { toast('Res a exportar.'); return; }
+  let txt = `PIRÀMIDE NUMÈRICA · ${current.level==='mitja'?'Cicle mitjà':'Cicle superior'} · ${new Date().toLocaleDateString()}\n`;
+  txt += '='.repeat(60) + '\n\n';
+  txt += `Operacions permeses: ${current.opsMode}\n`;
+  txt += `Caselles a deduir: ${current.hidden.size}\n\n`;
+  txt += 'PIRÀMIDE (de dalt a baix):\n';
+  current.values.forEach((row, r) => {
+    const line = row.map((v, c) => {
+      const key = `${r}-${c}`;
+      return current.hidden.has(key) ? '[ ? ]' : `[${v}]`;
+    }).join(' ');
+    txt += line + '\n';
+  });
+  txt += '\nSOLUCIÓ:\n';
+  current.values.forEach(row => { txt += row.join(' ') + '\n'; });
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `piramide_${current.level}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Text exportat ✔');
+}
+
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.values) throw new Error('Format incorrecte');
+      const list = loadSessions();
+      list.push({
+        name: data.name || 'Importada',
+        date: data.date || new Date().toLocaleString(),
+        level: data.level || 'mitja',
+        opsMode: data.opsMode || 'all',
+        values: data.values,
+        hidden: data.hidden || []
+      });
+      saveSessions(list);
+      renderSessions();
+      toast('Sessió importada ✔');
+    } catch (err) {
+      toast('Error important el JSON');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   CALCULADORA
+   ============================================================ */
+let calcExpr = '';
+function calcRender() { $('#calcDisplay').value = calcExpr || '0'; }
+function calcPress(k) {
+  if (k === 'C') { calcExpr = ''; calcRender(); return; }
+  if (k === '⌫') { calcExpr = calcExpr.slice(0,-1); calcRender(); return; }
+  if (k === '=') {
+    try {
+      const safe = calcExpr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-');
+      if (!/^[0-9+\-*/().\s]+$/.test(safe)) throw new Error('invàlid');
+      const result = Function('"use strict";return ('+safe+')')();
+      calcExpr = String(result);
+    } catch(e) { calcExpr = 'Error'; }
+    calcRender();
+    return;
+  }
+  calcExpr += k;
+  calcRender();
+}
+
+/* ============================================================
+   ESDEVENIMENTS
+   ============================================================ */
+$('#btnGenerate').onclick = generate;
+$('#btnCheck').onclick = checkAll;
+$('#btnReveal').onclick = revealSolution;
+$('#btnSave').onclick = saveSession;
+$('#btnExportJSON').onclick = exportJSON;
+$('#btnExportTXT').onclick = exportTXT;
+$('#btnPrint').onclick = () => window.print();
+$('#btnImport').onclick = () => $('#fileImport').click();
+$('#fileImport').onchange = e => { if (e.target.files[0]) importJSON(e.target.files[0]); };
+
+$('#btnToggleConfig').onclick = () => {
+  const panel = $('#configPanel');
+  const sessions = $('#sessionsPanel');
+  const hidden = panel.classList.toggle('hidden');
+  sessions.classList.toggle('hidden', hidden);
+  $('#btnToggleConfig').textContent = hidden ? '⚙️ Mostrar configuració' : '⚙️ Amagar configuració';
+};
+
+$('#calcFab').onclick = () => $('#calcPanel').classList.toggle('show');
+$('#calcClose').onclick = () => $('#calcPanel').classList.remove('show');
+$('#calcGrid').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  calcPress(btn.dataset.k);
+});
+
+/* Inicialització */
+renderSessions();
+generate();
+</script>
+</body>
+</html>
