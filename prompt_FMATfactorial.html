@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📘 Guia i prompt — Calculadora Factorial</title>
+<style>
+  :root{
+    --blau:#4a90e2; --lila:#8e6fd8; --verd:#3ec98a; --taronja:#ff9f43;
+    --groc:#ffd93d; --vermell:#ff6b6b; --rosa:#ff8fb1; --cian:#4dd0e1;
+    --fosc:#2d2a4a; --blanc:#fff;
+    --ombra:0 8px 24px rgba(74,63,143,.15);
+    --radi:18px;
+  }
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+  body{
+    margin:0;padding:18px;min-height:100vh;
+    background:linear-gradient(135deg,#a8d8ff 0%,#c8b6ff 50%,#ffc9de 100%);
+    background-attachment:fixed;color:var(--fosc);
+  }
+  .contenidor{max-width:1000px;margin:0 auto}
+  header{
+    text-align:center;padding:22px;border-radius:var(--radi);
+    background:linear-gradient(135deg,#fff9,#ffffffdd);
+    box-shadow:var(--ombra);margin-bottom:18px;
+  }
+  header h1{margin:0;font-size:1.7rem;color:var(--lila)}
+  header p{margin:6px 0 0;color:#666;font-size:.95rem}
+  header .url{
+    display:inline-block;margin-top:10px;background:#eef1ff;
+    padding:8px 14px;border-radius:10px;font-family:'Consolas',monospace;
+    color:var(--blau);font-size:.88rem;word-break:break-all;
+  }
+
+  .targeta{
+    background:var(--blanc);border-radius:var(--radi);box-shadow:var(--ombra);
+    padding:20px;margin-bottom:18px;border-top:6px solid var(--blau);
+  }
+  .targeta.verd{border-top-color:var(--verd)}
+  .targeta.taronja{border-top-color:var(--taronja)}
+  .targeta.rosa{border-top-color:var(--rosa)}
+  .targeta.lila{border-top-color:var(--lila)}
+  .targeta.groc{border-top-color:var(--groc)}
+  .targeta h2{margin:0 0 12px;font-size:1.2rem;display:flex;align-items:center;gap:8px;color:var(--fosc)}
+  .targeta h2 .ico{font-size:1.4rem}
+  .targeta h3{margin:14px 0 6px;font-size:1rem;color:var(--lila)}
+
+  pre{
+    background:#1e1b33;color:#e8e6ff;border-radius:12px;padding:16px;
+    font-family:'Consolas',monospace;font-size:.83rem;line-height:1.55;
+    overflow-x:auto;white-space:pre-wrap;word-wrap:break-word;
+    border-left:5px solid var(--lila);
+  }
+  code{
+    background:#f0edff;padding:2px 6px;border-radius:6px;
+    font-family:'Consolas',monospace;font-size:.88rem;color:var(--lila);
+  }
+  pre code{background:none;padding:0;color:inherit}
+
+  ul,ol{margin:6px 0 10px;padding-left:22px;line-height:1.7}
+  li{margin-bottom:4px}
+  p{line-height:1.65}
+
+  .destacat{
+    background:linear-gradient(135deg,#fffbe6,#fff4c2);
+    border-left:5px solid var(--groc);border-radius:10px;
+    padding:12px 16px;margin:12px 0;font-size:.92rem;
+  }
+  .destacat b{color:#b8860b}
+
+  .info-box{
+    background:linear-gradient(135deg,#e8f4ff,#dceeff);
+    border-left:5px solid var(--blau);border-radius:10px;
+    padding:12px 16px;margin:12px 0;font-size:.92rem;
+  }
+  .info-box b{color:#2a6fb5}
+
+  .alumne-box{
+    background:linear-gradient(135deg,#e8fff3,#d4f8e8);
+    border-left:5px solid var(--verd);border-radius:10px;
+    padding:12px 16px;margin:12px 0;font-size:.92rem;
+  }
+  .alumne-box b{color:#1e7a4d}
+
+  .grid-2{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:14px;margin:10px 0;
+  }
+  .mini-targeta{
+    background:#f8f7ff;border-radius:12px;padding:14px;
+    border:2px solid #e0dcf5;
+  }
+  .mini-targeta h4{margin:0 0 6px;font-size:.95rem;color:var(--lila)}
+  .mini-targeta p{margin:0;font-size:.88rem;line-height:1.5}
+
+  .nivell{
+    display:inline-block;padding:2px 10px;border-radius:12px;
+    font-size:.75rem;font-weight:600;margin-right:4px;
+  }
+  .nivell.facil{background:var(--verd);color:#fff}
+  .nivell.mitja{background:var(--taronja);color:#fff}
+  .nivell.dificil{background:var(--vermell);color:#fff}
+
+  .boto-copia{
+    background:linear-gradient(135deg,var(--blau),var(--lila));
+    color:#fff;border:none;padding:8px 16px;border-radius:10px;
+    font-size:.85rem;font-weight:600;cursor:pointer;
+    margin-top:6px;
+  }
+  .boto-copia:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(118,75,162,.4)}
+
+  .nota-peu{
+    text-align:center;color:#666;font-size:.85rem;padding:14px;
+    font-style:italic;
+  }
+
+  table{
+    width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem;
+  }
+  th,td{
+    padding:8px 10px;text-align:left;border-bottom:1px solid #e0dcf5;
+  }
+  th{background:#f0edff;color:var(--lila);font-weight:700}
+  tr:hover{background:#faf9ff}
+</style>
+</head>
+<body>
+<div class="contenidor">
+
+  <header>
+    <h1>📘 Guia i prompt — Calculadora Factorial</h1>
+    <p>Document per generar un fitxer HTML semblant, amb millores i activitats</p>
+    <div class="url">🔗 <b>URL de referència:</b> https://jpainous.github.io/mates/FMATfactorial.html</div>
+  </header>
+
+  <!-- ================= 1. PROMPT ================= -->
+  <div class="targeta lila">
+    <h2><span class="ico">🤖</span> Prompt per generar un fitxer semblant</h2>
+    <p>Copia aquest text i enganxa'l a un assistent d'IA (ChatGPT, Claude, Gemini...) per obtenir una nova versió de l'aplicació. Podeu modificar el text per adaptar-lo al vostre context.</p>
+    <button class="boto-copia" onclick="copiarPrompt()">📋 Copiar prompt</button>
+    <pre id="promptText">Crea un fitxer HTML complet i autocontingut (un sol fitxer, sense dependències externes) que sigui una aplicació educativa per a cicle superior i ESO sobre factorial, divisors, múltiples, MCD i mcm.
+
+REQUISITS FUNCIONALS:
+1. Interfície en català, alegre, amb degradats i targetes de colors.
+2. Mode alumne amb:
+   - Camp per al nom de l'alumne (opcional, es guarda a localStorage)
+   - Històric de sessions per alumne (completades i en curs)
+   - Llista de sessions predefinides i personalitzades
+   - Barra de progrés que compta correctament els exercicis fets
+   - Generador d'exercicis barrejats amb dificultat configurable
+3. Mode professor accessible amb un botó visible que permet:
+   - Crear sessions amb nom, àmbit, dificultat, total (1-30)
+   - Distribució per tipus: factorial, combinacions, divisors, múltiples, MCD, mcm
+   - Ajust automàtic si la suma no coincideix amb el total
+   - Exportar/importar totes les dades en un sol JSON (sessions + historial)
+4. Calculadora flotant amb:
+   - Botons per a n!, C(n,k), MCD, mcm
+   - Panell d'entrada per a paràmetres (no prompt() del navegador)
+   - Botó "Traslladar a l'activitat" que envia el resultat al camp del pas actual
+   - Parser matemàtic segur (sense eval) que accepti expressions com:
+     5!, C(6,2), MCD(12,18), mcm(4,6), 1×2×...×5, 1,2,3,...,10
+5. Validació flexible:
+   - Acceptar el resultat final, la notació (5!) o l'expressió (1×2×3×4×5)
+   - Acceptar punts suspensius (...) en llistes i productes
+   - Mode de resposta configurable: només resultat / només funció / qualsevol
+6. Explicacions didàctiques:
+   - Per a cada exercici: informació teòrica, enunciat pràctic, pista de format
+   - Per al mcm: mostrar dos mètodes (múltiples fins al primer comú + fórmula)
+   - Per al MCD: mostrar els divisors dels dos nombres
+7. Emmagatzematge: localStorage per a sessions, historial i nom de l'alumne
+8. Interfície responsive, amb emojis, targetes col·lapsables i animacions suaus
+
+REQUISITS TÈCNICS:
+- Un sol fitxer HTML amb CSS i JavaScript incrustats
+- Sense llibreries externes
+- Parser matemàtic segur (tokenitzador + descens recursiu, sense eval)
+- BigInt per als factorials grans (fins a 170!)
+- Compatible amb navegadors moderns
+
+ESTIL:
+- Colors suaus i vius (blau, lila, verd, taronja, groc)
+- Targetes amb cantonades arrodonides i ombres
+- Botons amb degradats i efectes hover
+- Emojis per a icones
+- Text en català</pre>
+  </div>
+
+  <!-- ================= 2. MILLORES ================= -->
+  <div class="targeta verd">
+    <h2><span class="ico">🚀</span> Possibles millores de l'aplicació</h2>
+    <p>Idees per fer créixer l'aplicació. Algunes són fàcils, altres requereixen més temps.</p>
+
+    <h3>🎯 Millores funcionals</h3>
+    <ul>
+      <li><b>Multijugador local:</b> mode per a 2 alumnes que competeixen per encerts en la mateixa sessió.</li>
+      <li><b>Cronòmetre i rècord:</b> temps per sessió i millor marca personal.</li>
+      <li><b>Adaptativitat:</b> si l'alumne falla molt un tipus, reduir-ne la dificultat automàticament.</li>
+      <li><b>Repàs intel·ligent:</b> repetir els exercicis on s'ha fallat més al final de la sessió.</li>
+      <li><b>Pistes progressives:</b> primer pista general, després pas a pas, després la solució.</li>
+      <li><b>Mode desafío:</b> 10 exercicis en 5 minuts per practicar la fluïdesa.</li>
+      <li><b>Exportar informe PDF:</b> resum de resultats per alumne per al professor.</li>
+      <li><b>Veus:</b> llegir l'enunciat en veu alta (Web Speech API).</li>
+      <li><b>Teclat numèric virtual:</b> per a tauletes i pissarres digitals.</li>
+      <li><b>Estadístiques per tipus:</b> gràfic de barres amb els encerts per tipus d'exercici.</li>
+    </ul>
+
+    <h3>🎨 Millores visuals i d'accessibilitat</h3>
+    <ul>
+      <li><b>Mode fosc:</b> per a estudiants que fan feina a la nit.</li>
+      <li><b>Alta contrast:</b> complir WCAG 2.1 AA per a alumnes amb baixa visió.</li>
+      <li><b>Tipografia dislèctica:</b> opció OpenDyslexic o similar.</li>
+      <li><b>Reduir animacions:</b> respectar <code>prefers-reduced-motion</code>.</li>
+      <li><b>Traducció:</b> castellà, anglès, aranès... per treballar plurilingüisme.</li>
+      <li><b>So de feedback:</b> encert/error amb sons suaus (opcional).</li>
+    </ul>
+
+    <h3>🧠 Millores pedagògiques</h3>
+    <ul>
+      <li><b>Explicacions visuals:</b> animacions amb blocs o punts per representar divisors i grups.</li>
+      <li><b>Factorització visual:</b> arbre de factors per a MCD i mcm.</li>
+      <li><b>Problemes oberts:</b> "inventa un problema on el MCD sigui 6" amb validació automàtica.</li>
+      <li><b>Debat oral:</b> preguntes per reflexionar abans de respondre ("què creus que passarà?").</li>
+      <li><b>Connexions reals:</b> més àmbits quotidians (cuina, esports, música, natura, compres, tecnologia...).</li>
+      <li><b>Nivells de Bloom:</b> identificar tipus de pregunta (aplicar, analitzar, crear).</li>
+      <li><b>Errors freqüents:</b> detectar misconceptions comunes i donar feedback específic.</li>
+    </ul>
+
+    <h3>👨‍🏫 Millores per al professor</h3>
+    <ul>
+      <li><b>Panell de grup:</b> veure l'evolució de tota la classe (amb codi de classe).</li>
+      <li><b>Assistència:</b> marcar qui ha fet la sessió i qui no.</li>
+      <li><b>Rúbriques:</b> criteris d'avaluació integrats.</li>
+      <li><b>Sessions compartides:</b> generar un enllaç per compartir una sessió amb un company.</li>
+      <li><b>Importar des de Google Sheets:</b> pujar una llista d'exercicis personalitzada.</li>
+    </ul>
+
+    <div class="destacat">
+      <b>💡 Consell:</b> comença per les millores de la llista "funcional" que més et motivin. No cal fer-les totes de cop: millor una mica cada setmana i compartir el resultat amb els companys.
+    </div>
+  </div>
+
+  <!-- ================= 3. ACTIVITATS PER A L'ALUMNAT ================= -->
+  <div class="targeta taronja">
+    <h2><span class="ico">🎓</span> Activitats per a l'alumnat</h2>
+    <p>Propostes per fer servir l'aplicació i millorar-la. Algunes són per practicar, altres per crear i compartir.</p>
+
+    <h3>📝 Activitats de pràctica (per fer servir l'aplicació)</h3>
+    <div class="grid-2">
+      <div class="mini-targeta">
+        <h4><span class="nivell facil">Fàcil</span> Cursa de factorials</h4>
+        <p>Fes la sessió "Introducció al factorial" 3 vegades seguides. Anota el teu temps i intenta millorar-lo. Explica a un company com has calculat 5!</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell facil">Fàcil</span> Caça-divisors</h4>
+        <p>Fes la sessió "Divisors i múltiples" i, per a cada exercici, escriu en un paper la factorització del nombre (ex: 12 = 2² × 3).</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell mitja">Mitjà</span> MCD vs mcm</h4>
+        <p>Fes la sessió "MCD i mcm". Per a cada exercici, explica amb les teves paraules quina diferència hi ha entre MCD i mcm. Fes-ho en veu alta o per escrit.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell mitja">Mitjà</span> Repàs complet</h4>
+        <p>Fes la sessió "Repàs complet" i, al final, mira el teu percentatge d'encerts. Si és inferior al 70%, torna-la a fer.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell dificil">Difícil</span> Repte difícil</h4>
+        <p>Fes la sessió "Repte difícil" sense fer servir la calculadora. Comprova els resultats després amb la calculadora integrada.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell mitja">Mitjà</span> Calculadora avançada</h4>
+        <p>Practica el parser: escriu <code>5!</code>, <code>C(6,2)</code>, <code>MCD(12,18)</code>, <code>1×2×...×5</code>, <code>1,2,3,...,10</code> i mira si et dona el resultat esperat.</p>
+      </div>
+    </div>
+
+    <h3>🎨 Activitats de creació (per millorar l'aplicació)</h3>
+    <div class="grid-2">
+      <div class="mini-targeta">
+        <h4><span class="nivell facil">Fàcil</span> Nous àmbits</h4>
+        <p>Inventa un àmbit nou (ex: biblioteca, hospital, granja, circ) amb 5 elements i el seu context. Afegeix-lo a l'aplicació copiant el codi d'un àmbit existent.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell mitja">Mitjà</span> Sessions temàtiques</h4>
+        <p>Crea una sessió temàtica (ex: "Factorials de Nadal" amb 5 factorials de 3 a 6) i comparteix-la amb la classe.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell mitja">Mitjà</span> Nous tipus d'exercici</h4>
+        <p>Proposa un tipus d'exercici nou (ex: "quin és el factorial de la suma de dos nombres?") i escriu el codi del generador seguint l'exemple dels existents.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell dificil">Difícil</span> Explicacions visuals</h4>
+        <p>Dissenya una animació (amb CSS o Canvas) que mostri com es calcula el MCD de 12 i 18 amb blocs o punts. Afegeix-la al pas corresponent.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell dificil">Difícil</span> Mode fosc</h4>
+        <p>Implementa un botó de mode fosc que canviï les classes del body i els colors principals amb variables CSS.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell mitja">Mitjà</span> Traducció</h4>
+        <p>Tradueix tots els textos de la interfície al castellà o a l'anglès. Fes-ho amb un objecte de textos i un selector d'idioma.</p>
+      </div>
+    </div>
+
+    <h3>🤝 Activitats de compartir (per ajudar companys)</h3>
+    <div class="grid-2">
+      <div class="mini-targeta">
+        <h4><span class="nivell facil">Fàcil</span> Tutorial en 1 minut</h4>
+        <p>Grava un vídeo o àudio de 60 segons explicant com fer servir l'aplicació. Comparteix-lo amb un company que no la conegui.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell mitja">Mitjà</span> Manual d'ús</h4>
+        <p>Escriu un manual breu (1 pàgina) amb captures de pantalla explicant les funcions principals. Penja'l a la web de classe.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell mitja">Mitjà</span> Preguntes freqüents</h4>
+        <p>Recull les 5 preguntes més comunes dels teus companys i escriu les respostes. Afegeix-les com a secció d'ajuda a l'aplicació.</p>
+      </div>
+      <div class="mini-targeta">
+        <h4><span class="nivell dificil">Difícil</span> Sessió col·laborativa</h4>
+        <p>Crea una sessió amb el professor i reparteix els exercicis entre grups. Cada grup resol una part i explica la solució a la resta.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4. ORIENTACIONS DIDÀCTIQUES ================= -->
+  <div class="targeta rosa">
+    <h2><span class="ico">🧭</span> Orientacions didàctiques</h2>
+    <p>Idees per aprofitar l'aplicació a l'aula, adaptades a cicle superior i ESO.</p>
+
+    <h3>📚 Objectius d'aprenentatge</h3>
+    <ul>
+      <li>Comprendre el concepte de factorial i el seu ús per comptar ordenacions.</li>
+      <li>Identificar divisors i múltiples d'un nombre.</li>
+      <li>Calcular el MCD i el mcm de dos o més nombres.</li>
+      <li>Resoldre problemes quotidians amb aquestes eines.</li>
+      <li>Desenvolupar estratègies de comprovació i raonament matemàtic.</li>
+      <li>Usar la tecnologia com a eina d'aprenentatge i no només de càlcul.</li>
+    </ul>
+
+    <h3>🎯 Competències treballades</h3>
+    <table>
+      <tr><th>Competència</th><th>Com es treballa</th></tr>
+      <tr><td>Matemàtica</td><td>Càlcul de factorial, divisors, MCD, mcm i resolució de problemes</td></tr>
+      <tr><td>Digital</td><td>Ús de la calculadora integrada, exportació de dades, comprensió del parser</td></tr>
+      <tr><td>Aprendre a aprendre</td><td>Històric personal, repetició de sessions, autoregulació</td></tr>
+      <tr><td>Comunicativa</td><td>Explicar els resultats, compartir estratègies amb companys</td></tr>
+      <tr><td>Col·laborativa</td><td>Crear sessions conjuntes, compartir tutorials</td></tr>
+    </table>
+
+    <h3>⏱️ Proposta de seqüència didàctica</h3>
+    <ol>
+      <li><b>Sessió 1 (introducció):</b> explicar què és el factorial amb exemples quotidians. Fer la sessió "Introducció al factorial".</li>
+      <li><b>Sessió 2 (divisors i múltiples):</b> introduir el concepte amb la recta numèrica. Fer la sessió "Divisors i múltiples".</li>
+      <li><b>Sessió 3 (MCD i mcm):</b> explicar els dos mètodes amb exemples a la pissarra. Fer la sessió "MCD i mcm".</li>
+      <li><b>Sessió 4 (repàs):</b> fer la sessió "Repàs complet" i comparar resultats amb els companys.</li>
+      <li><b>Sessió 5 (repte):</b> fer la sessió "Repte difícil" individualment i comentar estratègies.</li>
+      <li><b>Sessió 6 (creació):</b> cada alumne crea una sessió temàtica i la comparteix amb la classe.</li>
+    </ol>
+
+    <div class="info-box">
+      <b>💡 Metodologia recomanada:</b> combinar el treball individual (sessions individuals) amb el treball cooperatiu (comparar resultats, explicar estratègies) i el treball per projectes (crear sessions noves, millorar l'aplicació).
+    </div>
+
+    <h3>📊 Avaluació</h3>
+    <ul>
+      <li><b>Formadora:</b> el professor pot veure l'històric dels alumnes al panell de cada alumne.</li>
+      <li><b>Autoavaluació:</b> cada alumne pot revisar el seu progrés i detectar els tipus d'exercici on falla més.</li>
+      <li><b>Coavaluació:</b> comparar resultats amb un company i explicar les estratègies.</li>
+      <li><b>Producte final:</b> crear una sessió temàtica, un tutorial o una millora de l'aplicació.</li>
+    </ul>
+
+    <h3>⚠️ Atenció a la diversitat</h3>
+    <ul>
+      <li><b>Alumnes amb dificultats:</b> començar amb la dificultat "fàcil" i repetir les sessions fins que dominin els conceptes bàsics.</li>
+      <li><b>Alumnes avançats:</b> proposar la dificultat "difícil" o reptes de creació (afegir tipus d'exercici, mode fosc, etc.).</li>
+      <li><b>Alumnes nouvinguts:</b> la traducció de la interfície (castellà, anglès, àrab...) pot ajudar-los a comprendre els enunciats.</li>
+      <li><b>Alumnes amb TDAH:</b> sessions curtes (5-8 exercicis) amb feedback immediat i barra de progrés visible.</li>
+    </ul>
+  </div>
+
+  <!-- ================= 5. RECURSOS ================= -->
+  <div class="targeta groc">
+    <h2><span class="ico">🔗</span> Recursos i enllaços útils</h2>
+    <ul>
+      <li><b>Aplicació original:</b> <a href="https://jpainous.github.io/mates/FMATfactorial.html" target="_blank">https://jpainous.github.io/mates/FMATfactorial.html</a></li>
+      <li><b>Documentació de localStorage:</b> <a href="https://developer.mozilla.org/ca/docs/Web/API/Window/localStorage" target="_blank">MDN Web Docs</a></li>
+      <li><b>Parser matemàtic segur:</b> cercar "recursive descent parser JavaScript"</li>
+      <li><b>BigInt per a factorials:</b> <a href="https://developer.mozilla.org/ca/docs/Web/JavaScript/Reference/Global_Objects/BigInt" target="_blank">MDN BigInt</a></li>
+      <li><b>Accessibilitat web:</b> <a href="https://www.w3.org/WAI/WCAG21/quickref/" target="_blank">WCAG 2.1 Quick Reference</a></li>
+      <li><b>Generador de sessions:</b> es pot adaptar el codi del professor per crear sessions massives amb un CSV o full de càlcul.</li>
+    </ul>
+  </div>
+
+  <div class="nota-peu">
+    Document creat per acompanyar l'aplicació 🎓 Factorial, Divisors i MCD/mcm<br>
+    Es pot modificar, adaptar i compartir lliurement amb finalitats educatives.
+  </div>
+
+</div>
+
+<script>
+function copiarPrompt(){
+  const text = document.getElementById('promptText').textContent;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn = event.target;
+      const original = btn.textContent;
+      btn.textContent = '✅ Copiat!';
+      setTimeout(()=>btn.textContent = original, 2000);
+    }).catch(()=>{
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      alert('✅ Prompt copiat al porta-retalls!');
+    });
+  } else {
+    // Fallback antic
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('✅ Prompt copiat al porta-retalls!');
+  }
+}
+</script>
+</body>
+</html>
