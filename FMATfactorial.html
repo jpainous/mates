@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎓 Factorial i Divisors — Aprèn jugant</title>
+<style>
+  :root{
+    --blau:#4a90e2; --lila:#8e6fd8; --verd:#3ec98a; --taronja:#ff9f43;
+    --groc:#ffd93d; --vermell:#ff6b6b; --rosa:#ff8fb1; --cian:#4dd0e1;
+    --fosc:#2d2a4a; --gris:#f4f6fb; --blanc:#fff;
+    --ombra:0 8px 24px rgba(74,63,143,.15);
+    --radi:18px;
+  }
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+  body{
+    margin:0;padding:18px;min-height:100vh;
+    background:linear-gradient(135deg,#a8d8ff 0%,#c8b6ff 50%,#ffc9de 100%);
+    background-attachment:fixed;color:var(--fosc);
+  }
+  .contenidor{max-width:1000px;margin:0 auto}
+  header{
+    text-align:center;padding:18px;border-radius:var(--radi);
+    background:linear-gradient(135deg,#fff9,#ffffffcc);
+    box-shadow:var(--ombra);margin-bottom:18px;position:relative;
+  }
+  header h1{margin:0;font-size:1.7rem;color:var(--lila)}
+  header p{margin:6px 0 0;color:#666;font-size:.95rem}
+  header .btn-professor{
+    position:absolute;top:12px;right:12px;
+    background:linear-gradient(135deg,#ff9f43,#ff7a18);
+    color:#fff;border:none;padding:6px 12px;border-radius:20px;
+    font-size:.78rem;font-weight:600;cursor:pointer;
+    box-shadow:0 3px 8px rgba(255,159,67,.4);
+  }
+  header .btn-professor:hover{transform:translateY(-2px)}
+
+  .targeta{
+    background:var(--blanc);border-radius:var(--radi);box-shadow:var(--ombra);
+    padding:18px;margin-bottom:16px;border-top:6px solid var(--blau);
+  }
+  .targeta.verd{border-top-color:var(--verd)}
+  .targeta.taronja{border-top-color:var(--taronja)}
+  .targeta.rosa{border-top-color:var(--rosa)}
+  .targeta.lila{border-top-color:var(--lila)}
+  .targeta h3{margin:0 0 10px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+  .targeta h3 .ico{font-size:1.4rem}
+
+  label{display:block;font-weight:600;margin:10px 0 4px;font-size:.92rem}
+  input[type=number],input[type=text],select,textarea{
+    width:100%;padding:10px 12px;border:2px solid #e0dcf5;border-radius:10px;
+    font-size:1rem;outline:none;transition:border-color .2s;background:#fff;
+    font-family:'Consolas',monospace;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--lila)}
+  .fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  button{
+    background:linear-gradient(135deg,var(--blau),var(--lila));color:#fff;border:none;
+    padding:11px 20px;border-radius:12px;font-size:.98rem;font-weight:600;cursor:pointer;
+    transition:transform .15s,box-shadow .2s;margin-top:10px;
+  }
+  button:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(118,75,162,.4)}
+  button:active{transform:translateY(0)}
+  button.sec{background:linear-gradient(135deg,#b0b8d0,#8a92b0)}
+  button.verd{background:linear-gradient(135deg,#3ec98a,#2aa86e)}
+  button.taronja{background:linear-gradient(135deg,#ff9f43,#ff7a18)}
+  button.vermell{background:linear-gradient(135deg,#ff6b6b,#e74c3c)}
+  button.petit{padding:7px 14px;font-size:.85rem;margin-top:4px}
+
+  .nota{font-size:.85rem;color:#777;margin-top:5px}
+  .resultat{
+    margin-top:12px;padding:12px 14px;border-left:5px solid var(--lila);
+    background:#faf9ff;border-radius:8px;font-family:'Consolas',monospace;
+    font-size:.93rem;line-height:1.7;word-break:break-word;
+  }
+  .resultat.error{border-left-color:var(--vermell);color:#c0392b;background:#fff5f5}
+  .resultat.ok{border-left-color:var(--verd);background:#f3fff9}
+  .etiqueta{display:inline-block;background:var(--lila);color:#fff;
+    padding:1px 9px;border-radius:12px;font-size:.75rem;margin-right:4px}
+  .sub{display:block;margin-left:14px;color:#666;font-size:.85rem}
+
+  .info-box{
+    background:linear-gradient(135deg,#fffbe6,#fff4c2);
+    border-left:5px solid var(--groc);border-radius:10px;
+    padding:10px 14px;margin:10px 0;font-size:.9rem;
+  }
+  .info-box b{color:#b8860b}
+  .info-box .tito{font-weight:700;color:#8a6d00;display:block;margin-bottom:3px}
+
+  .metode-box{
+    background:linear-gradient(135deg,#e8f4ff,#dceeff);
+    border-left:5px solid var(--blau);border-radius:10px;
+    padding:10px 14px;margin:10px 0;font-size:.88rem;
+    font-family:'Consolas',monospace;line-height:1.7;
+  }
+  .metode-box b{color:#2a6fb5}
+  .metode-box .tito{font-weight:700;color:#1e5a9e;display:block;margin-bottom:5px;font-family:'Segoe UI',sans-serif}
+  .metode-box .comu{background:#d4f8e8;padding:1px 5px;border-radius:4px;font-weight:700;color:#1e7a4d}
+
+  .pas{
+    background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;
+    border-left:5px solid var(--cian);box-shadow:0 2px 10px rgba(0,0,0,.06);
+    transition:all .3s;position:relative;
+  }
+  .pas.fet{opacity:.55;border-left-color:var(--verd);background:#f3fff9}
+  .pas.fet::after{content:'✅';position:absolute;top:10px;right:14px;font-size:1.1rem}
+  .pas.actual{border-left-color:var(--taronja);background:#fffaf2;
+    box-shadow:0 4px 16px rgba(255,159,67,.25)}
+  .pas h4{margin:0 0 6px;font-size:1rem;color:var(--fosc)}
+  .pas .enunciat{font-size:.93rem;color:#444;line-height:1.6}
+  .pas .dades{background:#f0f4ff;border-radius:8px;padding:8px 12px;margin:8px 0;
+    font-family:monospace;font-size:.88rem}
+  .pas .ajuda-format{font-size:.8rem;color:#888;margin-top:4px;font-style:italic}
+  .pas .enunciat .requadre{
+    background:#fff3cd;padding:6px 10px;border-radius:8px;
+    display:inline-block;font-weight:700;margin-top:6px;
+  }
+
+  .amagat{display:none!important}
+
+  .progress-bar{
+    background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:14px;
+    box-shadow:var(--ombra);border-left:5px solid var(--verd);
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .progress-bar .info{font-size:.88rem;color:#555;min-width:140px}
+  .progress-bar .info b{color:var(--lila)}
+  .progress-bar .barra{
+    flex:1;background:#e0dcf5;border-radius:20px;height:14px;overflow:hidden;min-width:100px;
+  }
+  .progress-bar .barra .plena{
+    height:100%;background:linear-gradient(90deg,var(--verd),var(--cian));
+    border-radius:20px;transition:width .4s ease;
+  }
+  .progress-bar .pct{
+    font-weight:700;color:var(--verd);font-size:.92rem;min-width:50px;text-align:right;
+  }
+
+  /* ---------- CALCULADORA ---------- */
+  .calc-flotant{
+    position:fixed;bottom:18px;right:18px;z-index:1000;
+    width:340px;max-width:calc(100vw - 36px);
+    background:#fff;border-radius:var(--radi);
+    box-shadow:0 12px 40px rgba(74,63,143,.35);
+    border:2px solid var(--lila);transition:all .3s;
+  }
+  .calc-flotant.amagada{width:auto;border-radius:50%}
+  .calc-flotant.amagada .calc-cos{display:none}
+  .calc-boto{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 16px;cursor:pointer;user-select:none;
+    background:linear-gradient(135deg,var(--blau),var(--lila));
+    color:#fff;border-radius:var(--radi) var(--radi) 0 0;font-weight:700;
+  }
+  .calc-flotant.amagada .calc-boto{border-radius:50%;width:56px;height:56px;
+    padding:0;justify-content:center;font-size:1.5rem}
+  .calc-flotant.amagada .calc-boto .titol{display:none}
+  .calc-boto .titol{font-size:.95rem}
+  .calc-boto .icona{font-size:1.3rem}
+
+  .calc-cos{padding:14px}
+  .calc-pantalla{
+    background:#1e1b33;color:#fff;border-radius:10px;padding:12px 14px;
+    min-height:64px;font-family:'Consolas',monospace;
+    text-align:right;font-size:1.05rem;margin-bottom:10px;
+    word-break:break-all;overflow-wrap:anywhere;
+    display:flex;flex-direction:column;justify-content:flex-end;
+  }
+  .calc-pantalla .historial{font-size:.75rem;color:#a9a4d0;min-height:16px;text-align:right}
+  .calc-pantalla .actual{font-size:1.25rem;color:#fff;text-align:right;min-height:26px}
+
+  .calc-botons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .calc-botons button{
+    margin:0;padding:12px 0;border-radius:10px;font-size:1rem;
+    background:#f0edff;color:var(--fosc);font-weight:700;
+    transition:background .15s,transform .1s;
+  }
+  .calc-botons button:hover{background:#e0daff;transform:none;box-shadow:none}
+  .calc-botons button:active{transform:scale(.95)}
+  .calc-botons button.op{background:linear-gradient(135deg,#ffd93d,#ffb800);color:#7a5a00}
+  .calc-botons button.igual{background:linear-gradient(135deg,var(--verd),#2aa86e);color:#fff}
+  .calc-botons button.esborrar{background:linear-gradient(135deg,var(--vermell),#e74c3c);color:#fff}
+  .calc-botons button.func{background:linear-gradient(135deg,var(--cian),#26b5c9);color:#fff;font-size:.78rem;padding:10px 0}
+
+  .calc-ajuda{font-size:.75rem;color:#888;margin-top:8px;line-height:1.6;text-align:center}
+  .calc-ajuda code{background:#f0edff;padding:1px 5px;border-radius:4px;color:var(--lila)}
+
+  .calc-missatge{
+    background:#fff5f5;color:#c0392b;border-radius:8px;
+    padding:6px 10px;font-size:.8rem;margin-top:6px;display:none;
+  }
+  .calc-missatge.visible{display:block}
+  .calc-missatge.ok{background:#f3fff9;color:#1e7a4d}
+
+  .calc-panell{
+    background:#f8f7ff;border:2px solid var(--lila);border-radius:10px;
+    padding:10px 12px;margin-bottom:10px;
+    animation:panellApareixer .25s ease;
+  }
+  @keyframes panellApareixer{
+    from{opacity:0;transform:translateY(-8px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .calc-panell-titol{
+    font-weight:700;color:var(--lila);font-size:.95rem;
+    margin-bottom:8px;text-align:center;
+  }
+  .calc-panell-camps{
+    display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;justify-content:center;
+  }
+  .calc-panell-camps input{
+    width:80px;padding:8px 10px;border:2px solid #e0dcf5;
+    border-radius:8px;font-size:1rem;text-align:center;
+    font-family:'Consolas',monospace;outline:none;
+  }
+  .calc-panell-camps input:focus{border-color:var(--lila);background:#fff}
+  .calc-panell-botons{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .calc-panell-botons button{margin:0;padding:8px 12px;font-size:.85rem;border-radius:8px}
+  .calc-panell-ajuda{
+    font-size:.78rem;color:#666;margin-top:8px;text-align:center;line-height:1.5;
+  }
+  .calc-panell-ajuda code{background:#fff;padding:1px 5px;border-radius:4px;color:var(--lila)}
+
+  .calc-cos button.traslladar{
+    width:100%;margin-top:10px;padding:10px 0;border-radius:10px;
+    font-size:.92rem;font-weight:700;
+    background:linear-gradient(135deg,#8e6fd8,#6a4fc9);color:#fff;
+    border:none;cursor:pointer;
+    transition:transform .15s,box-shadow .2s,opacity .2s,background .3s;
+    box-shadow:0 3px 10px rgba(142,111,216,.35);
+  }
+  .calc-cos button.traslladar:hover:not(:disabled){
+    transform:translateY(-2px);box-shadow:0 6px 16px rgba(142,111,216,.5);
+  }
+  .calc-cos button.traslladar:disabled{
+    opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;
+  }
+  .calc-cos button.traslladar.flash{animation:flashTraslladar .8s ease}
+  @keyframes flashTraslladar{
+    0%{background:linear-gradient(135deg,#3ec98a,#2aa86e)}
+    100%{background:linear-gradient(135deg,#8e6fd8,#6a4fc9)}
+  }
+
+  .mode-grup{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .mode-grup label{
+    display:inline-flex;align-items:center;gap:5px;margin:0;
+    padding:6px 12px;border-radius:20px;background:#f4f6fb;
+    cursor:pointer;font-size:.85rem;font-weight:600;
+    border:2px solid transparent;transition:all .2s;
+  }
+  .mode-grup label:hover{background:#ece7ff}
+  .mode-grup input{margin:0}
+  .mode-grup input:checked + span{color:var(--lila)}
+  .mode-grup label:has(input:checked){border-color:var(--lila);background:#f0edff}
+
+  /* ---------- MODE PROFESSOR ---------- */
+  .professor-panell{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    background:rgba(45,42,74,.7);z-index:2000;
+    display:none;justify-content:center;align-items:flex-start;
+    overflow-y:auto;padding:20px;
+  }
+  .professor-panell.visible{display:flex}
+  .professor-contingut{
+    background:#fff;border-radius:var(--radi);max-width:900px;width:100%;
+    padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);
+    margin:20px 0;
+  }
+  .professor-contingut h2{margin:0 0 14px;color:var(--lila);display:flex;align-items:center;gap:8px}
+  .professor-contingut .tancar{
+    float:right;background:#ff6b6b;color:#fff;border:none;
+    width:34px;height:34px;border-radius:50%;cursor:pointer;
+    font-size:1.1rem;font-weight:700;
+  }
+  .distribucio-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:10px;margin:10px 0;
+  }
+  .distribucio-item{
+    background:#f8f7ff;border-radius:10px;padding:10px;
+    border:2px solid #e0dcf5;text-align:center;
+  }
+  .distribucio-item label{
+    margin:0 0 4px;font-size:.82rem;display:block;color:#555;
+  }
+  .distribucio-item input{
+    width:60px;text-align:center;font-size:.95rem;padding:6px;
+  }
+  .distribucio-item .emoji{font-size:1.3rem;display:block;margin-bottom:2px}
+
+  .sessions-llista{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:12px;margin-top:10px;
+  }
+  .sessio-card{
+    background:linear-gradient(135deg,#f0edff,#e8f4ff);
+    border-radius:14px;padding:14px;border:2px solid #d5cff0;
+    cursor:pointer;transition:all .2s;position:relative;
+  }
+  .sessio-card:hover{
+    transform:translateY(-3px);box-shadow:0 8px 20px rgba(118,75,162,.25);
+    border-color:var(--lila);
+  }
+  .sessio-card .titol{font-weight:700;color:var(--lila);margin-bottom:6px;font-size:1rem}
+  .sessio-card .meta{font-size:.8rem;color:#666;line-height:1.5}
+  .sessio-card .accions{
+    display:flex;gap:6px;margin-top:8px;
+  }
+  .sessio-card .accions button{
+    margin:0;padding:5px 10px;font-size:.75rem;border-radius:8px;
+  }
+  .sessio-card.personalitzada{background:linear-gradient(135deg,#fff3e0,#ffe8c4);border-color:#ffc78a}
+  .sessio-card.personalitzada .titol{color:#d17a00}
+  .sessio-card .badge{
+    position:absolute;top:8px;right:8px;
+    background:var(--taronja);color:#fff;
+    font-size:.68rem;padding:2px 8px;border-radius:10px;font-weight:600;
+  }
+  .sessio-card .badge.predefinida{background:var(--cian)}
+
+  /* ---------- HISTÒRIC ---------- */
+  .historic-buit{
+    text-align:center;color:#888;padding:20px;font-style:italic;
+  }
+  .historic-item{
+    background:#f8f7ff;border-radius:10px;padding:10px 14px;
+    margin-bottom:8px;border-left:4px solid var(--lila);
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .historic-item.completat{border-left-color:var(--verd);background:#f3fff9}
+  .historic-item.en-curs{border-left-color:var(--taronja);background:#fffaf2}
+  .historic-item .info{flex:1;min-width:150px}
+  .historic-item .nom{font-weight:700;font-size:.95rem;color:var(--fosc)}
+  .historic-item .detalls{font-size:.8rem;color:#666}
+  .historic-item .estat{
+    font-size:.75rem;padding:3px 10px;border-radius:12px;font-weight:600;
+  }
+  .historic-item .estat.completat{background:var(--verd);color:#fff}
+  .historic-item .estat.en-curs{background:var(--taronja);color:#fff}
+
+  .alumne-bar{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;
+    box-shadow:var(--ombra);border-left:5px solid var(--cian);
+  }
+  .alumne-bar label{margin:0;font-size:.9rem;color:#555}
+  .alumne-bar input{flex:1;min-width:120px}
+  .alumne-bar .btn-petit{
+    margin:0;padding:8px 14px;font-size:.85rem;border-radius:10px;
+  }
+</style>
+</head>
+<body>
+<div class="contenidor">
+
+  <header>
+    <button class="btn-professor" onclick="obrirPanellProfessor()">👨‍🏫 Mode professor</button>
+    <h1>🎓 Factorial, Divisors i MCD/mcm</h1>
+    <p>Aprèn amb exemples quotidians · Cicle superior i ESO</p>
+  </header>
+
+  <div class="alumne-bar">
+    <label for="nomAlumne">👤 Nom de l'alumne/a:</label>
+    <input type="text" id="nomAlumne" placeholder="Escriu el teu nom" onchange="canviarAlumne()">
+    <button class="btn-petit sec" onclick="netejarHistoric()">🗑️ Netejar històric</button>
+  </div>
+
+  <div class="targeta lila">
+    <h3><span class="ico">📊</span> El teu progrés</h3>
+    <div id="historicContingut"></div>
+  </div>
+
+  <div class="targeta verd" id="targetaSessions">
+    <h3><span class="ico">📋</span> Tria una sessió</h3>
+    <p class="nota">Selecciona una sessió predefinida o creada pel professor. Cada sessió té un conjunt d'exercicis amb un ordre i una dificultat.</p>
+    <div id="sessionsLlista" class="sessions-llista"></div>
+    <div style="margin-top:14px;text-align:center">
+      <button class="sec" onclick="obrirPanellProfessor()">➕ Crear sessió nova</button>
+      <button class="sec" onclick="exportarSessions()">💾 Exportar dades</button>
+      <button class="sec" onclick="importarSessions()">📂 Importar dades</button>
+    </div>
+  </div>
+
+  <div class="progress-bar amagat" id="progressBar">
+    <div class="info" id="progressInfo">0 / 0</div>
+    <div class="barra"><div class="plena" id="progressPlena" style="width:0%"></div></div>
+    <div class="pct" id="progressPct">0%</div>
+  </div>
+
+  <div class="targeta taronja amagat" id="targetaGuiat">
+    <h3><span class="ico">🧭</span> <span id="titolSessio">Exercicis</span></h3>
+    <div id="passosGuiats"></div>
+    <div id="controlsGuiat"></div>
+  </div>
+
+  <div class="targeta">
+    <h3><span class="ico">📐</span> Calculadora factorial</h3>
+    <div class="info-box">
+      <span class="tito">💡 Què és el factorial?</span>
+      El factorial de n (escrit <b>n!</b>) és el producte de tots els enters positius
+      des de 1 fins a n. Serveix per <b>comptar ordenacions</b>.
+    </div>
+    <label for="factInput">Introdueix un nombre (n ≥ 0):</label>
+    <input type="number" id="factInput" value="5" min="0" step="1">
+    <button onclick="calcularFactorial()">Calcular factorial</button>
+    <div id="factRes" class="resultat" style="display:none"></div>
+  </div>
+
+  <div class="targeta rosa">
+    <h3><span class="ico">🔢</span> Múltiples, divisors, MCD i mcm</h3>
+    <div class="info-box">
+      <span class="tito">💡 Divisors i múltiples</span>
+      Un <b>divisor</b> de n és un nombre que el divideix exactament.
+      Un <b>múltiple</b> de n és n × k.
+      El <b>MCD</b> és el divisor comú més gran; el <b>mcm</b>, el múltiple comú més petit.
+    </div>
+    <div class="fila">
+      <div><label for="n1">Nombre 1</label><input type="number" id="n1" value="6" min="1"></div>
+      <div><label for="n2">Nombre 2 (opcional)</label><input type="number" id="n2" value="10" min="1"></div>
+      <div><label for="n3">Nombre 3 (opcional)</label><input type="number" id="n3" value="15" min="1"></div>
+      <div><label for="n4">Nombre 4 (opcional)</label><input type="number" id="n4" value="20" min="1"></div>
+    </div>
+    <button onclick="calcularMultiplesDivisors()">Calcular</button>
+    <div id="numRes" class="resultat" style="display:none"></div>
+  </div>
+
+</div>
+
+<div class="professor-panell" id="professorPanell">
+  <div class="professor-contingut">
+    <button class="tancar" onclick="tancarPanellProfessor()">✖️</button>
+    <h2>👨‍🏫 Mode professor</h2>
+    <p class="nota">Configura una sessió d'exercicis per als alumnes. Els canvis es guarden a <code>localStorage</code>.</p>
+
+    <div class="fila">
+      <div>
+        <label for="profNom">Nom de la sessió</label>
+        <input type="text" id="profNom" placeholder="Ex: Repàs de MCD i mcm">
+      </div>
+      <div>
+        <label for="profAmbit">Àmbit</label>
+        <select id="profAmbit">
+          <option value="escola">🏫 Escola i aula</option>
+          <option value="cuina">🍕 Cuina i menjar</option>
+          <option value="esports">⚽ Esports i jocs</option>
+          <option value="musica">🎵 Música i ritmes</option>
+          <option value="natura">🌿 Natura i animals</option>
+          <option value="tecnologia">💻 Tecnologia i codi</option>
+          <option value="compres">🛒 Compres i diners</option>
+        </select>
+      </div>
+      <div>
+        <label for="profDificultat">Dificultat</label>
+        <select id="profDificultat">
+          <option value="facil">Fàcil (nombres petits)</option>
+          <option value="mitjana" selected>Mitjana</option>
+          <option value="dificil">Difícil (nombres grans)</option>
+        </select>
+      </div>
+      <div>
+        <label for="profTotal">Total d'exercicis (1-30)</label>
+        <input type="number" id="profTotal" value="10" min="1" max="30">
+      </div>
+    </div>
+
+    <label style="margin-top:14px">📊 Distribució per tipus (la suma ha de coincidir amb el total)</label>
+    <div class="distribucio-grid">
+      <div class="distribucio-item">
+        <span class="emoji">📐</span>
+        <label>Factorial</label>
+        <input type="number" id="distFactorial" value="2" min="0" max="30">
+      </div>
+      <div class="distribucio-item">
+        <span class="emoji">🎲</span>
+        <label>Combinacions</label>
+        <input type="number" id="distCombinacio" value="2" min="0" max="30">
+      </div>
+      <div class="distribucio-item">
+        <span class="emoji">🔢</span>
+        <label>Divisors</label>
+        <input type="number" id="distDivisors" value="2" min="0" max="30">
+      </div>
+      <div class="distribucio-item">
+        <span class="emoji">✖️</span>
+        <label>Múltiples</label>
+        <input type="number" id="distMultiples" value="1" min="0" max="30">
+      </div>
+      <div class="distribucio-item">
+        <span class="emoji">🔗</span>
+        <label>MCD</label>
+        <input type="number" id="distMcd" value="2" min="0" max="30">
+      </div>
+      <div class="distribucio-item">
+        <span class="emoji">🔗</span>
+        <label>mcm</label>
+        <input type="number" id="distMcm" value="1" min="0" max="30">
+      </div>
+    </div>
+    <div id="profSumaInfo" class="nota" style="text-align:center;font-size:.9rem"></div>
+
+    <div style="margin-top:16px;text-align:center">
+      <button class="verd" onclick="guardarSessioProfessor()">💾 Guardar sessió</button>
+      <button class="sec" onclick="tancarPanellProfessor()">Cancel·lar</button>
+    </div>
+    <div id="profRes" class="resultat" style="display:none;margin-top:14px"></div>
+  </div>
+</div>
+
+<div class="calc-flotant amagada" id="calcFlotant">
+  <div class="calc-boto" onclick="toggleCalculadora()">
+    <span class="titol">🧮 Calculadora</span>
+    <span class="icona" id="calcIcona">🧮</span>
+  </div>
+  <div class="calc-cos">
+    <div class="calc-pantalla">
+      <div class="historial" id="calcHist"></div>
+      <div class="actual" id="calcPant">0</div>
+    </div>
+    <div class="calc-missatge" id="calcMissatge"></div>
+    <div class="calc-panell" id="calcPanell" style="display:none">
+      <div class="calc-panell-titol" id="calcPanellTitol">MCD</div>
+      <div class="calc-panell-camps" id="calcPanellCamps"></div>
+      <div class="calc-panell-botons">
+        <button class="petit sec" onclick="calcPanellAfegirCamp()" id="calcPanellAfegir">➕ Afegir</button>
+        <button class="petit verd" onclick="calcPanellCalcular()">✅ Calcular</button>
+        <button class="petit vermell" onclick="calcPanellCancelar()">✖️ Cancel·lar</button>
+      </div>
+      <div class="calc-panell-ajuda" id="calcPanellAjuda"></div>
+    </div>
+    <div class="calc-botons">
+      <button class="func" onclick="calcFactorial()" title="Factorial del número actual">n!</button>
+      <button class="func" onclick="calcCombinacio()" title="C(n,k)">C(n,k)</button>
+      <button class="func" onclick="calcMCD()" title="MCD">MCD</button>
+      <button class="func" onclick="calcMCM()" title="mcm">mcm</button>
+
+      <button onclick="calcIns('7')">7</button>
+      <button onclick="calcIns('8')">8</button>
+      <button onclick="calcIns('9')">9</button>
+      <button class="op" onclick="calcIns('÷')">÷</button>
+
+      <button onclick="calcIns('4')">4</button>
+      <button onclick="calcIns('5')">5</button>
+      <button onclick="calcIns('6')">6</button>
+      <button class="op" onclick="calcIns('×')">×</button>
+
+      <button onclick="calcIns('1')">1</button>
+      <button onclick="calcIns('2')">2</button>
+      <button onclick="calcIns('3')">3</button>
+      <button class="op" onclick="calcIns('-')">−</button>
+
+      <button onclick="calcIns('0')">0</button>
+      <button onclick="calcIns('(')">(</button>
+      <button onclick="calcIns(')')">)</button>
+      <button class="op" onclick="calcIns('+')">+</button>
+
+      <button onclick="calcIns(',')">,</button>
+      <button class="esborrar" onclick="calcEsborrar()">C</button>
+      <button class="esborrar" onclick="calcDel()">⌫</button>
+      <button class="igual" onclick="calcIgual()">=</button>
+    </div>
+    <button class="traslladar" id="btnTraslladar" onclick="traslladarAActivitat()">
+      ⬅️ Traslladar a l'activitat
+    </button>
+    <div class="calc-ajuda">
+      <b>n!</b> aplica factorial · <b>C(n,k)</b>, <b>MCD</b>, <b>mcm</b> demanen valors<br>
+      També pots escriure: <code>5!</code> · <code>C(6,2)</code> · <code>MCD(12,18)</code>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ESTAT GLOBAL
+   ========================================================= */
+let config = { maxFactorial:20, limitMultiples:10, nivell:'superior', modeResp:'qualsevol' };
+let sessio = {
+  activa:false, alumne:'', ambit:'escola', data:'',
+  indexPas:0, passosFets:0,
+  configuracio:null, passos:[], encerts:0
+};
+let passosActuals = [];
+let sessionsGuardades = [];
+let historial = {};
+let alumneActual = '';
+const STORAGE_SESSIONS = 'factorial_sessions_v2';
+const STORAGE_HISTORIAL = 'factorial_historial_v2';
+const STORAGE_ALUMNE = 'factorial_alumne_v2';
+
+/* =========================================================
+   SESSIONS PREDEFINIDES
+   ========================================================= */
+const SESSIONS_PREDEFINIDES = [
+  { id:'predef_1', nom:'Introducció al factorial', predefinida:true,
+    ambit:'escola', dificultat:'facil', total:5,
+    distribucio:{ factorial:5, combinacio:0, divisors:0, multiples:0, mcd:0, mcm:0 } },
+  { id:'predef_2', nom:'Divisors i múltiples', predefinida:true,
+    ambit:'cuina', dificultat:'mitjana', total:8,
+    distribucio:{ factorial:0, combinacio:0, divisors:4, multiples:4, mcd:0, mcm:0 } },
+  { id:'predef_3', nom:'MCD i mcm', predefinida:true,
+    ambit:'esports', dificultat:'mitjana', total:10,
+    distribucio:{ factorial:0, combinacio:0, divisors:0, multiples:0, mcd:5, mcm:5 } },
+  { id:'predef_4', nom:'Repàs complet', predefinida:true,
+    ambit:'escola', dificultat:'mitjana', total:12,
+    distribucio:{ factorial:2, combinacio:2, divisors:2, multiples:2, mcd:2, mcm:2 } },
+  { id:'predef_5', nom:'Repte difícil', predefinida:true,
+    ambit:'tecnologia', dificultat:'dificil', total:15,
+    distribucio:{ factorial:3, combinacio:3, divisors:2, multiples:2, mcd:3, mcm:2 } }
+];
+
+/* =========================================================
+   ÀMBITS
+   ========================================================= */
+const AMBITS = {
+  escola:{ nom:'Escola i aula', emoji:'🏫',
+    context:'A la classe, la mestra vol organitzar els alumnes en files i grups.',
+    elements:['llibres','llapis','motxilles','cadires','alumnes'] },
+  cuina:{ nom:'Cuina i menjar', emoji:'🍕',
+    context:'A la cuina, cal ordenar ingredients i calcular racions.',
+    elements:['ingredients','plats','talls de pizza','galetes','pastissos'] },
+  esports:{ nom:'Esports i jocs', emoji:'⚽',
+    context:'En un torneig, cal ordenar jugadors i calcular combinacions d\'equips.',
+    elements:['jugadors','equips','medalles','pilotes','partits'] },
+  musica:{ nom:'Música i ritmes', emoji:'🎵',
+    context:'En una banda, cal ordenar notes i ritmes.',
+    elements:['notes','instruments','cançons','compassos','acords'] },
+  natura:{ nom:'Natura i animals', emoji:'🌿',
+    context:'Al bosc, cal ordenar espècies i calcular combinacions.',
+    elements:['arbres','ocells','flors','insectes','fruits'] },
+  tecnologia:{ nom:'Tecnologia i codi', emoji:'💻',
+    context:'En programació, cal ordenar instruccions i calcular combinacions de dades.',
+    elements:['instruccions','variables','bits','fitxers','usuaris'] },
+  compres:{ nom:'Compres i diners', emoji:'🛒',
+    context:'Al supermercat, cal ordenar productes i calcular preus.',
+    elements:['productes','monedes','bitllets','ofertes','carrets'] }
+};
+
+/* =========================================================
+   UTILITATS MATEMÀTIQUES
+   ========================================================= */
+function aleatori(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function barrejar(arr){ return arr.slice().sort(()=>Math.random()-.5); }
+
+function factorialBig(n){
+  if(n<0 || !Number.isInteger(n)) throw new Error('Factorial només per a enters ≥ 0');
+  if(n>170) throw new Error('Factorial massa gran (màx 170)');
+  let r=1n; for(let i=2n;i<=BigInt(n);i++) r*=i; return r;
+}
+function divisors(n){
+  const d=[];
+  for(let i=1;i<=Math.sqrt(n);i++) if(n%i===0){ d.push(i); if(i!==n/i) d.push(n/i); }
+  return d.sort((a,b)=>a-b);
+}
+function multiples(n,lim){ const m=[]; for(let i=1;i<=lim;i++) m.push(n*i); return m; }
+function mcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b!==0){[a,b]=[b,a%b];} return a; }
+function mcdLlista(a){ return a.reduce((x,y)=>mcd(x,y)); }
+function mcm(a,b){ if(a===0||b===0) return 0; return (a/mcd(a,b))*b; }
+function mcmLlista(a){ return a.reduce((x,y)=>mcm(x,y)); }
+function calcularCombinacio(n,k){
+  if(k<0 || k>n) throw new Error('C(n,k): cal 0 ≤ k ≤ n');
+  if(!Number.isInteger(n)||!Number.isInteger(k)) throw new Error('C(n,k): enters');
+  k = Math.min(k, n-k);
+  let num=1n, den=1n;
+  for(let i=1n;i<=BigInt(k);i++){ num*=BigInt(n)-i+1n; den*=i; }
+  return (num/den).toString();
+}
+
+/* =========================================================
+   EXPANSIÓ DE PUNTS SUSPENSIUS
+   ========================================================= */
+function expandirPuntsSuspensius(expr){
+  let s = String(expr).trim();
+  s = s.replace(/×/g,'*').replace(/÷/g,'/').replace(/·/g,'*').replace(/−/g,'-');
+  s = s.replace(/…/g,'...');
+  s = s.replace(/\s+/g,'');
+
+  if(!s.includes('...')) return {ok:true, text:s, expandit:false};
+
+  // Llista amb comes
+  if(/^\d+(,\d+)*,\.\.\.,\d+(,\d+)*$/.test(s)){
+    const parts = s.split(',');
+    const idx = parts.indexOf('...');
+    const abans = parts.slice(0, idx).map(Number);
+    const despres = parts.slice(idx+1).map(Number);
+    if(abans.length >= 2 && despres.length >= 1){
+      const primer = abans[0];
+      const segon = abans[1];
+      const pas = segon - primer;
+      const ultim = despres[despres.length-1];
+      if(pas > 0 && ultim >= segon){
+        const seq = [];
+        for(let v = primer; v <= ultim; v += pas) seq.push(v);
+        return {ok:true, text: seq.join(','), expandit:true, esLlista:true};
+      }
+    }
+    return {ok:false, error:'No he pogut expandir la seqüència'};
+  }
+
+  // Producte
+  const regexProd = /^(\d+\*)+\.\.\.\*(\d+)$/;
+  if(regexProd.test(s)){
+    const parts = s.split('*');
+    const idx = parts.indexOf('...');
+    const abans = parts.slice(0, idx).map(Number);
+    const ultim = Number(parts[parts.length-1]);
+    if(abans.length >= 2){
+      const primer = abans[0];
+      const segon = abans[1];
+      const pas = segon - primer;
+      if(pas === 1 || pas === -1){
+        const seq = [];
+        if(pas === 1){ for(let v = primer; v <= ultim; v++) seq.push(v); }
+        else { for(let v = primer; v >= ultim; v--) seq.push(v); }
+        return {ok:true, text: seq.join('*'), expandit:true};
+      }
+    }
+    return {ok:false, error:'No he pogut expandir el producte'};
+  }
+
+  // Suma
+  const regexSum = /^(\d+\+)+\.\.\.\+(\d+)$/;
+  if(regexSum.test(s)){
+    const parts = s.split('+');
+    const idx = parts.indexOf('...');
+    const abans = parts.slice(0, idx).map(Number);
+    const ultim = Number(parts[parts.length-1]);
+    if(abans.length >= 2){
+      const primer = abans[0];
+      const segon = abans[1];
+      const pas = segon - primer;
+      if(pas === 1){
+        const seq = [];
+        for(let v = primer; v <= ultim; v++) seq.push(v);
+        return {ok:true, text: seq.join('+'), expandit:true};
+      }
+    }
+  }
+
+  return {ok:false, error:'Punts suspensius no reconeguts. Ex: 1×2×...×5 o 1,2,3,...,10'};
+}
+
+/* =========================================================
+   PARSER MATEMÀTIC
+   ========================================================= */
+function avaluarExpressioAmbError(expr){
+  let s = String(expr).trim();
+  if(!s) return {ok:false, error:'Expressió buida'};
+
+  // Llista amb comes
+  if(s.includes(',') && !/(MCD|mcd|C)\(/.test(s)){
+    const exp = expandirPuntsSuspensius(s);
+    if(exp.ok && exp.esLlista){
+      return {ok:true, esLlista:true, valor: exp.text};
+    }
+    if(exp.ok && exp.expandit){ s = exp.text; }
+    if(/^\d+,\d+$/.test(s)){ s = s.replace(',', '.'); }
+    else if(!exp.ok && s.includes('...')){ return {ok:false, error: exp.error}; }
+  }
+
+  if(s.includes('...')){
+    const exp = expandirPuntsSuspensius(s);
+    if(!exp.ok) return {ok:false, error: exp.error};
+    s = exp.text;
+  }
+
+  s = s.replace(/×/g,'*').replace(/÷/g,'/').replace(/·/g,'*').replace(/−/g,'-');
+  s = s.replace(/\s+/g,'');
+
+  // Funcions MCD, mcm, C
+  const funcs = /(MCD|mcd|C)\(([^()]*)\)/g;
+  let guard = 0;
+  while(funcs.test(s) && guard++ < 100){
+    let errorTrobat = null;
+    s = s.replace(funcs, (match, fn, args) => {
+      const rawParts = args.split(',').map(x=>x.trim()).filter(x=>x!=='');
+      if(rawParts.length === 0){ errorTrobat = `${fn}(...) necessita arguments`; return 'NaN'; }
+      const nums = [];
+      for(const p of rawParts){
+        if(!/^-?\d+$/.test(p)){ errorTrobat = `${fn}: "${p}" no és un nombre enter`; return 'NaN'; }
+        nums.push(parseInt(p));
+      }
+      try{
+        if(fn==='MCD' || fn==='mcd'){
+          if(nums.length < 2){ errorTrobat = 'MCD necessita almenys 2 nombres'; return 'NaN'; }
+          return String(mcdLlista(nums));
+        }
+        if(fn==='C'){
+          if(nums.length !== 2){ errorTrobat = 'C necessita exactament 2 nombres'; return 'NaN'; }
+          const [n,k] = nums;
+          if(k<0 || k>n){ errorTrobat = `C(${n},${k}): cal 0 ≤ k ≤ n`; return 'NaN'; }
+          return calcularCombinacio(n,k).toString();
+        }
+      }catch(e){ errorTrobat = e.message; return 'NaN'; }
+      return match;
+    });
+    if(errorTrobat) return {ok:false, error:errorTrobat};
+  }
+
+  // Factorial
+  guard = 0;
+  while(/\([^()]*\)!/.test(s) && guard++ < 100){
+    let err = null;
+    s = s.replace(/\(([^()]*)\)!/g, (m, inner) => {
+      try{
+        const v = avaluarAritmetica(inner);
+        if(!Number.isInteger(v) || v<0){ err = 'El factorial només funciona amb enters ≥ 0'; return 'NaN'; }
+        return factorialBig(v).toString();
+      }catch(e){ err = e.message; return 'NaN'; }
+    });
+    if(err) return {ok:false, error:err};
+  }
+  guard = 0;
+  while(/\d+!/.test(s) && guard++ < 100){
+    let err = null;
+    s = s.replace(/(\d+)!/g, (m,n) => {
+      try{ return factorialBig(parseInt(n)).toString(); }
+      catch(e){ err = e.message; return 'NaN'; }
+    });
+    if(err) return {ok:false, error:err};
+  }
+
+  s = s.replace(/(\d),(\d)/g,'$1.$2');
+  try{
+    const resultat = avaluarAritmetica(s);
+    if(isNaN(resultat) || !isFinite(resultat)) return {ok:false, error:'Resultat no vàlid'};
+    return {ok:true, valor: resultat};
+  }catch(e){ return {ok:false, error:'No he entès l\'expressió'}; }
+}
+function avaluarExpressio(expr){
+  const r = avaluarExpressioAmbError(expr);
+  return r.ok ? r.valor : NaN;
+}
+function avaluarAritmetica(expr){
+  const tokens = [];
+  let i=0;
+  while(i<expr.length){
+    const c = expr[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(/[0-9.]/.test(c)){
+      let num='';
+      while(i<expr.length && /[0-9.]/.test(expr[i])) num+=expr[i++];
+      tokens.push({t:'num', v:parseFloat(num)});
+    } else if('+-*/()'.includes(c)){ tokens.push({t:c, v:c}); i++; }
+    else { throw new Error('Caràcter no vàlid: '+c); }
+  }
+  let pos=0;
+  function parseExpr(){
+    let left = parseTerm();
+    while(pos<tokens.length && (tokens[pos].t==='+'||tokens[pos].t==='-')){
+      const op = tokens[pos++].t;
+      const right = parseTerm();
+      left = op==='+' ? left+right : left-right;
+    }
+    return left;
+  }
+  function parseTerm(){
+    let left = parseFactor();
+    while(pos<tokens.length && (tokens[pos].t==='*'||tokens[pos].t==='/')){
+      const op = tokens[pos++].t;
+      const right = parseFactor();
+      if(op==='/') left = left/right;
+      else left = left*right;
+    }
+    return left;
+  }
+  function parseFactor(){
+    if(pos>=tokens.length) throw new Error('Final inesperat');
+    const tok = tokens[pos];
+    if(tok.t==='num'){ pos++; return tok.v; }
+    if(tok.t==='('){ pos++; const v = parseExpr(); if(tokens[pos]?.t!==')') throw new Error('Falta )'); pos++; return v; }
+    if(tok.t==='-'){ pos++; return -parseFactor(); }
+    if(tok.t==='+'){ pos++; return parseFactor(); }
+    throw new Error('Token inesperat');
+  }
+  const result = parseExpr();
+  if(pos<tokens.length) throw new Error('Sobren tokens');
+  return result;
+}
+function esExpressio(s){
+  s = String(s).trim();
+  return /[!()×÷·*\/+\-]|MCD|mcd|C\(|,|\.\.\.|…/.test(s) && !/^\d+(\.\d+)?$/.test(s);
+}
+
+function compararResposta(respAlumne, pas){
+  const mode = config.modeResp;
+  const correcta = pas.resposta;
+  const tipus = pas.tipus;
+
+  if(tipus==='divisors' || tipus==='multiples'){
+    const exp = expandirPuntsSuspensius(respAlumne);
+    let textNet;
+    if(exp.ok && (exp.esLlista || exp.expandit)){ textNet = exp.text; }
+    else { textNet = respAlumne; }
+    const a = textNet.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).join(',');
+    const b = String(correcta).split(',').map(x=>x.trim()).filter(Boolean).join(',');
+    return a===b;
+  }
+
+  const esExpr = esExpressio(respAlumne);
+  if(mode==='resultat' && esExpr) return {ok:false, motiu:'mode-resultat'};
+  if(mode==='funcio' && !esExpr) return {ok:false, motiu:'mode-funcio'};
+
+  if(esExpr){
+    const r = avaluarExpressioAmbError(respAlumne);
+    if(!r.ok) return {ok:false, motiu:'no-parsejable', errorDetall:r.error};
+    if(r.esLlista) return {ok:false, motiu:'no-parsejable'};
+    const valorCorrecte = Number(correcta);
+    return {ok: Math.abs(r.valor - valorCorrecte) < 1e-9};
+  }
+
+  const net = respAlumne.replace(/\./g,'').replace(/\s/g,'');
+  const valorAlumne = Number(net);
+  if(isNaN(valorAlumne)) return {ok:false, motiu:'no-parsejable'};
+  const valorCorrecte = Number(correcta);
+  return {ok: Math.abs(valorAlumne - valorCorrecte) < 1e-9};
+}
+
+/* =========================================================
+   GENERADORS D'EXERCICIS
+   ========================================================= */
+let _ultimFactorial = null;
+function nouFactorial(dificultat){
+  const rangs = { facil:[3,5], mitjana:[4,7], dificil:[5,9] };
+  const [min,max] = rangs[dificultat] || rangs.mitjana;
+  let n, intents = 0;
+  do { n = aleatori(min,max); intents++; } while(n === _ultimFactorial && intents < 10);
+  _ultimFactorial = n;
+  return n;
+}
+
+/* ---------------------------------------------------------
+   MÈTODE mcm MILLORAT
+   Mostra els múltiples fins al mcm inclòs.
+   Si són molts, posa "..." abans de l'últim.
+   --------------------------------------------------------- */
+function generarMetodeMCM(x, y){
+  const mcmVal = mcm(x, y);
+  // Generar múltiples fins al mcm inclòs
+  const mX = [];
+  for(let v = x; v <= mcmVal; v += x) mX.push(v);
+  const mY = [];
+  for(let v = y; v <= mcmVal; v += y) mY.push(v);
+
+  // Funció per formatar la llista amb "..." si és llarga
+  function formatLlista(arr, esUltim){
+    if(arr.length <= 6){
+      return arr.map((v,i)=>{
+        if(v === mcmVal && esUltim) return `<span class="comu">${v}</span> ←`;
+        return v;
+      }).join(', ');
+    }
+    // Més de 6: mostrar primers 3, "...", i l'últim (que és el mcm)
+    const primers = arr.slice(0, 3);
+    const ultim = arr[arr.length-1];
+    return primers.join(', ') + ', ..., <span class="comu">' + ultim + '</span> ←';
+  }
+
+  const textX = formatLlista(mX, true);
+  const textY = formatLlista(mY, true);
+
+  const mcdVal = mcd(x, y);
+  return `
+    <div class="metode-box">
+      <span class="tito">📘 Com es calcula el mcm de ${x} i ${y}</span>
+      <b>Mètode 1 — Múltiples fins al primer comú:</b><br>
+      Múltiples de ${x}: ${textX}<br>
+      Múltiples de ${y}: ${textY}<br>
+      Primer comú: <b>${mcmVal}</b> ←<br><br>
+      <b>Mètode 2 — Fórmula:</b><br>
+      mcm(${x},${y}) = ${x} × ${y} / MCD(${x},${y}) = ${x*y} / ${mcdVal} = <b>${mcmVal}</b>
+    </div>
+  `;
+}
+
+function generarMetodeMCD(x, y){
+  const mcdVal = mcd(x, y);
+  const divX = divisors(x).join(', ');
+  const divY = divisors(y).join(', ');
+  return `
+    <div class="metode-box">
+      <span class="tito">📘 Com es calcula el MCD de ${x} i ${y}</span>
+      Divisors de ${x}: ${divX}<br>
+      Divisors de ${y}: ${divY}<br>
+      Divisor comú més gran: <span class="comu">${mcdVal}</span> ←
+    </div>
+  `;
+}
+
+function generaFactorial(ambit, dificultat){
+  const a = AMBITS[ambit] || AMBITS.escola;
+  const elems = barrejar(a.elements);
+  const n = nouFactorial(dificultat);
+  const resultat = factorialBig(n).toString();
+  return {
+    titol:'Factorial',
+    info:'El factorial de n (n!) és el producte 1·2·3·...·n. Compta de quantes maneres es poden ordenar n elements.',
+    enunciat:`${a.context} Tens <b>${n} ${elems[0]}</b> diferents.<br><br>
+      <span class="requadre">De quantes maneres els pots ordenar en fila? Calcula <b>${n}!</b></span>`,
+    dades:`${n}! = 1 × 2 × 3 × ... × ${n}`,
+    ajudaFormat:`✍️ Pots respondre <code>${resultat}</code>, <code>${n}!</code>, <code>1×2×...×${n}</code> o <code>1×2×3×...×${n}</code>`,
+    tipus:'factorial', resposta: resultat, valor:n
+  };
+}
+
+function generaCombinacio(ambit, dificultat){
+  const a = AMBITS[ambit] || AMBITS.escola;
+  const elems = barrejar(a.elements);
+  const rangs = { facil:[3,5], mitjana:[4,7], dificil:[5,9] };
+  const [min,max] = rangs[dificultat] || rangs.mitjana;
+  const n = aleatori(min,max);
+  const k = aleatori(2, Math.min(3, n-1));
+  const resultat = calcularCombinacio(n, k);
+  return {
+    titol:'Combinacions',
+    info:'Per triar k elements d\'un conjunt de n sense importar l\'ordre, fem C(n,k) = n! / (k!·(n-k)!).',
+    enunciat:`De <b>${n} ${elems[0]}</b>, volem triar-ne <b>${k}</b> per fer un equip (no importa l'ordre).<br><br>
+      <span class="requadre">Quantes combinacions hi ha? <b>C(${n},${k})</b></span>`,
+    dades:`C(${n},${k}) = ${n}! / (${k}!·${n-k}!)`,
+    ajudaFormat:`✍️ Pots respondre <code>${resultat}</code> o <code>C(${n},${k})</code>`,
+    tipus:'combinacio', resposta: resultat, valor:{n,k}
+  };
+}
+
+function generaDivisors(ambit, dificultat){
+  const a = AMBITS[ambit] || AMBITS.escola;
+  const elems = barrejar(a.elements);
+  const rangs = { facil:[4,8], mitjana:[6,12], dificil:[10,20] };
+  const [min,max] = rangs[dificultat] || rangs.mitjana;
+  const n = aleatori(min,max);
+  const divs = divisors(n);
+  let llistaAmbPunts = divs.join(',');
+  if(divs.length > 4){
+    llistaAmbPunts = divs.slice(0,3).join(',') + ',...,' + divs[divs.length-1];
+  }
+  return {
+    titol:'Divisors',
+    info:'Un divisor de n és un nombre que el divideix exactament. Per trobar-los, proven tots els nombres de l\'1 fins a l\'arrel de n.',
+    enunciat:`Volem repartir <b>${n} ${elems[1]}</b> en grups iguals sense que sobri res.<br><br>
+      <span class="requadre">Quines mides de grup són possibles? Escriu <b>tots els divisors</b> de ${n}.</span>`,
+    dades:`Divisors de ${n} (${divs.length} divisors)`,
+    ajudaFormat:`✍️ Escriu la llista completa separada per comes.<br>Pots usar <code>...</code> per als valors intermedis: <code>${llistaAmbPunts}</code>`,
+    tipus:'divisors', resposta: divs.join(','), valor:n
+  };
+}
+
+function generaMultiples(ambit, dificultat){
+  const a = AMBITS[ambit] || AMBITS.escola;
+  const elems = barrejar(a.elements);
+  const rangs = { facil:[3,6], mitjana:[4,9], dificil:[6,15] };
+  const [min,max] = rangs[dificultat] || rangs.mitjana;
+  const n = aleatori(min,max);
+  const mults = multiples(n,5);
+  return {
+    titol:'Múltiples',
+    info:'Un múltiple de n és el resultat de multiplicar n per 1, 2, 3... Els primers múltiples són n, 2n, 3n, 4n, 5n...',
+    enunciat:`Cada paquet de ${elems[1]} té <b>${n}</b> unitats.<br><br>
+      <span class="requadre">Quants elements hi ha en els primers <b>5 múltiples</b> de ${n}? Escriu-los tots.</span>`,
+    dades:`Primers 5 múltiples de ${n}`,
+    ajudaFormat:`✍️ Escriu la llista completa separada per comes.<br>Ex: <code>${mults.join(',')}</code>`,
+    tipus:'multiples', resposta: mults.join(','), valor:n
+  };
+}
+
+function generaMCD(ambit, dificultat){
+  const a = AMBITS[ambit] || AMBITS.escola;
+  const elems = barrejar(a.elements);
+  const rangs = { facil:[4,8], mitjana:[6,12], dificil:[10,20] };
+  const [min,max] = rangs[dificultat] || rangs.mitjana;
+  const x = aleatori(min,max);
+  const y = aleatori(min,max);
+  return {
+    titol:'MCD (Màxim Comú Divisor)',
+    info:'El MCD de dos nombres és el divisor més gran que tenen en comú. Serveix per repartir en grups iguals el més grans possible sense que sobri res.',
+    enunciat:`Tenim <b>${x}</b> ${elems[2]} i <b>${y}</b> ${elems[3]}. Volem repartir-los en grups iguals el més grans possible sense que sobri res.<br><br>
+      <span class="requadre">Quants elements tindrà cada grup? (Això és el <b>MCD de ${x} i ${y}</b>)</span>`,
+    metode: generarMetodeMCD(x, y),
+    dades:`MCD(${x}, ${y})`,
+    ajudaFormat:`✍️ Prem <b>MCD</b> a la calculadora amb <code>${x}</code> i <code>${y}</code>, o respon <code>${mcd(x,y)}</code> / <code>MCD(${x},${y})</code>`,
+    tipus:'mcd', resposta:String(mcd(x,y)), valor:{x,y}
+  };
+}
+
+function generaMCM(ambit, dificultat){
+  const rangs = { facil:[3,6], mitjana:[4,9], dificil:[6,15] };
+  const [min,max] = rangs[dificultat] || rangs.mitjana;
+  const x = aleatori(min,max);
+  const y = aleatori(min,max);
+  return {
+    titol:'mcm (Mínim Comú Múltiple)',
+    info:'El mcm de dos nombres és el múltiple més petit que tenen en comú. Serveix per saber quan coincideixen dos esdeveniments periòdics.',
+    enunciat:`Un autobús passa cada <b>${x}</b> minuts i un altre cada <b>${y}</b> minuts.<br><br>
+      <span class="requadre">Al cap de quants minuts tornaran a coincidir per primera vegada? (Això és el <b>mcm de ${x} i ${y}</b>)</span>`,
+    metode: generarMetodeMCM(x, y),
+    dades:`mcm(${x}, ${y})`,
+    ajudaFormat:`✍️ Prem <b>mcm</b> a la calculadora amb <code>${x}</code> i <code>${y}</code>, o respon <code>${mcm(x,y)}</code> / <code>mcm(${x},${y})</code>`,
+    tipus:'mcm', resposta:String(mcm(x,y)), valor:{x,y}
+  };
+}
+
+const GENERADORS = {
+  factorial: generaFactorial,
+  combinacio: generaCombinacio,
+  divisors: generaDivisors,
+  multiples: generaMultiples,
+  mcd: generaMCD,
+  mcm: generaMCM
+};
+
+/* =========================================================
+   GENERAR PASSOS
+   ========================================================= */
+function generarPassosDesDeConfig(cfg){
+  const passos = [];
+  Object.keys(cfg.distribucio).forEach(tipus => {
+    const quantitat = cfg.distribucio[tipus] || 0;
+    const gen = GENERADORS[tipus];
+    if(!gen) return;
+    for(let i=0; i<quantitat; i++){ passos.push(gen(cfg.ambit, cfg.dificultat)); }
+  });
+  const barrejats = barrejar(passos);
+  barrejats.forEach((p,i)=>{ p.titol = `Pas ${i+1} · ${p.titol}`; });
+  return barrejats;
+}
+
+/* =========================================================
+   HISTÒRIC
+   ========================================================= */
+function carregarHistorial(){
+  try{
+    const saved = localStorage.getItem(STORAGE_HISTORIAL);
+    historial = saved ? JSON.parse(saved) : {};
+  }catch(e){ historial = {}; }
+}
+function guardarHistorial(){
+  try{ localStorage.setItem(STORAGE_HISTORIAL, JSON.stringify(historial)); }catch(e){ console.warn(e); }
+}
+function carregarAlumne(){
+  try{
+    const saved = localStorage.getItem(STORAGE_ALUMNE);
+    alumneActual = saved || '';
+  }catch(e){ alumneActual = ''; }
+  document.getElementById('nomAlumne').value = alumneActual;
+}
+function guardarAlumne(){
+  try{ localStorage.setItem(STORAGE_ALUMNE, alumneActual); }catch(e){}
+}
+function canviarAlumne(){
+  alumneActual = document.getElementById('nomAlumne').value.trim();
+  guardarAlumne();
+  renderitzarHistoric();
+  renderitzarSessions();
+}
+function netejarHistoric(){
+  if(!alumneActual){ alert('Primer escriu el teu nom a dalt.'); return; }
+  if(!confirm(`Segur que vols esborrar tot l'històric de "${alumneActual}"?`)) return;
+  delete historial[alumneActual];
+  guardarHistorial();
+  renderitzarHistoric();
+  renderitzarSessions();
+}
+function registrarIniciSessio(cfg){
+  if(!alumneActual) return;
+  if(!historial[alumneActual]) historial[alumneActual] = [];
+  const existent = historial[alumneActual].find(h => h.sessioId === cfg.id && h.estat === 'en-curs');
+  if(existent){
+    existent.data = new Date().toLocaleString('ca-ES');
+    existent.total = passosActuals.length;
+    existent.fets = 0;
+    existent.encerts = 0;
+  } else {
+    historial[alumneActual].push({
+      sessioId: cfg.id, nom: cfg.nom,
+      data: new Date().toLocaleString('ca-ES'),
+      estat: 'en-curs',
+      total: passosActuals.length,
+      fets: 0, encerts: 0
+    });
+  }
+  guardarHistorial();
+  renderitzarHistoric();
+}
+function actualitzarHistorialProgressiu(){
+  if(!alumneActual) return;
+  if(!historial[alumneActual]) return;
+  const entrada = historial[alumneActual].find(h => h.sessioId === sessio.configuracio?.id && h.estat === 'en-curs');
+  if(entrada){
+    entrada.fets = sessio.passosFets || 0;
+    entrada.encerts = sessio.encerts || 0;
+    guardarHistorial();
+    renderitzarHistoric();
+  }
+}
+function finalitzarSessio(){
+  if(!alumneActual || !sessio.configuracio) return;
+  const entrada = historial[alumneActual]?.find(h => h.sessioId === sessio.configuracio.id && h.estat === 'en-curs');
+  if(entrada){
+    entrada.estat = 'completat';
+    entrada.fets = passosActuals.length;
+    entrada.encerts = sessio.encerts || 0;
+    entrada.data = new Date().toLocaleString('ca-ES');
+    guardarHistorial();
+    renderitzarHistoric();
+  }
+}
+function renderitzarHistoric(){
+  const cont = document.getElementById('historicContingut');
+  if(!alumneActual){
+    cont.innerHTML = '<div class="historic-buit">👆 Escriu el teu nom a dalt per veure el teu progrés</div>';
+    return;
+  }
+  const items = historial[alumneActual] || [];
+  if(items.length === 0){
+    cont.innerHTML = '<div class="historic-buit">Encara no has fet cap sessió. Tria una a sota per començar! 🚀</div>';
+    return;
+  }
+  const totalSessions = items.filter(i => i.estat === 'completat').length;
+  const totalFets = items.reduce((a,b)=>a+(b.fets||0), 0);
+  const totalEncerts = items.reduce((a,b)=>a+(b.encerts||0), 0);
+  const pct = totalFets > 0 ? Math.round((totalEncerts/totalFets)*100) : 0;
+  let html = `
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+      <div style="background:#eef1ff;padding:8px 14px;border-radius:10px;flex:1;min-width:130px">
+        <div style="font-size:.78rem;color:#555">Sessions completades</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--lila)">${totalSessions}</div>
+      </div>
+      <div style="background:#eef1ff;padding:8px 14px;border-radius:10px;flex:1;min-width:130px">
+        <div style="font-size:.78rem;color:#555">Exercicis fets</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--lila)">${totalFets}</div>
+      </div>
+      <div style="background:#eef1ff;padding:8px 14px;border-radius:10px;flex:1;min-width:130px">
+        <div style="font-size:.78rem;color:#555">Encerts</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--verd)">${totalEncerts} (${pct}%)</div>
+      </div>
+    </div>
+  `;
+  const ordenats = [...items].reverse();
+  ordenats.forEach(it => {
+    const cls = it.estat === 'completat' ? 'completat' : 'en-curs';
+    const estatTxt = it.estat === 'completat' ? '✅ Completada' : '⏳ En curs';
+    html += `
+      <div class="historic-item ${cls}">
+        <div class="info">
+          <div class="nom">${it.nom}</div>
+          <div class="detalls">${it.data} · ${it.fets||0}/${it.total||0} exercicis · ${it.encerts||0} encerts</div>
+        </div>
+        <span class="estat ${cls}">${estatTxt}</span>
+      </div>
+    `;
+  });
+  cont.innerHTML = html;
+}
+
+/* =========================================================
+   SESSIONS
+   ========================================================= */
+function carregarSessions(){
+  try{
+    const saved = localStorage.getItem(STORAGE_SESSIONS);
+    sessionsGuardades = saved ? JSON.parse(saved) : [];
+  }catch(e){ sessionsGuardades = []; }
+}
+function guardarSessions(){
+  try{ localStorage.setItem(STORAGE_SESSIONS, JSON.stringify(sessionsGuardades)); }catch(e){}
+}
+function obtenirTotesSessions(){
+  return [...SESSIONS_PREDEFINIDES, ...sessionsGuardades];
+}
+function renderitzarSessions(){
+  const cont = document.getElementById('sessionsLlista');
+  cont.innerHTML = '';
+  const totes = obtenirTotesSessions();
+  totes.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'sessio-card' + (s.predefinida ? '' : ' personalitzada');
+    const totalEx = s.total || 0;
+    const distTxt = Object.entries(s.distribucio || {})
+      .filter(([k,v])=>v>0).map(([k,v])=>`${k}:${v}`).join(' · ');
+    let estatHtml = '';
+    if(alumneActual){
+      const items = (historial[alumneActual] || []).filter(h => h.sessioId === s.id);
+      const completades = items.filter(h => h.estat === 'completat').length;
+      const enCurs = items.find(h => h.estat === 'en-curs');
+      if(completades > 0){
+        estatHtml += `<div class="badge" style="position:static;display:inline-block;margin-right:4px;background:var(--verd)">✅ ${completades}x</div>`;
+      }
+      if(enCurs){
+        estatHtml += `<div class="badge" style="position:static;display:inline-block;background:var(--taronja)">⏳ ${enCurs.fets}/${enCurs.total}</div>`;
+      }
+    }
+    card.innerHTML = `
+      <span class="badge ${s.predefinida ? 'predefinida' : ''}">${s.predefinida ? 'Predefinida' : 'Personalitzada'}</span>
+      <div class="titol">${s.nom}</div>
+      <div class="meta">
+        ${AMBITS[s.ambit]?.emoji || '🏫'} ${AMBITS[s.ambit]?.nom || s.ambit}<br>
+        Dificultat: ${s.dificultat}<br>
+        Total: ${totalEx} exercicis<br>
+        <span style="font-size:.72rem;color:#888">${distTxt}</span>
+        ${estatHtml ? '<div style="margin-top:6px">'+estatHtml+'</div>' : ''}
+      </div>
+      <div class="accions">
+        <button class="petit verd" onclick='iniciarSessioAmbConfig(${JSON.stringify(s).replace(/"/g,'&quot;').replace(/'/g,"\\'")})'>▶️ Començar</button>
+        ${!s.predefinida ? `<button class="petit vermell" onclick="esborrarSessio('${s.id}')">🗑️</button>` : ''}
+      </div>
+    `;
+    cont.appendChild(card);
+  });
+}
+function esborrarSessio(id){
+  if(!confirm('Segur que vols esborrar aquesta sessió?')) return;
+  sessionsGuardades = sessionsGuardades.filter(s => s.id !== id);
+  guardarSessions();
+  renderitzarSessions();
+}
+
+/* =========================================================
+   INICIAR SESSIÓ
+   ========================================================= */
+function iniciarSessioAmbConfig(cfg){
+  sessio.configuracio = cfg;
+  sessio.ambit = cfg.ambit;
+  sessio.indexPas = 0;
+  sessio.passosFets = 0;
+  sessio.activa = true;
+  sessio.encerts = 0;
+  passosActuals = generarPassosDesDeConfig(cfg);
+  sessio.passos = passosActuals;
+  document.getElementById('targetaSessions').classList.add('amagat');
+  document.getElementById('targetaGuiat').classList.remove('amagat');
+  document.getElementById('progressBar').classList.remove('amagat');
+  document.getElementById('titolSessio').textContent = cfg.nom;
+  actualitzarProgressBar();
+  renderitzarPassos(passosActuals);
+  registrarIniciSessio(cfg);
+}
+
+/* ---------------------------------------------------------
+   BARRA DE PROGRÉS CORREGIDA
+   Fa servir sessio.passosFets (comptador real) en lloc
+   de sessio.indexPas (índex de l'exercici actual)
+   --------------------------------------------------------- */
+function actualitzarProgressBar(){
+  const total = passosActuals.length;
+  const fets = sessio.passosFets || 0;
+  const pct = total > 0 ? Math.round((fets / total) * 100) : 0;
+  document.getElementById('progressPlena').style.width = pct + '%';
+  document.getElementById('progressInfo').innerHTML = `<b>${fets} / ${total}</b> exercicis fets`;
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+/* =========================================================
+   RENDERITZAT DE PASSOS
+   ========================================================= */
+function renderitzarPassos(passos){
+  const cont = document.getElementById('passosGuiats');
+  cont.innerHTML='';
+  passos.forEach((p,i)=>{
+    const div = document.createElement('div');
+    div.className='pas' + (i<sessio.indexPas?' fet':'') + (i===sessio.indexPas?' actual':'');
+    div.id='pas-'+i;
+    div.innerHTML = `
+      <h4>${p.titol}</h4>
+      <div class="info-box"><span class="tito">📚 Informació</span>${p.info}</div>
+      ${p.metode || ''}
+      <div class="enunciat">${p.enunciat}</div>
+      <div class="dades">${p.dades}</div>
+      <div class="ajuda-format">💬 ${p.ajudaFormat || 'Escriu la resposta.'}</div>
+      <label>La teva resposta:</label>
+      <input type="text" id="resp-${i}" placeholder="Escriu la resposta">
+      <button class="petit" onclick="validarPas(${i})">✅ Validar</button>
+      <div id="res-${i}" class="resultat" style="display:none"></div>
+    `;
+    if(i>sessio.indexPas) div.classList.add('amagat');
+    cont.appendChild(div);
+  });
+  document.getElementById('controlsGuiat').innerHTML = `
+    <button class="sec" onclick="anarEnrere()">⬅️ Tornar enrere</button>
+    <button class="sec" onclick="reiniciarSessioActual()">🔄 Reiniciar</button>
+    <button class="sec" onclick="tornarASessions()">📋 Canviar sessió</button>
+  `;
+  actualitzarProgressBar();
+}
+
+/* ---------------------------------------------------------
+   VALIDAR PAS CORREGIT
+   passosFets sempre s'incrementa (també a l'últim)
+   indexPas només avança si no és l'últim
+   --------------------------------------------------------- */
+function validarPas(i){
+  const pas = passosActuals[i];
+  if(!pas) return;
+  const resp = document.getElementById('resp-'+i).value.trim();
+  const resDiv = document.getElementById('res-'+i);
+  resDiv.style.display='block';
+  if(!resp){ resDiv.className='resultat error'; resDiv.textContent='❌ Escriu una resposta.'; return; }
+  const resultat = compararResposta(resp, pas);
+  let ok = (typeof resultat === 'object') ? resultat.ok : resultat;
+  const motiu = (typeof resultat === 'object') ? resultat.motiu : null;
+  const errorDetall = (typeof resultat === 'object') ? resultat.errorDetall : null;
+  if(ok){
+    resDiv.className='resultat ok';
+    resDiv.innerHTML='✅ Correcte! Molt bé. 🎉';
+    document.getElementById('pas-'+i).classList.add('fet');
+    if(i === sessio.indexPas){
+      sessio.encerts = (sessio.encerts || 0) + 1;
+      // Comptador real d'exercicis fets: sempre incrementa
+      sessio.passosFets = (sessio.passosFets || 0) + 1;
+      // Índex de l'exercici actual: només avança si no és l'últim
+      const esUltim = (i === passosActuals.length - 1);
+      if(!esUltim){
+        sessio.indexPas = i + 1;
+      }
+      actualitzarProgressBar();
+      actualitzarHistorialProgressiu();
+      if(esUltim){
+        finalitzarSessio();
+        // Mostrar missatge final
+        setTimeout(()=>{
+          const cont = document.getElementById('controlsGuiat');
+          cont.innerHTML = `
+            <div class="resultat ok" style="margin-bottom:10px">
+              🎉 <b>Has completat la sessió!</b><br>
+              Encerts: ${sessio.encerts} / ${passosActuals.length}
+            </div>
+            <button class="sec" onclick="tornarASessions()">📋 Tornar a les sessions</button>
+            <button class="sec" onclick="reiniciarSessioActual()">🔄 Fer-la de nou</button>
+          `;
+        },600);
+      } else {
+        setTimeout(()=>{
+          const seg = document.getElementById('pas-'+(i+1));
+          if(seg){ seg.classList.remove('amagat'); seg.scrollIntoView({behavior:'smooth',block:'center'}); }
+          document.querySelectorAll('.pas').forEach((el,idx)=>{
+            el.classList.remove('actual');
+            if(idx===sessio.indexPas) el.classList.add('actual');
+            if(idx<sessio.indexPas) el.classList.add('fet');
+          });
+        },600);
+      }
+    }
+  } else {
+    resDiv.className='resultat error';
+    let missatge = '❌ No és correcte.';
+    if(motiu==='mode-resultat'){
+      missatge = '❌ Ara només s\'accepta el <b>resultat final</b>.';
+    } else if(motiu==='mode-funcio'){
+      missatge = '❌ Ara cal escriure la <b>funció o expressió</b>.';
+    } else if(motiu==='no-parsejable'){
+      missatge = `❌ No he entès la teva expressió.${errorDetall?' <b>Detall:</b> '+errorDetall:''}`;
+    } else {
+      missatge = `❌ No és correcte. <b>Pista:</b> ${pista(pas)}`;
+    }
+    resDiv.innerHTML = missatge;
+  }
+}
+
+function pista(pas){
+  switch(pas.tipus){
+    case 'factorial': return `Multiplica 1×2×3... fins a ${pas.valor}.`;
+    case 'combinacio': return `Usa la fórmula C(n,k) = n! / (k!·(n-k)!).`;
+    case 'divisors': return `Prova nombres de l'1 fins a l'arrel de ${pas.valor}.`;
+    case 'multiples': return `Multiplica ${pas.valor} per 1, 2, 3, 4 i 5.`;
+    case 'mcd': return `Busca el divisor més gran comú de ${pas.valor.x} i ${pas.valor.y}.`;
+    case 'mcm': return `mcm(a,b) = a·b / MCD(a,b).`;
+  }
+  return '';
+}
+
+/* ---------------------------------------------------------
+   ANAR ENRERE CORREGIT
+   Ajusta passosFets perquè no es desincronitzi
+   --------------------------------------------------------- */
+function anarEnrere(){
+  if(sessio.indexPas > 0){
+    sessio.indexPas--;
+    // Si el comptador de fets supera l'índex, l'ajustem
+    if(sessio.passosFets > sessio.indexPas){
+      sessio.passosFets = sessio.indexPas;
+    }
+    actualitzarVisibilitatPassos();
+    actualitzarProgressBar();
+    actualitzarHistorialProgressiu();
+  }
+}
+function reiniciarSessioActual(){
+  if(sessio.configuracio){ iniciarSessioAmbConfig(sessio.configuracio); }
+}
+function tornarASessions(){
+  document.getElementById('targetaSessions').classList.remove('amagat');
+  document.getElementById('targetaGuiat').classList.add('amagat');
+  document.getElementById('progressBar').classList.add('amagat');
+  sessio.activa = false;
+  renderitzarSessions();
+  renderitzarHistoric();
+}
+function actualitzarVisibilitatPassos(){
+  document.querySelectorAll('.pas').forEach((el,i)=>{
+    el.classList.remove('amagat','actual','fet');
+    if(i<sessio.indexPas) el.classList.add('fet');
+    else if(i===sessio.indexPas) el.classList.add('actual');
+    else el.classList.add('amagat');
+  });
+}
+
+/* =========================================================
+   MODE PROFESSOR
+   ========================================================= */
+function obrirPanellProfessor(){
+  document.getElementById('professorPanell').classList.add('visible');
+  document.getElementById('profRes').style.display='none';
+  actualitzarSumaDistribucio();
+  document.querySelectorAll('#professorPanell input[type="number"]').forEach(inp=>{
+    inp.removeEventListener('input', actualitzarSumaDistribucio);
+    inp.addEventListener('input', actualitzarSumaDistribucio);
+  });
+}
+function tancarPanellProfessor(){
+  document.getElementById('professorPanell').classList.remove('visible');
+}
+function actualitzarSumaDistribucio(){
+  const total = parseInt(document.getElementById('profTotal').value) || 0;
+  const dist = {
+    factorial: parseInt(document.getElementById('distFactorial').value) || 0,
+    combinacio: parseInt(document.getElementById('distCombinacio').value) || 0,
+    divisors: parseInt(document.getElementById('distDivisors').value) || 0,
+    multiples: parseInt(document.getElementById('distMultiples').value) || 0,
+    mcd: parseInt(document.getElementById('distMcd').value) || 0,
+    mcm: parseInt(document.getElementById('distMcm').value) || 0
+  };
+  const suma = Object.values(dist).reduce((a,b)=>a+b, 0);
+  const info = document.getElementById('profSumaInfo');
+  const valorsTxt = `F:${dist.factorial} · C:${dist.combinacio} · D:${dist.divisors} · M:${dist.multiples} · MCD:${dist.mcd} · mcm:${dist.mcm}`;
+  if(suma === total){
+    info.innerHTML = `✅ ${valorsTxt} · <b>Suma: ${suma} = Total: ${total}</b>`;
+    info.style.color = '#1e7a4d';
+  } else {
+    info.innerHTML = `⚠️ ${valorsTxt} · <b>Suma: ${suma}</b> vs <b>Total: ${total}</b>. Diferència: ${total-suma}. S'ajustarà en guardar.`;
+    info.style.color = '#c0392b';
+  }
+}
+function guardarSessioProfessor(){
+  const nom = document.getElementById('profNom').value.trim();
+  if(!nom){
+    document.getElementById('profRes').style.display='block';
+    document.getElementById('profRes').className='resultat error';
+    document.getElementById('profRes').textContent='❌ Cal un nom per a la sessió.';
+    return;
+  }
+  const total = parseInt(document.getElementById('profTotal').value);
+  if(isNaN(total) || total < 1 || total > 30){
+    document.getElementById('profRes').style.display='block';
+    document.getElementById('profRes').className='resultat error';
+    document.getElementById('profRes').textContent='❌ El total ha d\'estar entre 1 i 30.';
+    return;
+  }
+  const ambit = document.getElementById('profAmbit').value;
+  const dificultat = document.getElementById('profDificultat').value;
+  const dist = {
+    factorial: parseInt(document.getElementById('distFactorial').value) || 0,
+    combinacio: parseInt(document.getElementById('distCombinacio').value) || 0,
+    divisors: parseInt(document.getElementById('distDivisors').value) || 0,
+    multiples: parseInt(document.getElementById('distMultiples').value) || 0,
+    mcd: parseInt(document.getElementById('distMcd').value) || 0,
+    mcm: parseInt(document.getElementById('distMcm').value) || 0
+  };
+  let suma = Object.values(dist).reduce((a,b)=>a+b, 0);
+  if(suma !== total){
+    const diferencia = total - suma;
+    if(diferencia > 0){
+      const tipusAmbMenys = Object.entries(dist).sort(([,a],[,b])=>a-b)[0][0];
+      dist[tipusAmbMenys] += diferencia;
+    } else {
+      let sobra = -diferencia;
+      const ordenats = Object.entries(dist).sort(([,a],[,b])=>b-a);
+      for(const [k] of ordenats){
+        if(sobra <= 0) break;
+        const treure = Math.min(dist[k], sobra);
+        dist[k] -= treure; sobra -= treure;
+      }
+    }
+  }
+  const novaSessio = {
+    id: 'sess_' + Date.now(),
+    nom, predefinida: false, ambit, dificultat, total,
+    distribucio: dist
+  };
+  sessionsGuardades.push(novaSessio);
+  guardarSessions();
+  const res = document.getElementById('profRes');
+  res.style.display='block'; res.className='resultat ok';
+  res.innerHTML = `✅ Sessió "${nom}" guardada amb ${total} exercicis.`;
+  renderitzarSessions();
+  setTimeout(()=>{
+    tancarPanellProfessor();
+    document.getElementById('profNom').value = '';
+  }, 1500);
+}
+
+/* =========================================================
+   EXPORTAR / IMPORTAR
+   ========================================================= */
+function exportarSessions(){
+  const dades = {
+    versio: 2,
+    sessions: sessionsGuardades,
+    historial: historial,
+    data: new Date().toISOString()
+  };
+  const json = JSON.stringify(dades, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `factorial_dades_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importarSessions(){
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json';
+  input.onchange = (e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      try{
+        const dades = JSON.parse(ev.target.result);
+        if(dades.sessions && Array.isArray(dades.sessions)){
+          dades.sessions.forEach(s=>{
+            if(!s.id) s.id = 'sess_' + Date.now() + Math.random();
+            if(!s.predefinida) s.predefinida = false;
+            sessionsGuardades.push(s);
+          });
+          guardarSessions();
+        }
+        if(dades.historial && typeof dades.historial === 'object'){
+          Object.keys(dades.historial).forEach(alumne=>{
+            if(!historial[alumne]) historial[alumne] = [];
+            historial[alumne] = historial[alumne].concat(dades.historial[alumne]);
+          });
+          guardarHistorial();
+        }
+        renderitzarSessions();
+        renderitzarHistoric();
+        alert('✅ Dades importades correctament.');
+      }catch(err){ alert('❌ Error: ' + err.message); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+/* =========================================================
+   CALCULADORA FACTORIAL (targeta)
+   ========================================================= */
+function calcularFactorial(){
+  const res = document.getElementById('factRes');
+  res.style.display='block'; res.className='resultat';
+  const n = parseInt(document.getElementById('factInput').value);
+  if(isNaN(n)||n<0){res.classList.add('error');res.textContent='❌ Nombre enter ≥ 0.';return;}
+  if(n>config.maxFactorial){res.classList.add('error');res.textContent=`❌ Supera el màxim (${config.maxFactorial}).`;return;}
+  const r = factorialBig(n).toString();
+  let formatted;
+  if(r.length>15){ formatted = `${r[0]}.${r.slice(1,5)} × 10^${r.length-1} (${r.length} dígits)`; }
+  else { formatted = r.replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+  res.innerHTML = `<span class="etiqueta">${n}!</span> = ${formatted}`;
+}
+
+/* =========================================================
+   MÚLTIPLES I DIVISORS (targeta)
+   ========================================================= */
+function calcularMultiplesDivisors(){
+  const res = document.getElementById('numRes');
+  res.style.display='block'; res.className='resultat';
+  const nums = [];
+  for(const id of ['n1','n2','n3','n4']){
+    const v = document.getElementById(id).value.trim();
+    if(v!==''){
+      const n = parseInt(v);
+      if(isNaN(n)||n<1){res.classList.add('error');res.textContent=`❌ "${v}" no és un enter positiu.`;return;}
+      nums.push(n);
+    }
+  }
+  if(nums.length===0){res.classList.add('error');res.textContent='❌ Introdueix almenys un nombre.';return;}
+  let html='';
+  nums.forEach(n=>{
+    const d = divisors(n);
+    const m = multiples(n, config.limitMultiples);
+    let dHtml, mHtml;
+    if(d.length > 4){
+      const primers = d.slice(0,4);
+      dHtml = primers.map(x=>`<span class="etiqueta">${x}</span>`).join('') +
+              `<span class="sub">... i ${d[d.length-1]} (total ${d.length})</span>`;
+    } else {
+      dHtml = d.map(x=>`<span class="etiqueta">${x}</span><span class="sub">${n} ÷ ${x} = ${n/x}</span>`).join('');
+    }
+    if(m.length > 4){
+      const primers = m.slice(0,4);
+      mHtml = primers.map(x=>`<span class="etiqueta">${x}</span>`).join('') +
+              `<span class="sub">... i ${m[m.length-1]} (total ${m.length})</span>`;
+    } else {
+      mHtml = m.map(x=>`<span class="etiqueta">${x}</span><span class="sub">${n} × ${x/n} = ${x}</span>`).join('');
+    }
+    html += `
+      <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed #d5cff0">
+        <b>Nombre ${n}:</b><br>
+        <b>Divisors (${d.length}):</b>${dHtml}
+        <b style="display:block;margin-top:8px">Primers ${config.limitMultiples} múltiples:</b>${mHtml}
+      </div>`;
+  });
+  if(nums.length>=2){
+    const mcdVal = mcdLlista(nums);
+    const mcmVal = mcmLlista(nums);
+    html += `
+      <div style="background:#eef1ff;padding:10px;border-radius:10px;border-left:4px solid #667eea">
+        <b>Nombres:</b> ${nums.join(', ')}<br>
+        <b>MCD:</b> ${mcdVal}<br>
+        <b>mcm:</b> ${mcmVal}<br>
+        <span class="sub">mcm(${nums.join(',')}) = ${mcmVal}</span>
+      </div>`;
+  }
+  res.innerHTML = html;
+}
+
+/* =========================================================
+   CALCULADORA FLOTANT
+   ========================================================= */
+let calcText = '0';
+let calcHist = '';
+let calcPanell = { actiu:null, minCamps:2, maxCamps:5 };
+
+function toggleCalculadora(){
+  const c = document.getElementById('calcFlotant');
+  c.classList.toggle('amagada');
+  document.getElementById('calcIcona').textContent = c.classList.contains('amagada') ? '🧮' : '✖️';
+}
+function mostrarMissatge(text, ok){
+  const m = document.getElementById('calcMissatge');
+  if(text){
+    m.textContent = text;
+    m.classList.add('visible');
+    m.classList.toggle('ok', !!ok);
+    clearTimeout(m._timeout);
+    m._timeout = setTimeout(()=>m.classList.remove('visible'), 3500);
+  } else { m.classList.remove('visible'); }
+}
+function actualitzarPantalla(){
+  document.getElementById('calcPant').textContent = calcText;
+  document.getElementById('calcHist').textContent = calcHist;
+  const btn = document.getElementById('btnTraslladar');
+  if(btn){
+    const buit = !calcText || calcText === '0' || calcText === 'Error';
+    btn.disabled = buit;
+  }
+}
+function calcIns(s){
+  if(calcText==='0' && /[0-9]/.test(s)) calcText = s;
+  else if(calcText==='Error' && /[0-9]/.test(s)) calcText = s;
+  else calcText += s;
+  actualitzarPantalla();
+}
+function calcEsborrar(){ calcText='0'; calcHist=''; actualitzarPantalla(); mostrarMissatge(''); }
+function calcDel(){
+  if(calcText==='Error'){ calcText='0'; }
+  else calcText = calcText.length>1 ? calcText.slice(0,-1) : '0';
+  actualitzarPantalla();
+}
+
+function mostrarPanell(titol, valorsInicials, minCamps, maxCamps, ajuda, accio){
+  calcPanell.actiu = accio;
+  calcPanell.minCamps = minCamps;
+  calcPanell.maxCamps = maxCamps;
+  const panell = document.getElementById('calcPanell');
+  const campsDiv = document.getElementById('calcPanellCamps');
+  document.getElementById('calcPanellTitol').textContent = titol;
+  document.getElementById('calcPanellAjuda').innerHTML = ajuda;
+  campsDiv.innerHTML = '';
+  valorsInicials.forEach(v => afegirCampPanell(v));
+  panell.style.display='block';
+  actualitzarBotoAfegirPanell();
+  const primer = campsDiv.querySelector('input');
+  if(primer) primer.focus();
+}
+function afegirCampPanell(valor){
+  const campsDiv = document.getElementById('calcPanellCamps');
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.value = valor !== undefined ? valor : '';
+  input.placeholder = '?';
+  input.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); calcPanellCalcular(); }
+  });
+  campsDiv.appendChild(input);
+}
+function calcPanellAfegirCamp(){
+  const campsDiv = document.getElementById('calcPanellCamps');
+  if(campsDiv.children.length >= calcPanell.maxCamps){
+    mostrarMissatge(`Màxim ${calcPanell.maxCamps} nombres`); return;
+  }
+  afegirCampPanell('');
+  actualitzarBotoAfegirPanell();
+  campsDiv.lastChild.focus();
+}
+function actualitzarBotoAfegirPanell(){
+  const campsDiv = document.getElementById('calcPanellCamps');
+  document.getElementById('calcPanellAfegir').disabled = campsDiv.children.length >= calcPanell.maxCamps;
+}
+function calcPanellCancelar(){
+  document.getElementById('calcPanell').style.display='none';
+  calcPanell.actiu = null;
+  mostrarMissatge('');
+}
+function calcPanellCalcular(){
+  if(!calcPanell.actiu) return;
+  const campsDiv = document.getElementById('calcPanellCamps');
+  const valors = [...campsDiv.querySelectorAll('input')].map(i=>i.value.trim());
+  if(valors.some(v=>v==='')){ mostrarMissatge('❌ Omple tots els camps o cancel·la'); return; }
+  if(valors.length < calcPanell.minCamps){ mostrarMissatge(`❌ Cal almenys ${calcPanell.minCamps} nombres`); return; }
+  const accio = calcPanell.actiu;
+  document.getElementById('calcPanell').style.display='none';
+  calcPanell.actiu = null;
+  accio(valors);
+}
+
+function calcFactorial(){
+  try{
+    if(calcText==='0' || calcText===''){ calcText = '5'; actualitzarPantalla();
+      mostrarMissatge('Escriu un nombre i torna a prémer n!'); return; }
+    let valor;
+    if(/^\d+(\.\d+)?$/.test(calcText)) valor = parseFloat(calcText);
+    else { const r = avaluarExpressioAmbError(calcText);
+      if(!r.ok){ mostrarMissatge('❌ '+r.error); return; } valor = r.valor; }
+    if(isNaN(valor) || !Number.isInteger(valor) || valor<0){
+      mostrarMissatge('❌ El factorial només funciona amb enters ≥ 0'); return; }
+    if(valor>170){ mostrarMissatge('❌ Màxim 170!'); return; }
+    const resultat = factorialBig(valor).toString();
+    calcHist = `${valor}! =`; calcText = resultat;
+    actualitzarPantalla(); mostrarMissatge('');
+  }catch(e){ mostrarMissatge('❌ '+e.message); }
+}
+
+function calcCombinacio(){
+  const actual = calcText;
+  const nInicial = /^\d+$/.test(actual) && actual !== '0' ? actual : '6';
+  mostrarPanell('🎲 Combinacions C(n,k)', [nInicial, '2'], 2, 2,
+    '<b>n</b> = total · <b>k</b> = quants en tries<br>Ex: <code>C(6,2)</code> → 15',
+    (valors)=>{
+      try{
+        if(valors.some(v=>!/^-?\d+$/.test(v))) throw new Error('Tots enters');
+        const [n, k] = valors.map(v=>parseInt(v));
+        if(k < 0 || k > n) throw new Error('Cal 0 ≤ k ≤ n');
+        const res = calcularCombinacio(n, k);
+        calcHist = `C(${n},${k}) =`; calcText = res;
+        actualitzarPantalla(); mostrarMissatge(`✅ C(${n},${k}) = ${res}`, true);
+      }catch(e){ mostrarMissatge('❌ '+e.message); }
+    });
+}
+
+function calcMCD(){
+  const actual = calcText;
+  const inicials = [];
+  if(/^\d+$/.test(actual) && actual !== '0'){ inicials.push(actual); inicials.push(''); }
+  else { inicials.push('12'); inicials.push('18'); }
+  mostrarPanell('🔗 Màxim Comú Divisor (MCD)', inicials, 2, 5,
+    'Escriu <b>els dos (o més) nombres</b>.<br>Ex: <code>12</code> i <code>18</code> → MCD = 6',
+    (valors)=>{
+      try{
+        if(valors.some(v=>!/^-?\d+$/.test(v))) throw new Error('Tots enters');
+        const nums = valors.map(v=>parseInt(v));
+        if(nums.some(n=>n<0)) throw new Error('Nombres positius');
+        const res = mcdLlista(nums);
+        calcHist = `MCD(${nums.join(',')}) =`; calcText = String(res);
+        actualitzarPantalla(); mostrarMissatge(`✅ MCD de ${nums.join(', ')} = ${res}`, true);
+      }catch(e){ mostrarMissatge('❌ '+e.message); }
+    });
+}
+
+function calcMCM(){
+  const actual = calcText;
+  const inicials = [];
+  if(/^\d+$/.test(actual) && actual !== '0'){ inicials.push(actual); inicials.push(''); }
+  else { inicials.push('4'); inicials.push('6'); }
+  mostrarPanell('🔗 Mínim Comú Múltiple (mcm)', inicials, 2, 5,
+    'Escriu <b>els dos (o més) nombres</b>.<br>Ex: <code>4</code> i <code>6</code> → mcm = 12',
+    (valors)=>{
+      try{
+        if(valors.some(v=>!/^-?\d+$/.test(v))) throw new Error('Tots enters');
+        const nums = valors.map(v=>parseInt(v));
+        if(nums.some(n=>n<=0)) throw new Error('Nombres positius');
+        const res = mcmLlista(nums);
+        calcHist = `mcm(${nums.join(',')}) =`; calcText = String(res);
+        actualitzarPantalla(); mostrarMissatge(`✅ mcm de ${nums.join(', ')} = ${res}`, true);
+      }catch(e){ mostrarMissatge('❌ '+e.message); }
+    });
+}
+
+function calcIgual(){
+  const expr = calcText;
+  const res = avaluarExpressioAmbError(expr);
+  if(!res.ok){
+    calcHist = expr; calcText = 'Error';
+    actualitzarPantalla(); mostrarMissatge('❌ ' + res.error); return;
+  }
+  if(res.esLlista){
+    calcHist = expr + ' ='; calcText = res.valor;
+    actualitzarPantalla();
+    mostrarMissatge(`✅ Llista de ${res.valor.split(',').length} elements`, true);
+    return;
+  }
+  const valor = res.valor;
+  calcHist = expr + ' =';
+  let text;
+  if(Number.isInteger(valor) && Math.abs(valor)>=1e15){
+    text = valor.toExponential(6).replace('e+','×10^');
+  } else if(Number.isInteger(valor)){ text = String(valor); }
+  else { text = parseFloat(valor.toPrecision(10)).toString(); }
+  calcText = text;
+  actualitzarPantalla(); mostrarMissatge('');
+}
+
+/* =========================================================
+   TRASLLADAR
+   ========================================================= */
+function obtenirCampObjectiu(){
+  const actiu = document.activeElement;
+  if(actiu && (actiu.tagName === 'INPUT' || actiu.tagName === 'TEXTAREA')){
+    if(actiu.id && (
+      actiu.id.startsWith('resp-') ||
+      actiu.id.startsWith('n') ||
+      actiu.id === 'factInput' ||
+      actiu.id === 'numInput'
+    )){ return actiu; }
+  }
+  const pasActual = document.getElementById('pas-' + sessio.indexPas);
+  if(pasActual && !pasActual.classList.contains('amagat')){
+    const input = pasActual.querySelector('input[type="text"]');
+    if(input) return input;
+  }
+  return null;
+}
+function traslladarAActivitat(){
+  const pantalla = document.getElementById('calcPant');
+  const text = pantalla.textContent.trim();
+  if(!text || text === '0' || text === 'Error'){
+    mostrarMissatge('❌ No hi ha cap resultat per traslladar'); return;
+  }
+  const camp = obtenirCampObjectiu();
+  if(!camp){
+    mostrarMissatge('⚠️ No hi ha cap camp actiu. Obre un pas de l\'activitat.'); return;
+  }
+  camp.value = text;
+  camp.style.transition = 'background .4s';
+  const bgOriginal = camp.style.background;
+  camp.style.background = '#d4f8e8';
+  setTimeout(()=>{ camp.style.background = bgOriginal; }, 700);
+  const btn = document.getElementById('btnTraslladar');
+  btn.classList.remove('flash');
+  void btn.offsetWidth;
+  btn.classList.add('flash');
+  setTimeout(()=>btn.classList.remove('flash'), 800);
+  mostrarMissatge('✅ Resultat traslladat', true);
+  camp.focus();
+  try{ camp.setSelectionRange(camp.value.length, camp.value.length); }catch(e){}
+  const pasDiv = camp.closest('.pas');
+  if(pasDiv){
+    const btnValidar = pasDiv.querySelector('button');
+    if(btnValidar){
+      btnValidar.style.transition = 'transform .3s, box-shadow .3s';
+      btnValidar.style.transform = 'scale(1.08)';
+      btnValidar.style.boxShadow = '0 0 0 4px rgba(62,201,138,.35)';
+      setTimeout(()=>{
+        btnValidar.style.transform = '';
+        btnValidar.style.boxShadow = '';
+      }, 900);
+    }
+  }
+}
+
+/* =========================================================
+   INICIALITZACIÓ
+   ========================================================= */
+carregarHistorial();
+carregarSessions();
+carregarAlumne();
+renderitzarHistoric();
+renderitzarSessions();
+actualitzarPantalla();
+</script>
+</body>
+</html>
