@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serp 50 cel·les · versió final</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#334155; --text:#e2e8f0;
+    --accent:#38bdf8; --ok:#22c55e; --err:#ef4444; --warn:#f59e0b;
+    --cell:#0b1220; --cellBorder:#475569; --small:#fbbf24; --inv:#f472b6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:
+       radial-gradient(1200px 600px at 20% -10%, #1e3a8a55, transparent),
+       radial-gradient(900px 500px at 110% 10%, #0ea5e955, transparent),
+       var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+  header{padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+         border-bottom:1px solid #33415588;background:#0b1220cc;backdrop-filter:blur(6px);
+         position:sticky;top:0;z-index:50}
+  h1{font-size:1.1rem;margin:0;letter-spacing:.5px}
+  h1 span{color:var(--accent)}
+  .grow{flex:1}
+  .btn{background:var(--panel2);color:var(--text);border:1px solid #475569;
+       padding:8px 12px;border-radius:10px;cursor:pointer;font-size:.9rem;
+       transition:.15s;user-select:none}
+  .btn:hover{background:#475569;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,#0ea5e9,#38bdf8);border-color:#38bdf8;color:#04212f;font-weight:700}
+  .btn.ok{background:linear-gradient(135deg,#16a34a,#22c55e);border-color:#22c55e;color:#04210f;font-weight:700}
+  .btn.danger{background:linear-gradient(135deg,#b91c1c,#ef4444);border-color:#ef4444;color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.active{background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#04212f;border-color:#38bdf8;font-weight:700}
+
+  main{display:flex;gap:16px;padding:16px;flex:1;max-width:1800px;margin:0 auto;width:100%}
+  main.noConfig{display:block;max-width:none;padding:12px}
+  @media (max-width:1000px){main{flex-direction:column}}
+
+  .side{background:#1e293bee;border:1px solid #334155;border-radius:16px;padding:14px;
+        box-shadow:0 10px 30px #0008;width:340px;flex-shrink:0;overflow-y:auto;max-height:calc(100vh - 90px)}
+  main.noConfig .side{display:none}
+  .panel{background:#1e293bee;border:1px solid #334155;border-radius:16px;padding:14px;
+         box-shadow:0 10px 30px #0008;flex:1;min-width:0}
+  .panel h2{font-size:.95rem;margin:0 0 10px;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+  label{display:block;font-size:.82rem;color:#94a3b8;margin:8px 0 4px}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;background:#0b1220;border:1px solid #475569;color:var(--text);
+    border-radius:9px;padding:8px 10px;font-size:.9rem;font-family:inherit}
+  textarea{min-height:70px;resize:vertical}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row > *{flex:1}
+  .sessions{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;margin-bottom:10px}
+  .session{padding:8px 10px;border-radius:9px;background:#0b1220;border:1px solid #334155;
+           cursor:pointer;font-size:.88rem;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .session:hover{border-color:var(--accent)}
+  .session.active{border-color:var(--accent);background:#0ea5e922}
+  .session small{color:#94a3b8}
+  .boardWrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .boardScroll{overflow:auto;max-width:100%;padding:8px;border-radius:16px;
+               background:#0b122077;border:1px dashed #334155;width:100%}
+  .board{position:relative;display:grid;margin:0 auto}
+  .cell{position:relative;width:96px;height:96px;border-radius:14px;background:var(--cell);
+        border:2px solid var(--cellBorder);display:flex;align-items:center;justify-content:center;
+        flex-direction:column;transition:.15s}
+  .cell .step{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
+        background:#1e293b;color:#94a3b8;font-size:.62rem;padding:1px 6px;border-radius:6px;
+        border:1px solid #334155;font-weight:700;white-space:nowrap}
+  .cell .opbadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+        background:#7c3aed;color:#fff;font-weight:800;font-size:.8rem;
+        padding:1px 8px;border-radius:8px;border:1px solid #4c1d95;white-space:nowrap}
+  .cell .opbadge.inv{background:var(--inv);border-color:#9d174d;color:#3b0416}
+  .cell .small{position:absolute;top:-11px;right:-8px;
+        background:var(--small);color:#1b1300;font-weight:800;font-size:.72rem;
+        padding:1px 7px;border-radius:999px;border:1px solid #78350f;white-space:nowrap}
+  .cell input{width:80px;height:46px;text-align:center;font-size:1.05rem;font-weight:700;
+        background:#111c2e;border:1px solid #334155;border-radius:8px;color:#fff;font-family:inherit;
+        transition:font-size .12s;line-height:1.1;padding:2px 4px}
+  .cell input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+  .cell.solved{border-color:var(--ok);background:#052e1a}
+  .cell.solved input{background:#052e1a;color:#4ade80;border-color:#166534}
+  .cell.wrong{border-color:var(--err);background:#2e0505;animation:shake .3s}
+  .cell.wrong input{background:#2e0505;color:#fca5a5;border-color:#7f1d1d}
+  .cell.origin{border-color:var(--warn);background:#2e1e05}
+  .cell.origin .originval{font-size:1.15rem;font-weight:800;color:#fbbf24;word-break:break-all;padding:0 4px;text-align:center;line-height:1.1}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+  .cell.next{
+    border-color:#fde047;
+    background:#2e2605;
+    box-shadow:0 0 0 4px #fde04755, 0 0 18px #fde04788;
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  .cell.next input{background:#1e1a05;border-color:#fde047;color:#fde047}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 4px #fde04755, 0 0 18px #fde04788}
+    50%{box-shadow:0 0 0 6px #fde04788, 0 0 24px #fde047cc}
+  }
+  .cell.next::before{
+    content:'👉 AQUÍ';
+    position:absolute;
+    top:-26px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#fde047;
+    color:#1b1300;
+    font-weight:800;
+    font-size:.68rem;
+    padding:2px 8px;
+    border-radius:999px;
+    white-space:nowrap;
+    border:1px solid #78350f;
+    z-index:30;
+  }
+
+  .cell.hasValue{
+    border-color:#38bdf8;
+    background:#0a2540;
+    box-shadow:0 0 0 4px #38bdf888, 0 0 22px #38bdf8cc;
+    animation:glowBlue 1.8s ease-in-out infinite;
+  }
+  .cell.hasValue input{background:#0a2540;border-color:#38bdf8;color:#7dd3fc}
+  @keyframes glowBlue{
+    0%,100%{box-shadow:0 0 0 4px #38bdf888, 0 0 22px #38bdf8cc}
+    50%{box-shadow:0 0 0 6px #38bdf8aa, 0 0 28px #38bdf8ff}
+  }
+  .cell.hasValue::after{
+    content:'XIFRA';
+    position:absolute;
+    bottom:-24px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#38bdf8;
+    color:#04212f;
+    font-weight:800;
+    font-size:.62rem;
+    padding:1px 7px;
+    border-radius:999px;
+    white-space:nowrap;
+    border:1px solid #0369a1;
+    z-index:30;
+  }
+  .cell.origin.hasValue{border-color:#38bdf8;background:#0a2540;box-shadow:0 0 0 4px #38bdf888, 0 0 22px #38bdf8cc;animation:glowBlue 1.8s ease-in-out infinite}
+  .cell.origin.hasValue .originval{color:#7dd3fc}
+  .cell.origin.hasValue::before{content:'ORIGEN';position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#fbbf24;color:#1b1300;font-weight:800;font-size:.62rem;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid #78350f;z-index:30}
+
+  .status{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;
+          background:#0b1220;border:1px solid #334155;text-align:center;min-height:42px;width:100%;max-width:900px}
+  .status.ok{border-color:var(--ok);color:#4ade80}
+  .status.err{border-color:var(--err);color:#fca5a5}
+  .status.info{border-color:var(--accent);color:#7dd3fc}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+         background:#0ea5e9;color:#04212f;padding:10px 18px;border-radius:10px;font-weight:700;
+         opacity:0;pointer-events:none;transition:.3s;z-index:999}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+  .hint{font-size:.78rem;color:#94a3b8;line-height:1.35}
+  .divider{height:1px;background:#334155;margin:12px 0}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:#94a3b8;justify-content:center}
+  .legend b{color:var(--small)}
+  .rowinfo{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:.82rem;color:#94a3b8}
+  .rowinfo b{color:#7dd3fc}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+        background:#0b1220;border:1px solid #475569;cursor:pointer;font-weight:700;font-size:.9rem}
+  .chip input{width:auto;margin:0;accent-color:var(--accent)}
+  .chip.on{border-color:var(--accent);background:#0ea5e922}
+  .sessionInfo{padding:8px 10px;border-radius:9px;background:#0b1220;border:1px solid #334155;font-size:.85rem;margin-bottom:10px}
+  .sessionInfo b{color:#7dd3fc}
+
+  .rowJump{position:absolute;left:50%;transform:translateX(-50%);
+           background:#0ea5e9;color:#04212f;font-weight:800;font-size:.8rem;
+           padding:2px 10px;border-radius:999px;border:1px solid #0b1220;
+           white-space:nowrap;z-index:20;pointer-events:none;box-shadow:0 4px 10px #000a}
+  .rowJump::after{content:'▼';display:block;text-align:center;font-size:.7rem;line-height:1;margin-top:1px}
+
+  .modalBg{position:fixed;inset:0;background:#000a;backdrop-filter:blur(4px);
+           display:none;align-items:center;justify-content:center;z-index:200}
+  .modalBg.show{display:flex}
+  .modal{background:#1e293b;border:1px solid #38bdf8;border-radius:18px;padding:22px;
+         max-width:560px;width:92%;box-shadow:0 20px 60px #000c}
+  .modal h3{margin:0 0 8px;color:var(--accent);font-size:1.1rem}
+  .modal p{margin:0 0 14px;font-size:.92rem;color:#cbd5e1;line-height:1.5}
+  .modal .example{background:#0b1220;border:1px solid #334155;border-radius:10px;
+                  padding:10px 12px;margin:10px 0 16px;font-family:monospace;font-size:.9rem;color:#fbbf24}
+  .modal .options{display:flex;flex-direction:column;gap:10px}
+  .modal .opt{background:#0b1220;border:1px solid #475569;border-radius:12px;padding:12px 14px;
+              cursor:pointer;transition:.15s;display:flex;gap:12px;align-items:flex-start}
+  .modal .opt:hover{border-color:var(--accent);background:#0ea5e922;transform:translateY(-1px)}
+  .modal .opt .num{font-weight:800;color:var(--accent);font-size:1.1rem;min-width:22px}
+  .modal .opt .txt{flex:1}
+  .modal .opt .txt b{color:#e2e8f0;display:block;margin-bottom:2px}
+  .modal .opt .txt small{color:#94a3b8;font-size:.8rem;line-height:1.35;display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐍 Serp de <span>50 cel·les</span></h1>
+  <div class="grow"></div>
+  <button class="btn ghost" id="btnToggleConfig">Amagar configuració</button>
+  <button class="btn ghost" id="btnCheck">Comprovar</button>
+  <button class="btn ghost" id="btnReset">Reiniciar respostes</button>
+</header>
+
+<main id="main">
+  <section class="side" id="sidePanel">
+    <h2>Sessions</h2>
+    <div class="sessions" id="sessionList"></div>
+    <div class="row">
+      <button class="btn" id="btnExport">Exportar</button>
+      <button class="btn" id="btnImport">Importar</button>
+      <button class="btn danger" id="btnDeleteSession">Esborrar</button>
+    </div>
+    <input type="file" id="fileImport" accept="application/json" style="display:none">
+
+    <div class="divider"></div>
+    <h2>Configuració</h2>
+    <div class="sessionInfo" id="activeSessionInfo">Cap sessió activa</div>
+    <div id="configPanel">
+      <label>Operacions permeses (tria'n 1 o més)</label>
+      <div class="chips" id="opChips">
+        <label class="chip"><input type="checkbox" value="+" checked> +</label>
+        <label class="chip"><input type="checkbox" value="-" > −</label>
+        <label class="chip"><input type="checkbox" value="*" > ×</label>
+        <label class="chip"><input type="checkbox" value="/" > /</label>
+        <label class="chip"><input type="checkbox" value="^" > ^</label>
+      </div>
+
+      <label>Ordre de l'operació</label>
+      <select id="cfgOrder">
+        <option value="smallFirst">xifra OP valor anterior</option>
+        <option value="valueFirst">valor anterior OP xifra</option>
+      </select>
+
+      <label>Cel·la d'inici (1..50)</label>
+      <input type="number" id="cfgStartCell" value="1" min="1" max="50">
+
+      <label>Número inicial (a la cel·la d'inici)</label>
+      <input type="number" id="cfgStart" value="2">
+
+      <label>Xifres (50 valors separats per comes)</label>
+      <textarea id="cfgSmalls" style="min-height:120px"></textarea>
+      <div class="hint">La xifra de la cel·la d'inici no es fa servir (l'origen no té operand).</div>
+
+      <label>Amplada de la fila</label>
+      <input type="number" id="cfgWrap" value="10" min="4" max="25">
+
+      <label>Mode de recorregut</label>
+      <div class="row">
+        <button class="btn" id="modeSeq">Seqüencial</button>
+        <button class="btn" id="modeRand">Aleatori</button>
+      </div>
+
+      <label>Decimals</label>
+      <div class="row">
+        <button class="btn" id="decRound">Arrodonir</button>
+        <button class="btn" id="decAccept">Acceptar</button>
+        <button class="btn" id="decAvoid">Evitar</button>
+      </div>
+      <div class="hint">Què fer quan el resultat no és enter. Si tries "Evitar", es canvia l'operand perquè el resultat sigui enter.</div>
+
+      <div class="row" style="margin-top:10px">
+        <button class="btn ok" id="btnApply">Aplicar i crear nova sessió</button>
+        <button class="btn" id="btnRandom">Xifres aleatòries</button>
+      </div>
+      <div class="hint" style="margin-top:8px">En prémer "Aplicar" es crearà una <b>sessió nova</b> amb aquesta configuració i se't demanarà un nom. Les fitxes que omplis s'apuntaran a la sessió activa.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="boardWrap">
+      <div id="sessionTitle" style="font-weight:700;color:#7dd3fc"></div>
+      <div class="rowinfo" id="rowInfo"></div>
+      <div class="boardScroll" id="boardScroll">
+        <div id="board" class="board"></div>
+      </div>
+      <div class="legend">
+        <span><b>xifra</b> = operand</span>
+        <span>🟣 operació (endavant)</span>
+        <span>🩷 operació inversa (enrere)</span>
+        <span>🟡 origen</span>
+        <span>🔵 cel·la amb xifra</span>
+        <span>👉 cel·la a omplir</span>
+        <span>🟢 correcte</span>
+        <span>🔴 incorrecte</span>
+      </div>
+      <div id="status" class="status info">Selecciona una sessió o crea'n una de nova.</div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div class="modalBg" id="decModal">
+  <div class="modal">
+    <h3>⚠️ El resultat no és un nombre enter</h3>
+    <p>En aquesta sessió hi ha una operació el resultat de la qual té decimals. Com vols que ho tractem?</p>
+    <div class="example" id="decExample"></div>
+    <div class="options">
+      <div class="opt" data-choice="round">
+        <div class="num">1</div>
+        <div class="txt">
+          <b>Arrodonir a enter</b>
+          <small>El resultat esperat passa a ser l'enter més proper. L'alumne escriu l'enter arrodonit.</small>
+        </div>
+      </div>
+      <div class="opt" data-choice="accept">
+        <div class="num">2</div>
+        <div class="txt">
+          <b>Acceptar decimal</b>
+          <small>L'alumne escriu el decimal amb coma o punt (p. ex. 3,5 o 3.5). Es valida amb tolerància de 0,01.</small>
+        </div>
+      </div>
+      <div class="opt" data-choice="avoid">
+        <div class="num">3</div>
+        <div class="txt">
+          <b>Evitar decimals</b>
+          <small>Es canvia l'operand perquè el resultat sigui sempre un nombre enter. L'alumne no veu cap decimal.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONSTANTS
+   ============================================================ */
+const NUM_CELLS = 50;
+const LS_KEY = 'serp_sessions_v12';
+const ROW_GAP = 64;
+let sessions = [];
+let currentId = null;
+let configHidden = false;
+
+/* ============================================================
+   OPERACIONS
+   ============================================================ */
+function opLabel(op){ return {'+':'+','-':'−','*':'×','/':'/','^':'^'}[op] || op; }
+function inverseLabel(op){ return {'+':'−','-':'+','*':'/','/':'×','^':'√'}[op]; }
+
+function randomSmallsForOps(ops, n){
+  const arr = [];
+  for(let i=0;i<n;i++){
+    const op = ops[i % ops.length];
+    let v;
+    if(op === '+') v = 1 + Math.floor(Math.random()*9);
+    else if(op === '-') v = 1 + Math.floor(Math.random()*5);
+    else if(op === '*') v = 2 + Math.floor(Math.random()*4);
+    else if(op === '/') v = 2 + Math.floor(Math.random()*4);
+    else if(op === '^') v = 2 + Math.floor(Math.random()*2);
+    arr.push(v);
+  }
+  return arr;
+}
+
+/* ============================================================
+   AVALUADOR D'EXPRESSIONS (AMB POTÈNCIA CORREGIDA)
+   - ^ es converteix a ** (amb \^ escapat al regex de validació)
+   - C(n) o Cn → valor de la cel·la n
+   - PWR(a;b) o PWR(a,b) → a^b
+   - ROOT(a;b) → arrel b-èsima
+   - SQRT(a) / ARREL(a) → arrel quadrada
+   ============================================================ */
+function evalExpression(raw, ctx){
+  if(raw === null || raw === undefined) return NaN;
+  let s = String(raw).trim();
+  if(s === '') return NaN;
+  if(s.startsWith('=')) s = s.slice(1).trim();
+  if(s === '') return NaN;
+
+  // Referències C(n) o Cn → valor
+  if(ctx && typeof ctx.getCellValue === 'function'){
+    s = s.replace(/\bC\s*\(\s*(\d+)\s*\)/gi, (m, n)=>{
+      const v = ctx.getCellValue(parseInt(n,10));
+      return isFinite(v) ? String(v) : 'NaN';
+    });
+    s = s.replace(/\bC(\d+)\b/gi, (m, n)=>{
+      const v = ctx.getCellValue(parseInt(n,10));
+      return isFinite(v) ? String(v) : 'NaN';
+    });
+  }
+
+  // Funcions (normalitzem separadors a |)
+  s = s.replace(/\bPWR\s*\(\s*([^;,]+?)\s*[;,]\s*([^)]+?)\s*\)/gi, 'PWR($1|$2)');
+  s = s.replace(/\bROOT\s*\(\s*([^;,]+?)\s*[;,]\s*([^)]+?)\s*\)/gi, 'ROOT($1|$2)');
+  s = s.replace(/\bSQRT\s*\(/gi, 'SQRT(');
+  s = s.replace(/\bARREL\s*\(/gi, 'SQRT(');
+  // coma decimal → punt
+  s = s.replace(/(\d),(\d)/g, '$1.$2');
+
+  // Validació de caràcters (^ escapat correctament!)
+  if(!/^[\d\s+\-*/().\^|A-Za-z_]+$/.test(s)) return NaN;
+
+  // Convertir funcions a Math
+  s = s.replace(/\bPWR\s*\(\s*([^|]+?)\s*\|\s*([^)]+?)\s*\)/gi, 'Math.pow($1,$2)');
+  s = s.replace(/\bROOT\s*\(\s*([^|]+?)\s*\|\s*([^)]+?)\s*\)/gi, 'Math.pow($1,1/($2))');
+  s = s.replace(/\bSQRT\s*\(/gi, 'Math.sqrt(');
+
+  // Convertir ^ a ** (potència JS)
+  s = s.replace(/\^/g, '**');
+
+  // Si queda algun NaN textual, retornem NaN
+  if(/\bNaN\b/.test(s)) return NaN;
+
+  try{
+    const MathSafe = {
+      pow: Math.pow, sqrt: Math.sqrt, abs: Math.abs,
+      round: Math.round, floor: Math.floor, ceil: Math.ceil
+    };
+    const safeExpr = s.replace(/Math\./g, 'MathSafe.');
+    const fn = new Function('MathSafe', 'return (' + safeExpr + ');');
+    const result = fn(MathSafe);
+    if(typeof result !== 'number') return NaN;
+    return result;
+  }catch(e){
+    return NaN;
+  }
+}
+
+/* ============================================================
+   SESSIONS PER DEFECTE
+   ============================================================ */
+function defaultSessions(){
+  const mk = (id,name,ops,order,startCell,start,wrap,mode,decimals)=>{
+    return {
+      id, name, ops, order, startCell, start, wrap,
+      mode: mode || 'seq',
+      decimals: decimals || 'avoid',
+      smalls: randomSmallsForOps(ops, NUM_CELLS),
+      builtin: true, answers: {}, lastDone: null
+    };
+  };
+  return [
+    mk('def-sum',  'Suma en serp (50)',          ['+'], 'smallFirst', 1, 2, 10, 'seq', 'avoid'),
+    mk('def-mixed','Suma i resta alternades',    ['+','-'], 'smallFirst', 1, 5, 10, 'seq', 'avoid'),
+    mk('def-mul',  'Multiplicació i divisió',    ['*','/'], 'smallFirst', 1, 2, 10, 'seq', 'avoid'),
+    mk('def-pow',  'Potències i arrels',         ['^'], 'smallFirst', 1, 2, 10, 'seq', 'avoid'),
+    mk('def-rand', 'Aleatòria (totes les ops)',  ['+','-','*','/','^'], 'valueFirst', 1, 2, 10, 'rand', 'avoid')
+  ];
+}
+
+/* ============================================================
+   PERSISTÈNCIA
+   ============================================================ */
+function loadSessions(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const data = JSON.parse(raw);
+      if(Array.isArray(data) && data.length){
+        data.forEach(s=>{
+          if(!s.decimals) s.decimals = 'avoid';
+          if(s.lastDone === undefined) s.lastDone = null;
+        });
+        sessions = data; return;
+      }
+    }
+  }catch(e){}
+  sessions = defaultSessions();
+  saveSessions();
+}
+function saveSessions(){ localStorage.setItem(LS_KEY, JSON.stringify(sessions)); }
+function getCurrent(){ return sessions.find(s=>s.id===currentId) || null; }
+
+/* ============================================================
+   UTILITATS
+   ============================================================ */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function uid(){ return 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6); }
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function applyOp(a, b, op){
+  switch(op){
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': return a / b;
+    case '^': return Math.pow(a, b);
+  }
+  return NaN;
+}
+function applyInverse(a, b, op){
+  switch(op){
+    case '+': return a - b;
+    case '-': return a + b;
+    case '*': return a / b;
+    case '/': return a * b;
+    case '^': return Math.pow(a, 1/b);
+  }
+  return NaN;
+}
+function isInteger(n){
+  return isFinite(n) && Math.abs(n - Math.round(n)) < 1e-9;
+}
+function fmt(n){
+  if(!isFinite(n)) return '∞';
+  if(Math.abs(n) >= 1e15) return n.toExponential(3);
+  const r = Math.round(n*1e9)/1e9;
+  return String(r);
+}
+function smallestDivisor(n){
+  if(n <= 1 || !isFinite(n)) return 1;
+  n = Math.abs(Math.round(n));
+  for(let d = 2; d <= Math.sqrt(n); d++){
+    if(n % d === 0) return d;
+  }
+  return n;
+}
+
+/* ============================================================
+   POSICIONS
+   ============================================================ */
+function buildPositions(wrap){
+  const positions = [];
+  for(let i=0;i<NUM_CELLS;i++){
+    const row = Math.floor(i / wrap);
+    const col = i % wrap;
+    const x = (row % 2 === 0) ? col : (wrap - 1 - col);
+    positions.push({x, y:row, idx:i});
+  }
+  return positions;
+}
+
+/* ============================================================
+   ORDRE DE RECORREGUT
+   ============================================================ */
+function buildWalk(session){
+  const startIdx = (session.startCell || 1) - 1;
+  if(session.mode === 'rand'){
+    const seed = hashCode(session.id + '|' + startIdx);
+    const rng = mulberry32(seed);
+    const rest = [];
+    for(let i=0;i<NUM_CELLS;i++) if(i !== startIdx) rest.push(i);
+    for(let i=rest.length-1;i>0;i--){
+      const j = Math.floor(rng()*(i+1));
+      [rest[i],rest[j]] = [rest[j],rest[i]];
+    }
+    const order = [startIdx, ...rest];
+    return order.map((idx, i)=> ({ idx, forward:true, step:i }));
+  }
+  const walk = [];
+  for(let i=startIdx; i<NUM_CELLS; i++) walk.push({ idx:i, forward:true });
+  for(let i=startIdx-1; i>=0; i--) walk.push({ idx:i, forward:false });
+  return walk.map((w,i)=> ({ ...w, step:i }));
+}
+function hashCode(str){
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a){
+  return function(){
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ============================================================
+   SOLUCIÓ
+   ============================================================ */
+function computeSolution(session){
+  const ops = session.ops;
+  const order = session.order;
+  const walk = buildWalk(session);
+  const result = {};
+  let prev = session.start;
+  const decMode = session.decimals || 'avoid';
+  let firstNonInteger = null;
+
+  walk.forEach((step, stepIdx)=>{
+    const op = ops[stepIdx % ops.length];
+    if(stepIdx === 0){
+      result[step.idx] = {
+        value: session.start, op:null, inv:false, operand:null,
+        isOrigin:true, stepIndex:0
+      };
+      prev = session.start;
+      return;
+    }
+
+    let operand = session.smalls[step.idx] ?? 1;
+    const effectiveOrder = (session.mode === 'rand') ? 'valueFirst' : order;
+    const isInv = !step.forward && session.mode !== 'rand';
+    let value;
+
+    if(isInv){
+      if(op === '^'){
+        const r = Math.round(Math.pow(prev, 1/operand));
+        if(Math.pow(r, operand) !== prev || r < 0){ operand = 1; value = prev; }
+        else { value = r; }
+      } else if(op === '/'){
+        value = prev * operand;
+      } else if(op === '*'){
+        if(operand === 0 || prev % operand !== 0){
+          if(decMode === 'avoid'){ operand = smallestDivisor(prev); value = prev / operand; }
+          else { value = prev / operand; }
+        } else { value = prev / operand; }
+      } else if(op === '+'){
+        value = prev - operand;
+      } else if(op === '-'){
+        value = prev + operand;
+      } else {
+        value = applyInverse(prev, operand, op);
+      }
+    } else {
+      if(op === '/'){
+        if(effectiveOrder === 'valueFirst'){
+          if(operand === 0){ operand = 1; }
+          if(decMode === 'avoid' && prev % operand !== 0){
+            const div = smallestDivisor(prev);
+            operand = div > 1 ? div : 1;
+          }
+          value = prev / operand;
+        } else {
+          if(prev === 0) value = 0;
+          else if(decMode === 'avoid' && operand % prev !== 0){
+            operand = prev * (1 + Math.floor(Math.random()*3));
+            value = operand / prev;
+          } else { value = operand / prev; }
+        }
+      } else if(op === '^'){
+        if(effectiveOrder === 'valueFirst'){
+          if(Math.abs(prev) <= 1){ operand = 1; value = prev; }
+          else {
+            operand = Math.min(operand, 3);
+            value = Math.pow(prev, operand);
+            if(Math.abs(value) > 1e9){ operand = 1; value = prev; }
+          }
+        } else {
+          if(prev <= 0 || prev > 4){ operand = 1; value = 1; }
+          else {
+            value = Math.pow(operand, prev);
+            if(Math.abs(value) > 1e9){ operand = 1; value = 1; }
+          }
+        }
+      } else if(op === '-'){
+        if(effectiveOrder === 'valueFirst'){ value = prev - operand; }
+        else { value = operand - prev; }
+      } else if(op === '*'){
+        value = (effectiveOrder === 'valueFirst') ? prev * operand : operand * prev;
+        if(Math.abs(value) > 1e9){ operand = 1; value = prev; }
+      } else if(op === '+'){
+        value = (effectiveOrder === 'valueFirst') ? prev + operand : operand + prev;
+      } else {
+        value = (effectiveOrder === 'valueFirst')
+          ? applyOp(prev, operand, op)
+          : applyOp(operand, prev, op);
+      }
+    }
+
+    if(!isInteger(value)){
+      if(decMode === 'round') value = Math.round(value);
+      else if(decMode === 'accept') value = Math.round(value * 100) / 100;
+      else value = Math.round(value);
+      if(firstNonInteger === null) firstNonInteger = { stepIdx, op, operand, prev, raw: value };
+    }
+
+    result[step.idx] = {
+      value, op, inv: isInv, operand, isOrigin:false, stepIndex:stepIdx
+    };
+    prev = value;
+  });
+
+  result._firstNonInteger = firstNonInteger;
+  return result;
+}
+
+/* ============================================================
+   TROBAR LA PRÒXIMA CEL·LA A OMPLIR
+   ============================================================ */
+function findNextToFill(session, sol){
+  const walk = buildWalk(session);
+  const saved = session.answers || {};
+  const tol = session.decimals === 'accept' ? 0.011 : 1e-4;
+  const ctx = { getCellValue: (n)=> {
+    const idx = n - 1;
+    if(idx < 0 || idx >= NUM_CELLS) return NaN;
+    if(sol[idx] && sol[idx].isOrigin) return sol[idx].value;
+    const raw = saved[idx];
+    if(raw === undefined || raw === '') return NaN;
+    return evalExpression(raw, null);
+  }};
+  for(const step of walk){
+    if(step.idx === walk[0].idx) continue;
+    const raw = saved[step.idx];
+    if(raw === undefined || raw === '') return step.idx;
+    const v = evalExpression(raw, ctx);
+    if(isNaN(v) || Math.abs(v - sol[step.idx].value) > tol) return step.idx;
+  }
+  return -1;
+}
+
+/* ============================================================
+   TROBAR L'ÚLTIMA CEL·LA RESOLTA
+   ============================================================ */
+function findLastDone(session, sol){
+  const walk = buildWalk(session);
+  const saved = session.answers || {};
+  const tol = session.decimals === 'accept' ? 0.011 : 1e-4;
+  const ctx = { getCellValue: (n)=> {
+    const idx = n - 1;
+    if(idx < 0 || idx >= NUM_CELLS) return NaN;
+    if(sol[idx] && sol[idx].isOrigin) return sol[idx].value;
+    const raw = saved[idx];
+    if(raw === undefined || raw === '') return NaN;
+    return evalExpression(raw, null);
+  }};
+  let last = walk[0].idx;
+  for(const step of walk){
+    if(step.idx === walk[0].idx) continue;
+    const raw = saved[step.idx];
+    if(raw === undefined || raw === '') continue;
+    const v = evalExpression(raw, ctx);
+    if(!isNaN(v) && Math.abs(v - sol[step.idx].value) <= tol){
+      last = step.idx;
+    }
+  }
+  return last;
+}
+
+/* ============================================================
+   MODAL DE DECIMALS
+   ============================================================ */
+let pendingDecSession = null;
+function showDecModal(session, info){
+  pendingDecSession = session;
+  const ex = document.getElementById('decExample');
+  ex.textContent = `Exemple: ${fmt(info.prev)} ${opLabel(info.op)} ${info.operand} = ${fmt(info.raw)}`;
+  document.getElementById('decModal').classList.add('show');
+}
+function applyDecChoice(choice){
+  if(pendingDecSession){
+    pendingDecSession.decimals = choice;
+    saveSessions();
+    toast('Decimals: ' + ({round:'arrodonir', accept:'acceptar', avoid:'evitar'}[choice]));
+    document.getElementById('decModal').classList.remove('show');
+    pendingDecSession = null;
+    renderBoard();
+    loadConfigIntoForm();
+  } else {
+    const s = getCurrent();
+    if(s){ s.decimals = choice; saveSessions(); renderBoard(); loadConfigIntoForm(); }
+    document.getElementById('decModal').classList.remove('show');
+  }
+}
+
+/* ============================================================
+   SUBSTITUIR EL VALOR DE L'INPUT PEL RESULTAT NUMÈRIC
+   ============================================================ */
+function substituteInputWithResult(input, value){
+  const numeric = fmt(value);
+  input.value = numeric;
+  input.title = numeric;
+  autoFitFontSize(input);
+  const sess = getCurrent();
+  if(sess){
+    const idx = parseInt(input.dataset.idx, 10);
+    sess.answers = sess.answers || {};
+    sess.answers[idx] = numeric;
+    saveSessions();
+  }
+}
+
+/* ============================================================
+   AUTO-AJUST DE LA MIDA DE LLETRA DE L'INPUT
+   ============================================================ */
+function autoFitFontSize(input){
+  const len = (input.value || '').length;
+  let size = 17;
+  if(len > 4) size = 15;
+  if(len > 6) size = 13;
+  if(len > 8) size = 11;
+  if(len > 10) size = 9.5;
+  if(len > 13) size = 8;
+  input.style.fontSize = size + 'px';
+  if(input.value) input.title = input.value;
+}
+
+/* ============================================================
+   RENDER TAULER
+   ============================================================ */
+function renderBoard(){
+  const board = document.getElementById('board');
+  const status = document.getElementById('status');
+  const title = document.getElementById('sessionTitle');
+  const rowInfo = document.getElementById('rowInfo');
+  board.innerHTML = '';
+  const s = getCurrent();
+
+  const info = document.getElementById('activeSessionInfo');
+  if(s){
+    const decLabel = {round:'arrodonir', accept:'acceptar', avoid:'evitar'}[s.decimals || 'avoid'];
+    info.innerHTML = `Sessió activa: <b>${escapeHtml(s.name)}</b><br>
+      <small>ops: ${s.ops.map(opLabel).join(' ')} · inici #${s.startCell||1} · valor ${fmt(s.start)} · mode ${s.mode === 'rand' ? 'aleatori' : 'seqüencial'} · decimals: ${decLabel}</small>`;
+  } else {
+    info.textContent = 'Cap sessió activa';
+  }
+
+  if(!s){
+    title.textContent = ''; rowInfo.textContent = '';
+    status.className = 'status info';
+    status.textContent = 'Selecciona una sessió o crea\'n una de nova des de la configuració.';
+    return;
+  }
+
+  const wrap = s.wrap || 10;
+  const positions = buildPositions(wrap);
+  const rows = Math.ceil(NUM_CELLS / wrap);
+  const walk = buildWalk(s);
+  const sol = computeSolution(s);
+  const saved = s.answers || {};
+  const nextToFill = findNextToFill(s, sol);
+  const lastDone = findLastDone(s, sol);
+
+  if(sol._firstNonInteger && !s._decPromptShown){
+    s._decPromptShown = true;
+    saveSessions();
+    showDecModal(s, sol._firstNonInteger);
+  }
+
+  const stepOf = {};
+  walk.forEach((w,i)=> stepOf[w.idx] = i);
+
+  title.textContent = `${s.name}  ·  ops: ${s.ops.map(opLabel).join(' ')}  ·  ordre: ${
+    s.mode === 'rand' ? 'valor OP xifra (forçat)' :
+    (s.order==='smallFirst' ? 'xifra OP valor' : 'valor OP xifra')}  ·  mode: ${s.mode==='rand'?'aleatori':'seqüencial'}`;
+  rowInfo.innerHTML = `<span><b>${NUM_CELLS}</b> cel·les</span>
+    <span>fila de <b>${wrap}</b> · <b>${rows}</b> files</span>
+    <span>inici: <b>#${s.startCell||1}</b></span>
+    <span>valor inicial: <b>${fmt(s.start)}</b></span>
+    <span>xifra a usar: <b>#${lastDone+1}</b></span>
+    ${nextToFill >= 0 ? `<span>omplir: <b>#${nextToFill+1}</b></span>` : '<span>✅ complet</span>'}`;
+
+  board.style.gridTemplateColumns = `repeat(${wrap}, 96px)`;
+  board.style.gridTemplateRows = `repeat(${rows}, 96px)`;
+  board.style.rowGap = ROW_GAP + 'px';
+  board.style.columnGap = '12px';
+  board.style.width = (wrap*96 + (wrap-1)*12) + 'px';
+  board.style.height = (rows*96 + (rows-1)*ROW_GAP) + 'px';
+
+  positions.forEach((pos, idxFísic)=>{
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const solCell = sol[idxFísic];
+    const isOrigin = solCell && solCell.isOrigin;
+
+    if(isOrigin) cell.classList.add('origin');
+    if(idxFísic === nextToFill) cell.classList.add('next');
+    if(isOrigin || idxFísic === lastDone) cell.classList.add('hasValue');
+    if(cell.classList.contains('next') && cell.classList.contains('hasValue')){
+      cell.classList.remove('hasValue');
+    }
+
+    cell.style.gridColumn = (pos.x + 1);
+    cell.style.gridRow = (pos.y + 1);
+
+    const step = document.createElement('div');
+    step.className = 'step';
+    step.textContent = '#' + (idxFísic + 1);
+    cell.appendChild(step);
+
+    if(isOrigin){
+      const val = document.createElement('div');
+      val.className = 'originval';
+      val.textContent = fmt(solCell.value);
+      val.title = fmt(solCell.value);
+      cell.appendChild(val);
+    } else if(solCell){
+      const badge = document.createElement('div');
+      badge.className = 'opbadge' + (solCell.inv ? ' inv' : '');
+      badge.textContent = solCell.inv ? inverseLabel(solCell.op) : opLabel(solCell.op);
+      badge.title = solCell.inv ? 'Operació inversa (la serp va enrere)' : 'Operació normal (endavant)';
+      cell.appendChild(badge);
+
+      const small = document.createElement('div');
+      small.className = 'small';
+      small.textContent = solCell.operand;
+      cell.appendChild(small);
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'text';
+      input.dataset.idx = idxFísic;
+      input.value = saved[idxFísic] !== undefined ? saved[idxFísic] : '';
+      input.placeholder = '?';
+      input.title = input.value || '';
+      autoFitFontSize(input);
+
+      const makeCtx = ()=>{
+        const sess = getCurrent();
+        const solNow = computeSolution(sess);
+        return { getCellValue: (n)=>{
+          const idx = n - 1;
+          if(idx < 0 || idx >= NUM_CELLS) return NaN;
+          if(solNow[idx] && solNow[idx].isOrigin) return solNow[idx].value;
+          const ans = (sess.answers||{})[idx];
+          if(ans === undefined || ans === '') return NaN;
+          return evalExpression(ans, null);
+        }};
+      };
+
+      input.addEventListener('input', ()=>{
+        const sess = getCurrent();
+        if(!sess) return;
+        sess.answers = sess.answers || {};
+        sess.answers[idxFísic] = input.value;
+        saveSessions();
+        autoFitFontSize(input);
+        input.title = input.value;
+        const expected = sol[idxFísic].value;
+        if(input.value.trim() === ''){ cell.classList.remove('solved','wrong'); return; }
+        const v = evalExpression(input.value, makeCtx());
+        const tol = sess.decimals === 'accept' ? 0.011 : 1e-4;
+        if(!isNaN(v) && Math.abs(v - expected) < tol){
+          cell.classList.add('solved'); cell.classList.remove('wrong');
+          substituteInputWithResult(input, expected);
+          sess.lastDone = idxFísic;
+          saveSessions();
+          moveToNext();
+        } else {
+          cell.classList.add('wrong'); cell.classList.remove('solved');
+        }
+      });
+      input.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter'){ input.blur(); checkAll(); }
+      });
+      input.addEventListener('blur', ()=>{
+        const sess = getCurrent();
+        if(!sess) return;
+        const raw = input.value.trim();
+        if(raw === '') return;
+        const v = evalExpression(raw, makeCtx());
+        if(isNaN(v)) return;
+        const expected = sol[idxFísic].value;
+        const tol = sess.decimals === 'accept' ? 0.011 : 1e-4;
+        if(Math.abs(v - expected) < tol){
+          const numeric = fmt(expected);
+          if(input.value !== numeric){
+            substituteInputWithResult(input, expected);
+            cell.classList.add('solved'); cell.classList.remove('wrong');
+            sess.lastDone = idxFísic;
+            saveSessions();
+            moveToNext();
+          }
+        }
+      });
+      cell.appendChild(input);
+
+      if(saved[idxFísic] !== undefined && saved[idxFísic] !== ''){
+        const v = evalExpression(saved[idxFísic], makeCtx());
+        const tol = s.decimals === 'accept' ? 0.011 : 1e-4;
+        if(!isNaN(v) && Math.abs(v - sol[idxFísic].value) < tol){ cell.classList.add('solved'); }
+        else if(!isNaN(v)){ cell.classList.add('wrong'); }
+      }
+    }
+    board.appendChild(cell);
+  });
+
+  // Rètols de salt entre files
+  for(let r=0; r<rows; r++){
+    const cellsInRow = positions.filter(p=>p.y === r).sort((a,b)=>a.x - b.x);
+    if(cellsInRow.length === 0) continue;
+    const lastCell = cellsInRow[cellsInRow.length - 1];
+    const stepIndexLast = stepOf[lastCell.idx];
+    const nextWalk = walk[stepIndexLast + 1];
+    if(!nextWalk) continue;
+    const nextPos = positions[nextWalk.idx];
+    if(nextPos.y === r) continue;
+
+    const jump = document.createElement('div');
+    jump.className = 'rowJump';
+    jump.textContent = '→ #' + (nextWalk.idx + 1);
+    const colPx = 96, gapPx = 12;
+    const centerX = lastCell.x * (colPx + gapPx) + colPx/2;
+    const rowTop = r * (96 + ROW_GAP);
+    const bottomY = rowTop + 96 + (ROW_GAP/2) - 14;
+    jump.style.left = centerX + 'px';
+    jump.style.top = bottomY + 'px';
+    board.appendChild(jump);
+  }
+
+  status.className = 'status info';
+  if(nextToFill >= 0){
+    const decHint = s.decimals === 'accept' ? ' (si el resultat té decimals, escriu-los amb coma o punt)' : '';
+    const exprHint = ' Pots escriure el número directament, una expressió (=63^3, =PWR(63;3)) o una referència: =C(20)*5 (C(n) = valor de la cel·la n).';
+    status.textContent = s.mode === 'rand'
+      ? `👉 Mode aleatori: cel·la a omplir #${nextToFill+1} (a partir de la xifra de la cel·la #${lastDone+1}).${exprHint}${decHint}`
+      : `👉 Cel·la a omplir: #${nextToFill+1} (a partir de la xifra de la cel·la #${lastDone+1}).${exprHint}${decHint}`;
+  } else {
+    status.textContent = '✅ Totes les cel·les estan correctes. Prem "Comprovar" per confirmar.';
+  }
+}
+
+/* ============================================================
+   MOURE EL FOCUS A LA SEGÜENT CEL·LA A OMPLIR
+   ============================================================ */
+function moveToNext(){
+  const s = getCurrent();
+  if(!s) return;
+  const sol = computeSolution(s);
+  const next = findNextToFill(s, sol);
+  if(next >= 0){
+    renderBoard();
+    const inp = document.querySelector(`#board input[data-idx="${next}"]`);
+    if(inp){ inp.focus(); inp.select(); }
+    if(inp){
+      const cell = inp.closest('.cell');
+      if(cell) cell.scrollIntoView({behavior:'smooth', block:'center', inline:'center'});
+    }
+  } else {
+    renderBoard();
+    const st = document.getElementById('status');
+    st.className = 'status ok';
+    st.textContent = '🎉 Perfecte! Totes les cel·les són correctes.';
+  }
+}
+
+/* ============================================================
+   COMPROVAR
+   ============================================================ */
+function checkAll(){
+  const s = getCurrent();
+  if(!s){ toast('No hi ha cap sessió activa'); return; }
+  const sol = computeSolution(s);
+  const inputs = document.querySelectorAll('#board input');
+  const tol = s.decimals === 'accept' ? 0.011 : 1e-4;
+  let total = 0, ok = 0, buits = 0;
+  let lastDone = -1;
+
+  const ctx = { getCellValue: (n)=>{
+    const idx = n - 1;
+    if(idx < 0 || idx >= NUM_CELLS) return NaN;
+    if(sol[idx] && sol[idx].isOrigin) return sol[idx].value;
+    const inp = document.querySelector(`#board input[data-idx="${idx}"]`);
+    if(!inp) return NaN;
+    const raw = inp.value.trim();
+    if(raw === '') return NaN;
+    return evalExpression(raw, null);
+  }};
+
+  inputs.forEach(inp=>{
+    total++;
+    const idx = parseInt(inp.dataset.idx, 10);
+    const cell = inp.closest('.cell');
+    const v = inp.value.trim();
+    if(v === ''){ buits++; cell.classList.remove('solved','wrong'); return; }
+    const num = evalExpression(v, ctx);
+    if(!isNaN(num) && Math.abs(num - sol[idx].value) < tol){
+      ok++; cell.classList.add('solved'); cell.classList.remove('wrong');
+      const numeric = fmt(sol[idx].value);
+      if(inp.value !== numeric){
+        substituteInputWithResult(inp, sol[idx].value);
+      }
+      lastDone = idx;
+    } else {
+      cell.classList.add('wrong'); cell.classList.remove('solved');
+    }
+  });
+  s.lastDone = lastDone >= 0 ? lastDone : null;
+  saveSessions();
+  const st = document.getElementById('status');
+  if(ok === total && total>0){
+    st.className = 'status ok';
+    st.textContent = '🎉 Perfecte! Totes les cel·les són correctes.';
+  } else {
+    st.className = 'status err';
+    st.textContent = `Correctes: ${ok}/${total}` + (buits? ` · Buits: ${buits}` : '') + '. Revisa les cel·les vermelles.';
+  }
+}
+
+/* ============================================================
+   LLISTA DE SESSIONS
+   ============================================================ */
+function renderSessionList(){
+  const list = document.getElementById('sessionList');
+  list.innerHTML = '';
+  sessions.forEach(s=>{
+    const el = document.createElement('div');
+    el.className = 'session' + (s.id===currentId ? ' active' : '');
+    const decLabel = {round:'arr.', accept:'dec.', avoid:'ent.'}[s.decimals || 'avoid'];
+    el.innerHTML = `<div><div>${escapeHtml(s.name)}</div>
+      <small>${s.ops.map(opLabel).join('')} · inici #${s.startCell||1} · ${s.mode==='rand'?'aleat.':'seq.'} · ${decLabel}</small></div>
+      ${s.builtin ? '<small>per defecte</small>' : '<small>pròpia</small>'}`;
+    el.onclick = ()=>{ currentId = s.id; renderSessionList(); renderBoard(); loadConfigIntoForm(); };
+    list.appendChild(el);
+  });
+}
+
+/* ============================================================
+   CONFIGURACIÓ AL FORMULARI
+   ============================================================ */
+function loadConfigIntoForm(){
+  const s = getCurrent();
+  document.querySelectorAll('#opChips input').forEach(cb=>{
+    const on = s ? s.ops.includes(cb.value) : (cb.value === '+');
+    cb.checked = on;
+    cb.parentElement.classList.toggle('on', on);
+  });
+  document.getElementById('cfgOrder').value = s?.order || 'smallFirst';
+  document.getElementById('cfgStartCell').value = s?.startCell || 1;
+  document.getElementById('cfgStart').value = s?.start ?? 2;
+  document.getElementById('cfgSmalls').value = s ? s.smalls.join(',') : '';
+  document.getElementById('cfgWrap').value = s?.wrap || 10;
+
+  const modeSeq = document.getElementById('modeSeq');
+  const modeRand = document.getElementById('modeRand');
+  const isRand = s?.mode === 'rand';
+  modeSeq.classList.toggle('active', !isRand);
+  modeRand.classList.toggle('active', isRand);
+
+  const dec = s?.decimals || 'avoid';
+  document.getElementById('decRound').classList.toggle('active', dec === 'round');
+  document.getElementById('decAccept').classList.toggle('active', dec === 'accept');
+  document.getElementById('decAvoid').classList.toggle('active', dec === 'avoid');
+}
+
+/* ============================================================
+   CREAR NOVA SESSIÓ
+   ============================================================ */
+function applyAndCreateSession(){
+  const ops = [...document.querySelectorAll('#opChips input:checked')].map(cb=>cb.value);
+  if(ops.length === 0){ toast('Has de triar almenys una operació'); return; }
+  const order = document.getElementById('cfgOrder').value;
+  const startCell = Math.max(1, Math.min(NUM_CELLS, parseInt(document.getElementById('cfgStartCell').value,10) || 1));
+  const start = parseFloat(document.getElementById('cfgStart').value);
+  const wrap = Math.max(4, Math.min(25, parseInt(document.getElementById('cfgWrap').value,10) || 10));
+  const smalls = document.getElementById('cfgSmalls').value
+    .split(',').map(x=>x.trim()).filter(x=>x!=='').map(x=>parseFloat(x));
+  const mode = document.getElementById('modeRand').classList.contains('active') ? 'rand' : 'seq';
+  const decimals = document.getElementById('decRound').classList.contains('active') ? 'round'
+                 : document.getElementById('decAccept').classList.contains('active') ? 'accept'
+                 : 'avoid';
+
+  if(isNaN(start)){ toast('Número inicial invàlid'); return; }
+  if(smalls.some(isNaN)){ toast('Xifres invàlides'); return; }
+  if(smalls.length < NUM_CELLS){
+    toast(`Falten xifres: en necessites ${NUM_CELLS}`);
+    return;
+  }
+
+  const defaultName = 'Sessió ' + (sessions.length + 1);
+  const name = prompt('Posa un nom a la nova sessió:', defaultName);
+  if(name === null) return;
+  const finalName = name.trim() || defaultName;
+
+  const s = {
+    id: uid(),
+    name: finalName,
+    ops, order, startCell, start, wrap, mode, decimals,
+    smalls: smalls.slice(0, NUM_CELLS),
+    builtin: false,
+    answers: {}, lastDone: null
+  };
+  sessions.push(s);
+  saveSessions();
+  currentId = s.id;
+  renderSessionList();
+  renderBoard();
+  loadConfigIntoForm();
+  toast('Nova sessió creada: ' + finalName);
+}
+
+/* ============================================================
+   XIFRES ALEATÒRIES
+   ============================================================ */
+function regenerateRandom(){
+  const ops = [...document.querySelectorAll('#opChips input:checked')].map(cb=>cb.value);
+  if(ops.length === 0){ toast('Tria almenys una operació'); return; }
+  const arr = randomSmallsForOps(ops, NUM_CELLS);
+  document.getElementById('cfgSmalls').value = arr.join(',');
+  toast('Xifres aleatòries generades per a: ' + ops.map(opLabel).join(' '));
+}
+
+/* ============================================================
+   EXPORTAR / IMPORTAR
+   ============================================================ */
+function exportSessions(){
+  const data = JSON.stringify(sessions, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'serp-sessions-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Sessions exportades');
+}
+function importSessions(file){
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!Array.isArray(data)) throw new Error('Format invàlid');
+      let added = 0;
+      data.forEach(s=>{
+        if(!s.id || !s.smalls) return;
+        if(!sessions.find(x=>x.id===s.id)){
+          s.builtin = false;
+          s.answers = s.answers || {};
+          s.ops = s.ops || ['+'];
+          s.startCell = s.startCell || 1;
+          s.mode = s.mode || 'seq';
+          s.decimals = s.decimals || 'avoid';
+          s.lastDone = s.lastDone ?? null;
+          sessions.push(s);
+          added++;
+        }
+      });
+      saveSessions();
+      renderSessionList();
+      toast(added + ' sessions importades');
+    }catch(err){
+      toast('Error en importar: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   MOSTRAR / AMAGAR CONFIGURACIÓ
+   ============================================================ */
+function toggleConfig(){
+  configHidden = !configHidden;
+  const main = document.getElementById('main');
+  const btn = document.getElementById('btnToggleConfig');
+  if(configHidden){
+    main.classList.add('noConfig');
+    btn.textContent = 'Mostrar configuració';
+    btn.classList.add('active');
+  } else {
+    main.classList.remove('noConfig');
+    btn.textContent = 'Amagar configuració';
+    btn.classList.remove('active');
+  }
+  renderBoard();
+}
+
+/* ============================================================
+   ESDEVENIMENTS
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  loadSessions();
+  if(sessions.length){ currentId = sessions[0].id; }
+  renderSessionList();
+  renderBoard();
+  loadConfigIntoForm();
+
+  document.getElementById('btnToggleConfig').onclick = toggleConfig;
+  document.getElementById('btnCheck').onclick = checkAll;
+  document.getElementById('btnReset').onclick = ()=>{
+    const s = getCurrent();
+    if(!s) return;
+    if(!confirm('Vols esborrar totes les respostes d\'aquesta sessió?')) return;
+    s.answers = {};
+    s.lastDone = null;
+    s._decPromptShown = false;
+    saveSessions();
+    renderBoard();
+    toast('Respostes reiniciades');
+  };
+  document.getElementById('btnExport').onclick = exportSessions;
+  document.getElementById('btnImport').onclick = ()=>document.getElementById('fileImport').click();
+  document.getElementById('fileImport').onchange = (e)=>{
+    const f = e.target.files[0];
+    if(f) importSessions(f);
+    e.target.value = '';
+  };
+  document.getElementById('btnDeleteSession').onclick = ()=>{
+    const s = getCurrent();
+    if(!s) return;
+    if(s.builtin){ toast('No es poden esborrar les sessions per defecte'); return; }
+    if(!confirm('Esborrar la sessió "' + s.name + '"?')) return;
+    sessions = sessions.filter(x=>x.id !== s.id);
+    currentId = sessions[0]?.id || null;
+    saveSessions();
+    renderSessionList();
+    renderBoard();
+    loadConfigIntoForm();
+    toast('Sessió esborrada');
+  };
+  document.getElementById('btnApply').onclick = applyAndCreateSession;
+  document.getElementById('btnRandom').onclick = regenerateRandom;
+
+  document.getElementById('modeSeq').onclick = ()=>{
+    document.getElementById('modeSeq').classList.add('active');
+    document.getElementById('modeRand').classList.remove('active');
+  };
+  document.getElementById('modeRand').onclick = ()=>{
+    document.getElementById('modeRand').classList.add('active');
+    document.getElementById('modeSeq').classList.remove('active');
+  };
+
+  document.getElementById('decRound').onclick = ()=>{
+    document.getElementById('decRound').classList.add('active');
+    document.getElementById('decAccept').classList.remove('active');
+    document.getElementById('decAvoid').classList.remove('active');
+  };
+  document.getElementById('decAccept').onclick = ()=>{
+    document.getElementById('decAccept').classList.add('active');
+    document.getElementById('decRound').classList.remove('active');
+    document.getElementById('decAvoid').classList.remove('active');
+  };
+  document.getElementById('decAvoid').onclick = ()=>{
+    document.getElementById('decAvoid').classList.add('active');
+    document.getElementById('decRound').classList.remove('active');
+    document.getElementById('decAccept').classList.remove('active');
+  };
+
+  document.querySelectorAll('#opChips input').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      cb.parentElement.classList.toggle('on', cb.checked);
+    });
+  });
+
+  document.querySelectorAll('#decModal .opt').forEach(opt=>{
+    opt.onclick = ()=> applyDecChoice(opt.dataset.choice);
+  });
+
+  window.addEventListener('beforeunload', saveSessions);
+});
+</script>
+</body>
+</html>
