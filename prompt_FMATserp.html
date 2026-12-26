@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentació · Serp de 50 cel·les</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#334155; --text:#e2e8f0;
+    --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
+    --muted:#94a3b8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:
+       radial-gradient(1200px 600px at 20% -10%, #1e3a8a55, transparent),
+       radial-gradient(900px 500px at 110% 10%, #0ea5e955, transparent),
+       var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+  header{padding:22px;border-bottom:1px solid #33415588;background:#0b1220cc;
+         backdrop-filter:blur(6px);position:sticky;top:0;z-index:10}
+  header h1{margin:0;font-size:1.3rem;letter-spacing:.5px}
+  header h1 span{color:var(--accent)}
+  header p{margin:6px 0 0;color:var(--muted);font-size:.9rem}
+  main{max-width:980px;margin:0 auto;padding:22px}
+  section{background:#1e293bee;border:1px solid #334155;border-radius:16px;
+          padding:18px 20px;margin-bottom:18px;box-shadow:0 10px 30px #0008}
+  section h2{margin:0 0 10px;font-size:1.05rem;color:var(--accent);
+             text-transform:uppercase;letter-spacing:1px}
+  section h3{margin:18px 0 8px;font-size:.95rem;color:#7dd3fc}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  code{background:#0b1220;border:1px solid #334155;border-radius:6px;
+       padding:1px 6px;font-size:.88rem;color:#fbbf24}
+  pre{background:#0b1220;border:1px solid #334155;border-radius:10px;
+      padding:14px;overflow:auto;font-size:.85rem;color:#e2e8f0;line-height:1.45}
+  .note{background:#0b1220;border-left:4px solid var(--accent);border-radius:8px;
+        padding:10px 14px;margin:12px 0;font-size:.9rem}
+  .note.warn{border-left-color:var(--warn)}
+  .note.ok{border-left-color:var(--ok)}
+  .note.err{border-left-color:var(--err)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+  .card{background:#0b1220;border:1px solid #334155;border-radius:12px;padding:12px 14px}
+  .card h4{margin:0 0 6px;font-size:.92rem;color:#7dd3fc}
+  .card small{color:var(--muted);font-size:.8rem}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;
+       font-weight:700;margin-right:6px}
+  .tag.a{background:#0ea5e922;border:1px solid #0ea5e9;color:#7dd3fc}
+  .tag.b{background:#22c55e22;border:1px solid #22c55e;color:#86efac}
+  .tag.c{background:#f59e0b22;border:1px solid #f59e0b;color:#fcd34d}
+  .tag.d{background:#ef444422;border:1px solid #ef4444;color:#fca5a5}
+  a{color:#38bdf8}
+  .kbd{display:inline-block;background:#0b1220;border:1px solid #475569;
+       border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-size:.82rem;
+       font-family:ui-monospace,monospace}
+  footer{text-align:center;color:var(--muted);font-size:.82rem;padding:20px}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .toc a{background:#0b1220;border:1px solid #334155;border-radius:999px;
+         padding:4px 12px;font-size:.82rem;text-decoration:none}
+  .toc a:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐍 Documentació · <span>Serp de 50 cel·les</span></h1>
+  <p>Guia per crear, fer servir i millorar l'aplicació d'operacions encadenades.</p>
+  <div class="toc">
+    <a href="#url">URL de referència</a>
+    <a href="#prompt">Prompt per recrear-la</a>
+    <a href="#us">Com es fa servir</a>
+    <a href="#millores">Millores suggerides</a>
+    <a href="#activitats">Activitats per a l'alumnat</a>
+    <a href="#orientacions">Orientacions didàctiques</a>
+    <a href="#alumnes">Propostes per a l'alumnat</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================ -->
+<section id="url">
+  <h2>1. URL de referència</h2>
+  <p>L'aplicació de referència es troba a:</p>
+  <p><code>https://jpainous.github.io/mates/FMATserp.html</code></p>
+  <div class="note err">
+    <b>Avís:</b> en el moment de redactar aquest document, aquesta URL retorna un error
+    <b>404</b> (pàgina no trobada). Cal verificar la ruta exacta o publicar el fitxer
+    al repositori de GitHub Pages abans de fer-la servir a classe.
+  </div>
+  <p>Si la URL canvia, actualitzeu-la aquí i a les instruccions per a l'alumnat.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="prompt">
+  <h2>2. Prompt per recrear una aplicació semblant</h2>
+  <p>
+    Aquest és el prompt que es pot fer servir amb un assistent d'IA (ChatGPT, Claude, etc.)
+    per generar una aplicació HTML semblant a la Serp de 50 cel·les. Està pensat perquè
+    qualsevol docent el pugui copiar i adaptar.
+  </p>
+  <pre>Crea una aplicació web en un sol fitxer HTML (HTML + CSS + JavaScript, sense
+dependències externes) que sigui una "serp de 50 cel·les" per practicar operacions
+encadenades.
+
+REQUISITS FUNCIONALS
+1. Hi ha 50 cel·les disposades en una graella en forma de boustrofedon (files de
+   N cel·les que alternen el sentit, de manera que la cel·la i sempre toca la i+1).
+   L'amplada de fila és configurable (per defecte 10).
+2. Cada cel·la (excepte la d'origen) mostra:
+   - el número de pas (#1, #2, ...),
+   - una insígnia amb l'operació a aplicar (+ − × / ^),
+   - una xifra petita (l'operand),
+   - un camp d'entrada perquè l'alumne escrigui el resultat.
+3. La cel·la d'origen mostra només el número inicial (no té operand ni operació).
+4. L'operació es pot configurar: +, −, ×, /, ^ (una o diverses, combinables).
+   Quan n'hi ha més d'una, es reparteixen cíclicament entre les cel·les.
+5. L'ordre de l'operació és configurable: "xifra OP valor anterior" o
+   "valor anterior OP xifra".
+6. La cel·la d'inici és configurable (1..50). La serp va endavant fins a la 50
+   i després gira enrere fins a la cel·la d'inici-1. Quan va enrere, l'operació
+   es mostra invertida (+ → −, × → /, ^ → √) i el càlcul intern també s'inverteix.
+7. Mode de recorregut: seqüencial (1→50→1) o aleatori (permutació determinista
+   basada en l'id de la sessió).
+8. Gestió de decimals: quan un resultat no és enter, es mostra un modal amb tres
+   opcions: arrodonir a enter, acceptar decimal (coma o punt), o evitar decimals
+   (canviant l'operand perquè el resultat sigui enter).
+9. L'alumne pot escriure:
+   - un número directament (ex. 42),
+   - una expressió (ex. =63^3, =PWR(63;3), =SQRT(16)),
+   - una referència a una altra cel·la (ex. =C(20)*5, on C(n) és el valor de la
+     cel·la n). Si la cel·la referenciada és negativa, cal escriure =(C(35))*8.
+10. Quan una expressió és correcta, el camp se substitueix automàticament pel
+    resultat numèric.
+11. Sempre hi ha dues cel·les marcades: la que conté la xifra a fer servir
+    (origen o última resolta, amb rètol "XIFRA") i la que s'ha d'omplir
+    (amb rètol "👉 AQUÍ").
+12. El text dels inputs s'adapta (mida de lletra) perquè càpiga dins la cel·la.
+    Tooltip amb el valor complet.
+13. Entre files hi ha un espai extra i un rètol "→ #X" indica quina cel·la toca
+    després del salt de fila.
+
+REQUISITS DE SESSIONS
+14. Sessions per defecte (5): suma, suma+resta, multiplicació+divisió, potències,
+    aleatòria amb totes les operacions.
+15. L'usuari pot crear sessions noves (es demana un nom), esborrar-les (les per
+    defecte no), exportar-les i importar-les en JSON.
+16. Les respostes s'apunten sempre a la sessió activa i es guarden a localStorage.
+17. El panell de configuració es pot amagar; quan s'amaga, el tauler ocupa tota
+    la pantalla.
+
+REQUISITS D'INTERFÍCIE
+18. Disseny fosc, responsive, amb colors consistents: groc per "aquí", blau per
+    "xifra", verd per "correcte", vermell per "incorrecte", taronja per "origen".
+19. Botons: "Amagar/Mostrar configuració", "Comprovar", "Reiniciar respostes".
+20. Missatges d'estat clars a la part inferior del tauler.
+
+LLIURAMENT
+Un únic fitxer .html que es pugui obrir directament al navegador, sense servidor
+ni dependències. Comenta el codi amb seccions clares.</pre>
+  <div class="note">
+    <b>Consell:</b> si l'assistent genera una versió massa llarga, demana-li que
+    iteri: primer la graella bàsica, després les operacions, després les sessions,
+    etc. Així és més fàcil depurar.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="us">
+  <h2>3. Com es fa servir (guia ràpida)</h2>
+  <div class="grid">
+    <div class="card">
+      <h4>Triar una sessió</h4>
+      <small>Al panell esquerre, clica una sessió de la llista. Les respostes
+      s'apunten a la sessió activa.</small>
+    </div>
+    <div class="card">
+      <h4>Omplir una cel·la</h4>
+      <small>La cel·la groga (<b>👉 AQUÍ</b>) és la que toca. Escriu el resultat
+      o una expressió. Prem <span class="kbd">Enter</span> per comprovar.</small>
+    </div>
+    <div class="card">
+      <h4>Fer servir una expressió</h4>
+      <small>Pots escriure <code>=63^3</code>, <code>=PWR(63;3)</code>,
+      <code>=C(20)*5</code>... Si és correcta, es substitueix pel número.</small>
+    </div>
+    <div class="card">
+      <h4>Crear una sessió nova</h4>
+      <small>Configura les operacions, l'inici, les xifres i prem
+      <b>Aplicar i crear nova sessió</b>. Es demana un nom.</small>
+    </div>
+    <div class="card">
+      <h4>Exportar / Importar</h4>
+      <small>Descarrega totes les sessions en JSON o carrega'n d'un fitxer.
+      Útil per compartir entre professors o alumnes.</small>
+    </div>
+    <div class="card">
+      <h4>Mode aleatori</h4>
+      <small>La seqüència de cel·les és una permutació determinista. Els rètols
+      <b>→ #X</b> indiquen on continuar.</small>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="millores">
+  <h2>4. Possibles millores</h2>
+  <p>Idees per evolucionar l'aplicació, ordenades per esforç:</p>
+  <h3>Fàcils</h3>
+  <ul>
+    <li><b>Mode imprimible</b>: generar un PDF amb la graella buida per fer-la en paper.</li>
+    <li><b>Temporitzador</b> per sessió: quant de temps triga l'alumne a completar-la.</li>
+    <li><b>Puntuació</b>: encerts, errors, temps, estrelles.</li>
+    <li><b>Botó "Copiar enllaç"</b> per compartir una sessió via URL (codificant-la en base64).</li>
+    <li><b>Canvi de mida de la graella</b>: 25, 50, 100 cel·les.</li>
+    <li><b>So</b> en encertar o errar (opcional, es pot desactivar).</li>
+  </ul>
+  <h3>Mitjanes</h3>
+  <ul>
+    <li><b>Diverses operacions per cel·la</b>: que cada cel·la tingui la seva pròpia operació independent.</li>
+    <li><b>Historial de respostes</b>: veure què ha escrit l'alumne en cada intent.</li>
+    <li><b>Mode repte</b>: dues serps en paral·lel, qui acaba abans.</li>
+    <li><b>Referències a intervals</b>: <code>=SUMA(C(1):C(5))</code>.</li>
+    <li><b>Funcions extra</b>: arrel cúbica, factorial, percentatges, arrodoniment.</li>
+    <li><b>Exportar a CSV</b> els resultats per analitzar-los.</li>
+  </ul>
+  <h3>Avançades</h3>
+  <ul>
+    <li><b>Backend</b> (Firebase, Supabase) per sincronitzar sessions entre professor i alumnes.</li>
+    <li><b>Comptes d'usuari</b> i rànquing de classe.</li>
+    <li><b>Generador automàtic de sessions</b> segons un nivell (fàcil, mitjà, difícil).</li>
+    <li><b>Accessibilitat</b>: navegació amb teclat, lector de pantalla, alt contrast.</li>
+    <li><b>Internacionalització</b>: català, castellà, anglès.</li>
+    <li><b>PWA</b>: instal·lable al mòbil i funciona sense connexió.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="activitats">
+  <h2>5. Activitats per a l'alumnat</h2>
+  <p>Propostes per fer servir la Serp a l'aula, organitzades per objectiu:</p>
+
+  <h3><span class="tag a">A</span> Càlcul mental i agilitat</h3>
+  <ul>
+    <li><b>Suma en serp</b>: completar una serp de sumes el més ràpid possible. Cronometrar-ho.</li>
+    <li><b>Resta en serp</b>: igual però amb restes. Comprovar que el resultat no surti negatiu.</li>
+    <li><b>Multiplicació en serp</b>: multiplicar per xifres petites (2, 3, 4, 5).</li>
+    <li><b>Potències en serp</b>: elevar a 2 o 3. Atenció als nombres grans!</li>
+  </ul>
+
+  <h3><span class="tag b">B</span> Estratègia i planificació</h3>
+  <ul>
+    <li><b>La serp aleatòria</b>: en mode aleatori, l'alumne ha de decidir per on continuar segons les fletxes.</li>
+    <li><b>Operacions combinades</b>: una serp amb suma i resta alternades. Cal estar atent a quin signe toca.</li>
+    <li><b>Trobar l'error</b>: el professor prepara una serp amb una cel·la mal resolta; l'alumne l'ha de detectar.</li>
+  </ul>
+
+  <h3><span class="tag c">C</span> Expressió matemàtica</h3>
+  <ul>
+    <li><b>Escriure expressions</b>: en lloc del número, escriure <code>=63^3</code> o <code>=PWR(63;3)</code>.</li>
+    <li><b>Referències C(n)</b>: fer servir <code>=C(20)*5</code> per no haver d'escriure números grans.</li>
+    <li><b>Negatius amb parèntesis</b>: quan <code>C(n)</code> és negatiu, escriure <code>=(C(35))*8</code>.</li>
+    <li><b>Comparar expressions</b>: dues expressions equivalents (<code>=2^3</code> i <code>=8</code>) han de donar el mateix resultat.</li>
+  </ul>
+
+  <h3><span class="tag d">D</span> Creació i metacognició</h3>
+  <ul>
+    <li><b>Crear una serp per a un company</b>: l'alumne configura una sessió (operacions, inici, xifres) i la comparteix exportant-la en JSON.</li>
+    <li><b>Dissenyar una serp "trampa"</b>: amb una operació que faci decimals, per veure com reacciona el company.</li>
+    <li><b>Explicar el procés</b>: per escrit, descriure com ha resolt la serp i quines estratègies ha fet servir.</li>
+    <li><b>Debatre les decisions</b>: per què has triat arrodonir en lloc d'acceptar decimals?</li>
+  </ul>
+
+  <h3><span class="tag a">E</span> Treball cooperatiu</h3>
+  <ul>
+    <li><b>Per parelles</b>: un alumne llegeix la cel·la i l'altre calcula; després s'intercanvien.</li>
+    <li><b>Per grups</b>: cada grup resol una part de la serp i comparteix resultats.</li>
+    <li><b>Torneig de serps</b>: diversos grups resolen la mateixa serp; guanya qui acaba abans amb menys errors.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="orientacions">
+  <h2>6. Orientacions didàctiques</h2>
+  <ul>
+    <li><b>Nivell</b>: l'aplicació és adequada per a cicle mitjà i superior de primària i per a ESO, segons les operacions triades.</li>
+    <li><b>Objectiu</b>: reforçar el càlcul mental, la comprensió de l'ordre de les operacions i la resolució de problemes encadenats.</li>
+    <li><b>Temporalització</b>: sessions de 15-20 minuts, no més. La serp és llarga i pot cansar.</li>
+    <li><b>Agrupament</b>: individual per practicar, per parelles per cooperar, en grup per debatre estratègies.</li>
+    <li><b>Avaluació</b>: es pot avaluar el temps, el nombre d'errors, l'ús d'expressions, la capacitat d'explicar el procés.</li>
+    <li><b>Atenció a la diversitat</b>: es poden crear sessions amb operacions més senzilles (només suma) o més complexes (potències i divisions).</li>
+    <li><b>Error com a oportunitat</b>: quan una cel·la surt vermella, aturar-se i analitzar per què.</li>
+    <li><b>Relació amb el currículum</b>: operacions bàsiques, ordre de les operacions, potències i arrels, resolució de problemes.</li>
+    <li><b>Ús de la tecnologia</b>: l'aplicació és una eina, no una finalitat. Cal combinar-la amb paper i llapis i amb explicacions orals.</li>
+  </ul>
+  <div class="note warn">
+    <b>Recomanació:</b> abans de fer servir l'aplicació a classe, el professorat hauria de
+    provar-la amb les sessions per defecte i crear-ne alguna d'adaptada al nivell del grup.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="alumnes">
+  <h2>7. Propostes per a l'alumnat</h2>
+  <p>
+    Activitats i millores que els alumnes poden fer perquè l'aplicació els serveixi
+    a ells o als companys:
+  </p>
+
+  <h3>Activitats per fer amb l'aplicació</h3>
+  <ul>
+    <li><b>Crear la teva pròpia serp</b>: tria les operacions, la cel·la d'inici i les xifres. Desa-la amb un nom i comparteix-la amb un company.</li>
+    <li><b>Serp temàtica</b>: una serp on tots els resultats siguin, per exemple, múltiples de 3, o nombres parells, o nombres primers.</li>
+    <li><b>Serp "amagada"</b>: una serp on el resultat final sigui un número concret (per exemple, 100). Cal ajustar les operacions per arribar-hi.</li>
+    <li><b>Serp de la setmana</b>: cada setmana un alumne proposa una serp i els companys la resolen.</li>
+    <li><b>Serp col·laborativa</b>: entre tota la classe es construeix una serp de 50 cel·les amb operacions diferents.</li>
+    <li><b>Serp amb expressions</b>: una serp on les cel·les s'hagin de resoldre amb expressions (<code>=63^3</code>, <code>=C(20)*5</code>) en lloc de números.</li>
+  </ul>
+
+  <h3>Millores que podeu proposar o fer</h3>
+  <ul>
+    <li><b>Afegir un temporitzador</b> per veure quant es triga a completar la serp.</li>
+    <li><b>Afegir un comptador d'errors</b> per cel·la.</li>
+    <li><b>Proposar noves operacions</b>: arrel cúbica, factorial, percentatges.</li>
+    <li><b>Canviar els colors</b> o el tema (clar/fosc).</li>
+    <li><b>Traduir la interfície</b> al castellà o a l'anglès.</li>
+    <li><b>Afegir un mode "repte"</b> amb dues serps en paral·lel.</li>
+    <li><b>Afegir un botó per imprimir la serp</b> i fer-la en paper.</li>
+    <li><b>Proposar un rànquing</b> de la classe amb els millors temps.</li>
+    <li><b>Afegir sons</b> en encertar o errar (si voleu).</li>
+    <li><b>Crear una versió per a mòbil</b> amb botons més grans.</li>
+  </ul>
+
+  <h3>Orientacions per fer servir l'aplicació</h3>
+  <ul>
+    <li><b>Llegeix bé l'operació</b> abans de calcular: la insígnia et diu si has de sumar, restar, multiplicar, dividir o elevar.</li>
+    <li><b>Comprova la xifra petita</b>: és l'operand que has de fer servir.</li>
+    <li><b>Si el resultat és molt gran</b>, fes servir una expressió: <code>=C(20)*5</code> en lloc d'escriure el número sencer.</li>
+    <li><b>Si la cel·la referenciada és negativa</b>, posa la referència entre parèntesis: <code>=(C(35))*8</code>.</li>
+    <li><b>Si el resultat té decimals</b>, el sistema et preguntarà com vols tractar-lo (arrodonir, acceptar, evitar).</li>
+    <li><b>Si una cel·la surt vermella</b>, revisa el càlcul i torna-ho a provar. No et rendeixis!</li>
+    <li><b>Fes servir el botó "Comprovar"</b> per veure com vas.</li>
+    <li><b>Guarda la teva feina</b>: les respostes es guarden automàticament a la sessió activa.</li>
+    <li><b>Exporta les teves sessions</b> per compartir-les amb els companys o amb el professor.</li>
+  </ul>
+
+  <div class="note ok">
+    <b>Repte extra:</b> pots crear una serp on la cel·la 50 doni exactament 1? O on
+    totes les cel·les tinguin resultats enters? O on la serp sencera es pugui resoldre
+    amb expressions (<code>=C(n)*...</code>) sense escriure cap número directament?
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Documentació generada per acompanyar l'aplicació "Serp de 50 cel·les".
+  URL de referència: <code>https://jpainous.github.io/mates/FMATserp.html</code> (404 en el moment de redactar).
+</footer>
+
+</body>
+</html>
